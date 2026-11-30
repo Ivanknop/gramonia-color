@@ -2,12 +2,8 @@
 /// "próximamente".
 library;
 
+import '../engine/niveles.dart';
 import '../engine/progresion.dart';
-
-/// Piezas "próximamente" numeradas: `_proximamente('ciudad', 2, desde: 2)` → ciudad-2, ciudad-3.
-List<Pieza> _proximamente(String bioma, int cantidad, {int desde = 1}) => [
-  for (var i = 0; i < cantidad; i++) Pieza(id: '$bioma-${desde + i}'),
-];
 
 final biomas = <Bioma>[
   Bioma(
@@ -169,7 +165,11 @@ final biomas = <Bioma>[
     nivel: 8,
     tipo: TipoBioma.isla,
     // Tres obras, las más difíciles: el nivel 8 tiene la mayor cantidad de colores.
-    piezas: _proximamente('isla-negra', 3),
+    piezas: const [
+      Pieza(id: 'llegada', cuadroId: 'llegada-a-la-isla-negra'),
+      Pieza(id: 'cueva', cuadroId: 'mututu-en-su-cueva'),
+      Pieza(id: 'encuentro', cuadroId: 'rocanon-y-mututu'),
+    ],
   ),
 ];
 
@@ -185,3 +185,22 @@ const obrasDeIslas = <String, String>{
 };
 
 const nombresDeNivel = <int, String>{7: 'Islas Arcoíris'};
+
+const _descripcionesDeNivel = <int, String>{
+  7: 'Siete islas en el horizonte, cada una con sus duendecitos y su propio color.',
+};
+
+/// [cuadroId]: la obra que la ilustra.
+typedef ZonaRecuperada = ({String nombre, String texto, String cuadroId});
+
+/// Lo que recupera el color al completar el nivel [n]: sus lugares, o uno solo si el nivel tiene
+/// nombre propio (las Islas Arcoíris).
+List<ZonaRecuperada> zonasRecuperadas(int n) {
+  final lugares = lugaresDelNivel(biomas, n);
+  if ((nombresDeNivel[n], _descripcionesDeNivel[n]) case (final nombre?, final texto?)) {
+    return [(nombre: nombre, texto: texto, cuadroId: lugares.first.cuadroIds.last)];
+  }
+  return [
+    for (final b in lugares) (nombre: b.nombre, texto: b.descripcion, cuadroId: b.cuadroIds.last),
+  ];
+}

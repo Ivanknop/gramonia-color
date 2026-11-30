@@ -13,8 +13,12 @@ import 'package:colores_de_gramonia/datos/catalogo.dart';
 import 'package:colores_de_gramonia/engine/dificultad.dart';
 import 'package:colores_de_gramonia/engine/genero.dart';
 import 'package:colores_de_gramonia/engine/motor.dart';
+import 'package:colores_de_gramonia/engine/mututu.dart';
 import 'package:colores_de_gramonia/estado/progreso.dart';
 import 'package:colores_de_gramonia/main.dart';
+import 'package:colores_de_gramonia/ui/comun.dart';
+import 'package:colores_de_gramonia/ui/pantallas/agradecimiento.dart';
+import 'package:colores_de_gramonia/ui/pantallas/zona_recuperada.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -236,11 +240,105 @@ void main() {
     await t.pump(const Duration(seconds: 2));
     await foto(t, '15-asi-lo-pintaste');
     await tocar(t, find.byKey(const Key('saltear')));
+    await t.pump(const Duration(seconds: 3));
+    await foto(t, '16-volvio-el-color');
+    await tocar(t, find.byKey(const Key('zona-seguir')));
     await foto(t, '17-capitulo-del-nivel');
     await tocar(t, find.text('Siguiente'));
     await foto(t, '18-capitulo-del-nivel-mututu');
     await tocar(t, find.text('Seguir'));
     await foto(t, '19-panel-final');
+  });
+
+  testWidgets('nivel final secreto', (t) async {
+    final p = await progreso();
+    p.terminarTutorialTienda();
+    for (final b in biomas) {
+      b.cuadroIds.forEach(p.marcarCompletado);
+    }
+    await abrirApp(t, p);
+    await tocar(t, find.text('Modo historia'));
+    await foto(t, '24-galeria-con-final');
+    await tocar(t, find.byKey(const Key('final')));
+    await t.pump(const Duration(seconds: 1));
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await foto(t, '25-final-barrido');
+    for (var i = 0; i < 80; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await foto(t, '26-final-consigna');
+    final cuadro = cat.obtener(idFinal)!;
+    p.pintarRegiones(idFinal, [for (final r in cuadro.regiones.take(120)) r.id]);
+    for (var i = 0; i < 64; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await foto(t, '27-final-jugando');
+    await t.pageBack();
+    await t.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('volvió el color: un nivel con dos lugares', (t) async {
+    cat = catalogo();
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final nivelConVarios = biomas
+        .map((b) => b.nivel)
+        .firstWhere((n) => zonasRecuperadas(n).length > 1);
+    await t.pumpWidget(
+      RepaintBoundary(
+        child: Dependencias(
+          catalogo: cat,
+          progreso: await progreso(),
+          child: MaterialApp(
+            theme: Tema.datos,
+            home: PantallaZonaRecuperada(zonas: zonasRecuperadas(nivelConVarios)),
+          ),
+        ),
+      ),
+    );
+    await t.pump(const Duration(seconds: 1));
+    await foto(t, '16b-volvio-el-color-dos-lugares');
+  });
+
+  testWidgets('agradecimiento y créditos del final', (t) async {
+    cat = catalogo();
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      RepaintBoundary(
+        child: Dependencias(
+          catalogo: cat,
+          progreso: await progreso(),
+          child: MaterialApp(theme: Tema.datos, home: const PantallaAgradecimiento()),
+        ),
+      ),
+    );
+    for (final (i, espera) in const [14, 12, 9].indexed) {
+      await t.pump(Duration(seconds: espera));
+      await foto(t, '29-agradecimiento-$i');
+    }
+  });
+
+  testWidgets('pintar la Isla Negra', (t) async {
+    final p = await progreso();
+    p.terminarTutorialTienda();
+    for (final b in biomas.where((b) => b.nivel < 8)) {
+      b.cuadroIds.forEach(p.marcarCompletado);
+    }
+    final obra = cat.obtener('rocanon-y-mututu')!;
+    p.pintarRegiones(obra.id, [for (final r in obra.regiones.take(350)) r.id]);
+    await abrirApp(t, p);
+    await tocar(t, find.text('Modo historia'));
+    for (var i = 0; i < 4; i++) {
+      await t.drag(find.byType(ListView).first, const Offset(0, -20000));
+      await t.pumpAndSettle();
+    }
+    await tocar(t, find.text('El Rocanón y Mututu'));
+    await foto(t, '28-isla-negra');
   });
 
   testWidgets('modo libre y créditos', (t) async {

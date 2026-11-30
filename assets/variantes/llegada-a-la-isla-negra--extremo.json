@@ -1,0 +1,126 @@
+{
+  "id": "llegada-a-la-isla-negra--extremo",
+  "titulo": "Llegada a la Isla Negra",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#282F34"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#05060B"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#3A4148"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#22272E"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#343C40"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#5D6061"
+    },
+    {
+      "numero": 7,
+      "nombre": "Color 7",
+      "hex": "#425149"
+    },
+    {
+      "numero": 8,
+      "nombre": "Color 8",
+      "hex": "#0B0E13"
+    },
+    {
+      "numero": 9,
+      "nombre": "Color 9",
+      "hex": "#D6BC7C"
+    },
+    {
+      "numero": 10,
+      "nombre": "Color 10",
+      "hex": "#4E5A59"
+    },
+    {
+      "numero": 11,
+      "nombre": "Color 11",
+      "hex": "#2C3737"
+    },
+    {
+      "numero": 12,
+      "nombre": "Color 12",
+      "hex": "#1E242A"
+    },
+    {
+      "numero": 13,
+      "nombre": "Color 13",
+      "hex": "#7E816F"
+    },
+    {
+      "numero": 14,
+      "nombre": "Color 14",
+      "hex": "#11141A"
+    },
+    {
+      "numero": 15,
+      "nombre": "Color 15",
+      "hex": "#080B10"
+    },
+    {
+      "numero": 16,
+      "nombre": "Color 16",
+      "hex": "#2A292C"
+    },
+    {
+      "numero": 17,
+      "nombre": "Color 17",
+      "hex": "#0D1216"
+    },
+    {
+      "numero": 18,
+      "nombre": "Color 18",
+      "hex": "#5E735B"
+    },
+    {
+      "numero": 19,
+      "nombre": "Color 19",
+      "hex": "#A09D75"
+    },
+    {
+      "numero": 20,
+      "nombre": "Color 20",
+      "hex": "#161A20"
+    },
+    {
+      "numero": 21,
+      "nombre": "Color 21",
+      "hex": "#1A2124"
+    },
+    {
+      "numero": 22,
+      "nombre": "Color 22",
+      "hex": "#191E23"
+    },
+    {
+      "numero": 23,
+      "nombre": "Color 23",
+      "hex": "#14171C"
+    },
+    {
+      "numero": 24,
+      "nombre": "Color 24",
+      "hex": "#454243"
+    }
+  ]
+}

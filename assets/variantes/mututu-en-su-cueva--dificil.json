@@ -1,0 +1,76 @@
+{
+  "id": "mututu-en-su-cueva--dificil",
+  "titulo": "Mututu en su cueva",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#080A0F"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#4E5A63"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#161B22"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#11151B"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#6E7D86"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#0D1116"
+    },
+    {
+      "numero": 7,
+      "nombre": "Color 7",
+      "hex": "#38414A"
+    },
+    {
+      "numero": 8,
+      "nombre": "Color 8",
+      "hex": "#313942"
+    },
+    {
+      "numero": 9,
+      "nombre": "Color 9",
+      "hex": "#2B343C"
+    },
+    {
+      "numero": 10,
+      "nombre": "Color 10",
+      "hex": "#414B53"
+    },
+    {
+      "numero": 11,
+      "nombre": "Color 11",
+      "hex": "#1B2128"
+    },
+    {
+      "numero": 12,
+      "nombre": "Color 12",
+      "hex": "#262D35"
+    },
+    {
+      "numero": 13,
+      "nombre": "Color 13",
+      "hex": "#1F252C"
+    },
+    {
+      "numero": 14,
+      "nombre": "Color 14",
+      "hex": "#222932"
+    }
+  ]
+}

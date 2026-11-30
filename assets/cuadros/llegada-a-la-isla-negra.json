@@ -1,0 +1,822 @@
+{
+  "id": "llegada-a-la-isla-negra",
+  "titulo": "Llegada a la Isla Negra",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#455E36"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#879B9E"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#6C7778"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#202F20"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#14181E"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#2E343C"
+    },
+    {
+      "numero": 7,
+      "nombre": "Color 7",
+      "hex": "#101319"
+    },
+    {
+      "numero": 8,
+      "nombre": "Color 8",
+      "hex": "#2E373F"
+    },
+    {
+      "numero": 9,
+      "nombre": "Color 9",
+      "hex": "#2C3239"
+    },
+    {
+      "numero": 10,
+      "nombre": "Color 10",
+      "hex": "#C8A16B"
+    },
+    {
+      "numero": 11,
+      "nombre": "Color 11",
+      "hex": "#1D232A"
+    },
+    {
+      "numero": 12,
+      "nombre": "Color 12",
+      "hex": "#EAC978"
+    },
+    {
+      "numero": 13,
+      "nombre": "Color 13",
+      "hex": "#5B656C"
+    },
+    {
+      "numero": 14,
+      "nombre": "Color 14",
+      "hex": "#617E4C"
+    },
+    {
+      "numero": 15,
+      "nombre": "Color 15",
+      "hex": "#2A343D"
+    },
+    {
+      "numero": 16,
+      "nombre": "Color 16",
+      "hex": "#252A30"
+    },
+    {
+      "numero": 17,
+      "nombre": "Color 17",
+      "hex": "#07090D"
+    },
+    {
+      "numero": 18,
+      "nombre": "Color 18",
+      "hex": "#606D76"
+    },
+    {
+      "numero": 19,
+      "nombre": "Color 19",
+      "hex": "#4D5760"
+    },
+    {
+      "numero": 20,
+      "nombre": "Color 20",
+      "hex": "#849B55"
+    },
+    {
+      "numero": 21,
+      "nombre": "Color 21",
+      "hex": "#46525B"
+    },
+    {
+      "numero": 22,
+      "nombre": "Color 22",
+      "hex": "#080A0F"
+    },
+    {
+      "numero": 23,
+      "nombre": "Color 23",
+      "hex": "#3E4850"
+    },
+    {
+      "numero": 24,
+      "nombre": "Color 24",
+      "hex": "#2B3035"
+    },
+    {
+      "numero": 25,
+      "nombre": "Color 25",
+      "hex": "#DDB56E"
+    },
+    {
+      "numero": 26,
+      "nombre": "Color 26",
+      "hex": "#22262D"
+    },
+    {
+      "numero": 27,
+      "nombre": "Color 27",
+      "hex": "#030509"
+    },
+    {
+      "numero": 28,
+      "nombre": "Color 28",
+      "hex": "#1D2027"
+    },
+    {
+      "numero": 29,
+      "nombre": "Color 29",
+      "hex": "#0E1116"
+    },
+    {
+      "numero": 30,
+      "nombre": "Color 30",
+      "hex": "#11161C"
+    },
+    {
+      "numero": 31,
+      "nombre": "Color 31",
+      "hex": "#2D412B"
+    },
+    {
+      "numero": 32,
+      "nombre": "Color 32",
+      "hex": "#1F242B"
+    },
+    {
+      "numero": 33,
+      "nombre": "Color 33",
+      "hex": "#3F4C56"
+    },
+    {
+      "numero": 34,
+      "nombre": "Color 34",
+      "hex": "#38241E"
+    },
+    {
+      "numero": 35,
+      "nombre": "Color 35",
+      "hex": "#3B454E"
+    },
+    {
+      "numero": 36,
+      "nombre": "Color 36",
+      "hex": "#4F352B"
+    },
+    {
+      "numero": 37,
+      "nombre": "Color 37",
+      "hex": "#1F262E"
+    },
+    {
+      "numero": 38,
+      "nombre": "Color 38",
+      "hex": "#252E37"
+    },
+    {
+      "numero": 39,
+      "nombre": "Color 39",
+      "hex": "#323A42"
+    },
+    {
+      "numero": 40,
+      "nombre": "Color 40",
+      "hex": "#16191F"
+    },
+    {
+      "numero": 41,
+      "nombre": "Color 41",
+      "hex": "#06070B"
+    },
+    {
+      "numero": 42,
+      "nombre": "Color 42",
+      "hex": "#0E1218"
+    },
+    {
+      "numero": 43,
+      "nombre": "Color 43",
+      "hex": "#13171D"
+    },
+    {
+      "numero": 44,
+      "nombre": "Color 44",
+      "hex": "#545D63"
+    },
+    {
+      "numero": 45,
+      "nombre": "Color 45",
+      "hex": "#262B32"
+    },
+    {
+      "numero": 46,
+      "nombre": "Color 46",
+      "hex": "#1B2026"
+    },
+    {
+      "numero": 47,
+      "nombre": "Color 47",
+      "hex": "#21242B"
+    },
+    {
+      "numero": 48,
+      "nombre": "Color 48",
+      "hex": "#1F232A"
+    },
+    {
+      "numero": 49,
+      "nombre": "Color 49",
+      "hex": "#171C22"
+    },
+    {
+      "numero": 50,
+      "nombre": "Color 50",
+      "hex": "#0A0D13"
+    },
+    {
+      "numero": 51,
+      "nombre": "Color 51",
+      "hex": "#444C55"
+    },
+    {
+      "numero": 52,
+      "nombre": "Color 52",
+      "hex": "#0C0F14"
+    },
+    {
+      "numero": 53,
+      "nombre": "Color 53",
+      "hex": "#282F37"
+    },
+    {
+      "numero": 54,
+      "nombre": "Color 54",
+      "hex": "#020307"
+    },
+    {
+      "numero": 55,
+      "nombre": "Color 55",
+      "hex": "#1E2227"
+    },
+    {
+      "numero": 56,
+      "nombre": "Color 56",
+      "hex": "#0C1116"
+    },
+    {
+      "numero": 57,
+      "nombre": "Color 57",
+      "hex": "#0D0F14"
+    },
+    {
+      "numero": 58,
+      "nombre": "Color 58",
+      "hex": "#8A7A64"
+    },
+    {
+      "numero": 59,
+      "nombre": "Color 59",
+      "hex": "#101217"
+    },
+    {
+      "numero": 60,
+      "nombre": "Color 60",
+      "hex": "#1B1F25"
+    },
+    {
+      "numero": 61,
+      "nombre": "Color 61",
+      "hex": "#151D1B"
+    },
+    {
+      "numero": 62,
+      "nombre": "Color 62",
+      "hex": "#171B20"
+    },
+    {
+      "numero": 63,
+      "nombre": "Color 63",
+      "hex": "#2A2E34"
+    },
+    {
+      "numero": 64,
+      "nombre": "Color 64",
+      "hex": "#2E3942"
+    },
+    {
+      "numero": 65,
+      "nombre": "Color 65",
+      "hex": "#242B33"
+    },
+    {
+      "numero": 66,
+      "nombre": "Color 66",
+      "hex": "#1F2727"
+    },
+    {
+      "numero": 67,
+      "nombre": "Color 67",
+      "hex": "#AA9D75"
+    },
+    {
+      "numero": 68,
+      "nombre": "Color 68",
+      "hex": "#3E474B"
+    },
+    {
+      "numero": 69,
+      "nombre": "Color 69",
+      "hex": "#675952"
+    },
+    {
+      "numero": 70,
+      "nombre": "Color 70",
+      "hex": "#050A0E"
+    },
+    {
+      "numero": 71,
+      "nombre": "Color 71",
+      "hex": "#2A3139"
+    },
+    {
+      "numero": 72,
+      "nombre": "Color 72",
+      "hex": "#454E56"
+    },
+    {
+      "numero": 73,
+      "nombre": "Color 73",
+      "hex": "#343A42"
+    },
+    {
+      "numero": 74,
+      "nombre": "Color 74",
+      "hex": "#2E3439"
+    },
+    {
+      "numero": 75,
+      "nombre": "Color 75",
+      "hex": "#1F2429"
+    },
+    {
+      "numero": 76,
+      "nombre": "Color 76",
+      "hex": "#050609"
+    },
+    {
+      "numero": 77,
+      "nombre": "Color 77",
+      "hex": "#191C22"
+    },
+    {
+      "numero": 78,
+      "nombre": "Color 78",
+      "hex": "#B3B085"
+    },
+    {
+      "numero": 79,
+      "nombre": "Color 79",
+      "hex": "#272B32"
+    },
+    {
+      "numero": 80,
+      "nombre": "Color 80",
+      "hex": "#505F68"
+    },
+    {
+      "numero": 81,
+      "nombre": "Color 81",
+      "hex": "#0D1015"
+    },
+    {
+      "numero": 82,
+      "nombre": "Color 82",
+      "hex": "#06090D"
+    },
+    {
+      "numero": 83,
+      "nombre": "Color 83",
+      "hex": "#57433B"
+    },
+    {
+      "numero": 84,
+      "nombre": "Color 84",
+      "hex": "#22292E"
+    },
+    {
+      "numero": 85,
+      "nombre": "Color 85",
+      "hex": "#12151B"
+    },
+    {
+      "numero": 86,
+      "nombre": "Color 86",
+      "hex": "#222A33"
+    },
+    {
+      "numero": 87,
+      "nombre": "Color 87",
+      "hex": "#1A2620"
+    },
+    {
+      "numero": 88,
+      "nombre": "Color 88",
+      "hex": "#353C41"
+    },
+    {
+      "numero": 89,
+      "nombre": "Color 89",
+      "hex": "#1A1D23"
+    },
+    {
+      "numero": 90,
+      "nombre": "Color 90",
+      "hex": "#151A20"
+    },
+    {
+      "numero": 91,
+      "nombre": "Color 91",
+      "hex": "#434B50"
+    },
+    {
+      "numero": 92,
+      "nombre": "Color 92",
+      "hex": "#32383E"
+    },
+    {
+      "numero": 93,
+      "nombre": "Color 93",
+      "hex": "#2B2221"
+    },
+    {
+      "numero": 94,
+      "nombre": "Color 94",
+      "hex": "#05080C"
+    },
+    {
+      "numero": 95,
+      "nombre": "Color 95",
+      "hex": "#131A21"
+    },
+    {
+      "numero": 96,
+      "nombre": "Color 96",
+      "hex": "#3A4347"
+    },
+    {
+      "numero": 97,
+      "nombre": "Color 97",
+      "hex": "#121419"
+    },
+    {
+      "numero": 98,
+      "nombre": "Color 98",
+      "hex": "#24282E"
+    },
+    {
+      "numero": 99,
+      "nombre": "Color 99",
+      "hex": "#3A4C36"
+    },
+    {
+      "numero": 100,
+      "nombre": "Color 100",
+      "hex": "#3E4146"
+    },
+    {
+      "numero": 101,
+      "nombre": "Color 101",
+      "hex": "#394048"
+    },
+    {
+      "numero": 102,
+      "nombre": "Color 102",
+      "hex": "#0E1318"
+    },
+    {
+      "numero": 103,
+      "nombre": "Color 103",
+      "hex": "#0B0E14"
+    },
+    {
+      "numero": 104,
+      "nombre": "Color 104",
+      "hex": "#1A2227"
+    },
+    {
+      "numero": 105,
+      "nombre": "Color 105",
+      "hex": "#161B22"
+    },
+    {
+      "numero": 106,
+      "nombre": "Color 106",
+      "hex": "#0A0C11"
+    },
+    {
+      "numero": 107,
+      "nombre": "Color 107",
+      "hex": "#181B22"
+    },
+    {
+      "numero": 108,
+      "nombre": "Color 108",
+      "hex": "#090D12"
+    },
+    {
+      "numero": 109,
+      "nombre": "Color 109",
+      "hex": "#13161B"
+    },
+    {
+      "numero": 110,
+      "nombre": "Color 110",
+      "hex": "#14161C"
+    },
+    {
+      "numero": 111,
+      "nombre": "Color 111",
+      "hex": "#0D1214"
+    },
+    {
+      "numero": 112,
+      "nombre": "Color 112",
+      "hex": "#423B3A"
+    },
+    {
+      "numero": 113,
+      "nombre": "Color 113",
+      "hex": "#322B2C"
+    },
+    {
+      "numero": 114,
+      "nombre": "Color 114",
+      "hex": "#2C3C32"
+    },
+    {
+      "numero": 115,
+      "nombre": "Color 115",
+      "hex": "#04060A"
+    },
+    {
+      "numero": 116,
+      "nombre": "Color 116",
+      "hex": "#191E25"
+    },
+    {
+      "numero": 117,
+      "nombre": "Color 117",
+      "hex": "#1A1E25"
+    },
+    {
+      "numero": 118,
+      "nombre": "Color 118",
+      "hex": "#394045"
+    },
+    {
+      "numero": 119,
+      "nombre": "Color 119",
+      "hex": "#2B392C"
+    },
+    {
+      "numero": 120,
+      "nombre": "Color 120",
+      "hex": "#11141A"
+    },
+    {
+      "numero": 121,
+      "nombre": "Color 121",
+      "hex": "#353F48"
+    },
+    {
+      "numero": 122,
+      "nombre": "Color 122",
+      "hex": "#0D1517"
+    },
+    {
+      "numero": 123,
+      "nombre": "Color 123",
+      "hex": "#4F5A63"
+    },
+    {
+      "numero": 124,
+      "nombre": "Color 124",
+      "hex": "#111519"
+    },
+    {
+      "numero": 125,
+      "nombre": "Color 125",
+      "hex": "#22272E"
+    },
+    {
+      "numero": 126,
+      "nombre": "Color 126",
+      "hex": "#4C5257"
+    },
+    {
+      "numero": 127,
+      "nombre": "Color 127",
+      "hex": "#171D25"
+    },
+    {
+      "numero": 128,
+      "nombre": "Color 128",
+      "hex": "#080B0F"
+    },
+    {
+      "numero": 129,
+      "nombre": "Color 129",
+      "hex": "#0C0D12"
+    },
+    {
+      "numero": 130,
+      "nombre": "Color 130",
+      "hex": "#41484F"
+    },
+    {
+      "numero": 131,
+      "nombre": "Color 131",
+      "hex": "#0B0D12"
+    },
+    {
+      "numero": 132,
+      "nombre": "Color 132",
+      "hex": "#576567"
+    },
+    {
+      "numero": 133,
+      "nombre": "Color 133",
+      "hex": "#070D0F"
+    },
+    {
+      "numero": 134,
+      "nombre": "Color 134",
+      "hex": "#415141"
+    },
+    {
+      "numero": 135,
+      "nombre": "Color 135",
+      "hex": "#354236"
+    },
+    {
+      "numero": 136,
+      "nombre": "Color 136",
+      "hex": "#5F7360"
+    },
+    {
+      "numero": 137,
+      "nombre": "Color 137",
+      "hex": "#1F2831"
+    },
+    {
+      "numero": 138,
+      "nombre": "Color 138",
+      "hex": "#1A2125"
+    },
+    {
+      "numero": 139,
+      "nombre": "Color 139",
+      "hex": "#DAC384"
+    },
+    {
+      "numero": 140,
+      "nombre": "Color 140",
+      "hex": "#272E31"
+    },
+    {
+      "numero": 141,
+      "nombre": "Color 141",
+      "hex": "#393B3F"
+    },
+    {
+      "numero": 142,
+      "nombre": "Color 142",
+      "hex": "#4D5659"
+    },
+    {
+      "numero": 143,
+      "nombre": "Color 143",
+      "hex": "#323438"
+    },
+    {
+      "numero": 144,
+      "nombre": "Color 144",
+      "hex": "#2C3632"
+    },
+    {
+      "numero": 145,
+      "nombre": "Color 145",
+      "hex": "#2A3038"
+    },
+    {
+      "numero": 146,
+      "nombre": "Color 146",
+      "hex": "#182023"
+    },
+    {
+      "numero": 147,
+      "nombre": "Color 147",
+      "hex": "#586C49"
+    },
+    {
+      "numero": 148,
+      "nombre": "Color 148",
+      "hex": "#686763"
+    },
+    {
+      "numero": 149,
+      "nombre": "Color 149",
+      "hex": "#12171C"
+    },
+    {
+      "numero": 150,
+      "nombre": "Color 150",
+      "hex": "#080B11"
+    },
+    {
+      "numero": 151,
+      "nombre": "Color 151",
+      "hex": "#8D8B76"
+    },
+    {
+      "numero": 152,
+      "nombre": "Color 152",
+      "hex": "#18171C"
+    },
+    {
+      "numero": 153,
+      "nombre": "Color 153",
+      "hex": "#333A3F"
+    },
+    {
+      "numero": 154,
+      "nombre": "Color 154",
+      "hex": "#70856A"
+    },
+    {
+      "numero": 155,
+      "nombre": "Color 155",
+      "hex": "#4E6144"
+    },
+    {
+      "numero": 156,
+      "nombre": "Color 156",
+      "hex": "#343D45"
+    },
+    {
+      "numero": 157,
+      "nombre": "Color 157",
+      "hex": "#04070B"
+    },
+    {
+      "numero": 158,
+      "nombre": "Color 158",
+      "hex": "#35424C"
+    },
+    {
+      "numero": 159,
+      "nombre": "Color 159",
+      "hex": "#0B1015"
+    },
+    {
+      "numero": 160,
+      "nombre": "Color 160",
+      "hex": "#171F22"
+    },
+    {
+      "numero": 161,
+      "nombre": "Color 161",
+      "hex": "#435543"
+    },
+    {
+      "numero": 162,
+      "nombre": "Color 162",
+      "hex": "#131A1A"
+    },
+    {
+      "numero": 163,
+      "nombre": "Color 163",
+      "hex": "#27342C"
+    }
+  ],
+  "orden": 44
+}

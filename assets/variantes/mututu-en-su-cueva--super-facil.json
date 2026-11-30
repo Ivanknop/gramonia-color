@@ -1,0 +1,26 @@
+{
+  "id": "mututu-en-su-cueva--super-facil",
+  "titulo": "Mututu en su cueva",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#293139"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#0D1015"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#4B5660"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#1A2027"
+    }
+  ]
+}

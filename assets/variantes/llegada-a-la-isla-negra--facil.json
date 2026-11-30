@@ -1,0 +1,36 @@
+{
+  "id": "llegada-a-la-isla-negra--facil",
+  "titulo": "Llegada a la Isla Negra",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#0E1116"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#33393D"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#4A5551"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#92916B"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#25282E"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#1A2025"
+    }
+  ]
+}

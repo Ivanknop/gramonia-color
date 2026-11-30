@@ -4,6 +4,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'mututu.dart';
 import 'tutorial.dart';
 
 enum TipoBioma { region, isla }
@@ -97,12 +98,14 @@ List<EstadoBioma> estadoBiomas(List<Bioma> biomas, Set<String> completados) {
 
 /// Cuadros del modo libre, en el orden de [todos]: los que no son de la
 /// historia (solo modo libre) y los de la historia que ya se colorearon ahí
-/// (menos el tutorial, que se juega desde la historia).
+/// (menos el tutorial y el final, que se juegan desde la historia).
 List<String> cuadrosLibres(List<Bioma> biomas, Set<String> completados, Iterable<String> todos) {
   final enLaHistoria = {for (final b in biomas) ...b.cuadroIds};
+  const soloHistoria = {idTutorial, idFinal};
   return [
     for (final id in todos)
-      if (id != idTutorial && (completados.contains(id) || !enLaHistoria.contains(id))) id,
+      if (!soloHistoria.contains(id) && (completados.contains(id) || !enLaHistoria.contains(id)))
+        id,
   ];
 }
 

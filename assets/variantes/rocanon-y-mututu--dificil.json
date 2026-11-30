@@ -1,0 +1,76 @@
+{
+  "id": "rocanon-y-mututu--dificil",
+  "titulo": "El Rocanón y Mututu",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#070B0E"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#3A3E3E"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#131819"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#2D3232"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#737B5E"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#BEAC73"
+    },
+    {
+      "numero": 7,
+      "nombre": "Color 7",
+      "hex": "#465541"
+    },
+    {
+      "numero": 8,
+      "nombre": "Color 8",
+      "hex": "#625D56"
+    },
+    {
+      "numero": 9,
+      "nombre": "Color 9",
+      "hex": "#1C1D1F"
+    },
+    {
+      "numero": 10,
+      "nombre": "Color 10",
+      "hex": "#372826"
+    },
+    {
+      "numero": 11,
+      "nombre": "Color 11",
+      "hex": "#303C32"
+    },
+    {
+      "numero": 12,
+      "nombre": "Color 12",
+      "hex": "#252829"
+    },
+    {
+      "numero": 13,
+      "nombre": "Color 13",
+      "hex": "#4E433E"
+    },
+    {
+      "numero": 14,
+      "nombre": "Color 14",
+      "hex": "#1F2524"
+    }
+  ]
+}

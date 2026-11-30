@@ -1,0 +1,76 @@
+{
+  "id": "llegada-a-la-isla-negra--dificil",
+  "titulo": "Llegada a la Isla Negra",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#080A0E"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#1E242A"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#555C5C"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#181E23"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#415049"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#6C7864"
+    },
+    {
+      "numero": 7,
+      "nombre": "Color 7",
+      "hex": "#0E1217"
+    },
+    {
+      "numero": 8,
+      "nombre": "Color 8",
+      "hex": "#333B3F"
+    },
+    {
+      "numero": 9,
+      "nombre": "Color 9",
+      "hex": "#BAAC77"
+    },
+    {
+      "numero": 10,
+      "nombre": "Color 10",
+      "hex": "#282F34"
+    },
+    {
+      "numero": 11,
+      "nombre": "Color 11",
+      "hex": "#14171C"
+    },
+    {
+      "numero": 12,
+      "nombre": "Color 12",
+      "hex": "#26282D"
+    },
+    {
+      "numero": 13,
+      "nombre": "Color 13",
+      "hex": "#2C3637"
+    },
+    {
+      "numero": 14,
+      "nombre": "Color 14",
+      "hex": "#3F4144"
+    }
+  ]
+}

@@ -20,7 +20,8 @@ abstract final class Textos {
   static String tituloNivel(int n) => n == 0 ? 'Nivel 0 · $tutorial' : nivel(n);
   static String paraElNivel(int hechas, int necesarias, int siguiente) =>
       '$hechas de $necesarias obras para llegar al nivel $siguiente';
-  static String nivelCompleto(int n) => '¡Nivel $n completo! Pronto llegan más obras.';
+  static const historiaCompleta = '¡Le devolviste todos los colores a Gramonia!';
+  static const finalTeEspera = '¡Apareció un nivel secreto!';
   static const bloqueadoPorNivel = 'Se desbloquea al terminar el nivel anterior';
 
   // Tutorial (nivel 0)
@@ -45,6 +46,34 @@ abstract final class Textos {
   static const tutorialDetalle = 'Aprendé a pintar con un Árbol Mágico sencillito.';
   static String tutorialPremio(int n) => 'La primera vez que lo terminás, ganás $n plumas.';
 
+  // Al completar un nivel
+  static const volvioElColor = '¡Volvió el color!';
+
+  // Nivel final secreto
+  static const nivelFinal = 'Nivel final secreto';
+  static const finalDetalle =
+      'Mututu quiere llevarse todos los colores del mapa. Pintá más rápido que su garra.';
+  static String finalPremio(int n) => 'La primera vez que lo terminás, ganás $n plumas.';
+  static const finalJugar = 'Jugar';
+  static const finalSeguirJugando = 'Seguir';
+  static const finalOtraVez = 'Volver a jugar';
+  static const finalBarrido = '¡Mututu se lleva todos los colores! (Tocá para saltear)';
+  static const finalConsigna =
+      '¡Ahora vos! Devolvele el color a todo el mapa. La garra te va a ir apagando partes.';
+  static const finalListo = '¡Lo lograste! Todo el mapa tiene color y la garra se quedó quieta.';
+  static const gracias = '¡Gracias, {nombre}!';
+  static const agradecimiento =
+      'Devolviste los colores a toda Gramonia, '
+      '{sos nuestro héroe|sos nuestra heroína|nunca lo vamos a olvidar}.';
+  static const agradecimientoDeTodos =
+      '¡Todos en Gramonia, las Hadas, Dragones, Caperucitas, Juana o Lautaro, las '
+      'Hormiguitas, los Animales y las SirenHadas, Gobi, Sofía, todos toditos te '
+      'agradecemos que nos hayas ayudado a devolver el color a toda Gramonia!';
+  static const ideaOriginal = 'Idea original';
+  static const ideaOriginalDe = 'Iván y Regina Knopoff';
+  static const irAlFinal = '¡Al nivel secreto!';
+  static const garra = 'La garra de Mututu';
+
   // Créditos
   static const creditos = 'Créditos';
   static const creditosTitulo = 'Gramonia a Color';
@@ -59,6 +88,7 @@ abstract final class Textos {
   static const creditosCuentosAntes = 'Los cuentos se leen en';
   static const creditosCuentosEnlace = 'cuentosdegramonia.substack.com';
   static const creditosSinNavegador = 'No pudimos abrir el navegador.';
+  static const gobi = 'Gobi';
   static const creditosGobi = '¡Gracias por devolverle los colores a Gramonia!';
 
   // Al terminar una obra de la historia (uno al azar)

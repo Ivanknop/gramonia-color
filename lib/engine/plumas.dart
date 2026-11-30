@@ -11,6 +11,9 @@ abstract final class ReglasPlumas {
 
   /// Al terminar el tutorial por primera vez (aunque antes se haya salteado).
   static const porTutorial = 20;
+
+  /// Al ganarle a la garra de Mututu por primera vez.
+  static const porFinal = 100;
 }
 
 enum Herramienta {

@@ -1,0 +1,36 @@
+{
+  "id": "rocanon-y-mututu--facil",
+  "titulo": "El Rocanón y Mututu",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#101416"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#515649"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#3A3C37"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#202425"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#959166"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#302A29"
+    }
+  ]
+}

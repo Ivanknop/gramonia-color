@@ -150,12 +150,22 @@ class _VistaEscena extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: ColorFiltered(
-                colorFilter: ColorFilter.matrix(matrizSaturacion(saturacion)),
-                child: imagen,
-              ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: ColorFiltered(
+                    colorFilter: ColorFilter.matrix(matrizSaturacion(saturacion)),
+                    child: imagen,
+                  ),
+                ),
+                if (escena.hablaGobi)
+                  const Align(
+                    alignment: Alignment.bottomLeft,
+                    child: FractionallySizedBox(heightFactor: 0.55, child: Gobi()),
+                  ),
+              ],
             ),
           ),
         ),
@@ -242,6 +252,13 @@ class IndiceHistoria extends StatelessWidget {
             ),
           ),
           for (final n in {nivelTutorial, for (final b in biomas) b.nivel}) nivel(n),
+          // Es secreto: no se anuncia hasta haberlo ganado.
+          if (progreso.capitulosVistos.contains(idCapituloFinal))
+            _Capitulo(
+              titulo: progreso.texto(capituloFinal.first.titulo!),
+              abierto: true,
+              alTocar: () => leer(capituloFinal),
+            ),
         ],
       ),
     );

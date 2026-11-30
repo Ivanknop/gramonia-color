@@ -1,0 +1,126 @@
+{
+  "id": "rocanon-y-mututu--extremo",
+  "titulo": "El Rocanón y Mututu",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#555C57"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#03080A"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#2D3231"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#475642"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#1C1D1F"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#303C32"
+    },
+    {
+      "numero": 7,
+      "nombre": "Color 7",
+      "hex": "#424445"
+    },
+    {
+      "numero": 8,
+      "nombre": "Color 8",
+      "hex": "#767E60"
+    },
+    {
+      "numero": 9,
+      "nombre": "Color 9",
+      "hex": "#111416"
+    },
+    {
+      "numero": 10,
+      "nombre": "Color 10",
+      "hex": "#DEB96F"
+    },
+    {
+      "numero": 11,
+      "nombre": "Color 11",
+      "hex": "#3A3A3B"
+    },
+    {
+      "numero": 12,
+      "nombre": "Color 12",
+      "hex": "#412722"
+    },
+    {
+      "numero": 13,
+      "nombre": "Color 13",
+      "hex": "#1F2224"
+    },
+    {
+      "numero": 14,
+      "nombre": "Color 14",
+      "hex": "#0C0F12"
+    },
+    {
+      "numero": 15,
+      "nombre": "Color 15",
+      "hex": "#A1A278"
+    },
+    {
+      "numero": 16,
+      "nombre": "Color 16",
+      "hex": "#14181A"
+    },
+    {
+      "numero": 17,
+      "nombre": "Color 17",
+      "hex": "#252829"
+    },
+    {
+      "numero": 18,
+      "nombre": "Color 18",
+      "hex": "#1F2725"
+    },
+    {
+      "numero": 19,
+      "nombre": "Color 19",
+      "hex": "#5C4239"
+    },
+    {
+      "numero": 20,
+      "nombre": "Color 20",
+      "hex": "#726157"
+    },
+    {
+      "numero": 21,
+      "nombre": "Color 21",
+      "hex": "#2A2B2C"
+    },
+    {
+      "numero": 22,
+      "nombre": "Color 22",
+      "hex": "#080C0F"
+    },
+    {
+      "numero": 23,
+      "nombre": "Color 23",
+      "hex": "#3C4341"
+    },
+    {
+      "numero": 24,
+      "nombre": "Color 24",
+      "hex": "#161D1C"
+    }
+  ]
+}

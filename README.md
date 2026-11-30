@@ -22,8 +22,8 @@ vuelve a brillar en el mapa.
   nivel. En la tienda se cambian por **lupas**, que te muestran una parte que
   falta, y **bombas de color**, que pintan un montón de partes de una vez.
 
-Por ahora se pueden jugar los niveles 1 a 6 completos y una de las siete Islas
-Arcoíris. Faltan las otras islas y la Isla Negra.
+Se puede jugar la historia completa, hasta la Isla Negra. Y dicen que, al terminarla,
+hay algo más…
 
 ## Instalarlo en el celular
 

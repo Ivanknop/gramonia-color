@@ -3,30 +3,36 @@
 library;
 
 class Escena {
-  const Escena(this.texto, {this.imagen, this.titulo});
+  const Escena(this.texto, {this.imagen, this.titulo}) : hablaGobi = true;
+
+  /// La cuenta la voz narradora: Gobi no aparece hablando.
+  const Escena.narrada(this.texto, {this.imagen, this.titulo}) : hablaGobi = false;
 
   final String texto;
 
   /// Asset de la ilustración de la escena (null = imagen provisoria).
   final String? imagen;
   final String? titulo;
+  final bool hablaGobi;
 }
+
+const imagenGobi = 'assets/personajes/gobi.webp';
 
 const imagenProvisoria = 'assets/mapa/gramonia.webp';
 
 const introduccion = <Escena>[
-  Escena(
+  Escena.narrada(
     'En Gramonia todo nace del Árbol Mágico: sus raíces son el suelo de la isla '
     'y su copa es el mismísimo cielo. Y la memoria de Gramonia vive en sus '
     'habitantes y en cada rincón del mundo.',
     titulo: 'Gramonia a Color',
   ),
-  Escena(
+  Escena.narrada(
     'Pero una mañana todo amaneció en blanco y negro. Alguien se había '
     'llevado sus colores, uno por uno, rumbo al mar… Dicen que fue Mututu, el ser '
     'misterioso que vive más allá de las Islas Arcoíris, en la Isla Negra (buuuuu).',
   ),
-  Escena(
+  Escena.narrada(
     'Y Gramonia empezó a apagarse. El Bosque, la Ciudad, '
     'la Montaña Dragón… todo se fue poniendo gris.',
   ),
@@ -134,38 +140,53 @@ const capitulosDeNivel = <int, List<Escena>>{
       'Vamos despacito, con la pluma del Rocanón y el corazón tranquilo.',
     ),
   ],
-  // El final: lo que pasó en la Isla Negra y el cierre de Gobi.
+  // Termina en suspenso: abre el nivel final secreto.
   8: [
-    ...finalIslas,
     Escena(
-      '¡Gramonia tiene todos sus colores, {nombre}! Gracias por ayudarme a '
-      'devolvérselos.',
-      titulo: '¡Gramonia a todo color!',
+      'En la Isla Negra no había un monstruo, ni un extintor gigante, ni un pato. '
+      'Había una Rocanón: Mututu, la primera de todas. ¡Y hasta su isla tiene '
+      'colores ahora!',
+      titulo: 'La Isla Negra',
     ),
     Escena(
-      'Pero Mututu es dormilón y a veces se despierta con ganas de colores. Si '
-      'algún día ves un cuadro gris, ya sabés qué hacer. FIN (por ahora).',
+      'Pero Mututu miró el mapa de Gramonia, tan lindo, tan lleno de colores… y los '
+      'quiso todos para su isla. ¡Fiuuu! Salió volando.',
+    ),
+    Escena(
+      'Con una garra va apagando el mapa, de a poquito. Y nosotros lo vamos a '
+      'pintar más rápido. ¿{Listo|Lista|Vamos}, {nombre}?',
+      titulo: 'Un nivel secreto',
     ),
   ],
 };
 
 String idCapituloDeNivel(int n) => 'nivel-$n';
 
-/// Final de la historia: se cuenta al completar la Isla Negra (nivel 8).
-const finalIslas = <Escena>[
-  Escena(
-    'En la Isla Negra no había un monstruo, ni un extintor gigante, ni un pato. '
-    'Había una Rocanón: Mututu, la primera de todas. Se había aburrido tanto de su '
+const idCapituloFinal = 'final';
+
+/// Final de la historia: se cuenta al ganarle a la garra de Mututu.
+const capituloFinal = <Escena>[
+  Escena.narrada(
+    'Mututu se cansó. Se sentó y contó la verdad: se había aburrido tanto de su '
     'isla toda negra que se llevó los colores de Gramonia para pintarla.',
-    titulo: 'La Isla Negra',
+    titulo: 'La garra se queda quieta',
   ),
-  Escena(
+  Escena.narrada(
     'Gobi no se enojó. Se acercó despacito y le dijo: "Tengo una colección enorme '
     'de abrazos. ¿Querés formar parte?". Y Mututu, que hacía miles de años que no '
     'recibía uno, dijo que sí.',
   ),
-  Escena(
+  Escena.narrada(
     'Desde ese día, Gramonia tiene todos sus colores… y la Isla Negra, un arcoíris '
     'propio que le pintaron entre todos.',
+  ),
+  Escena(
+    '¡Gramonia tiene todos sus colores, {nombre}! Gracias por ayudarme a '
+    'devolvérselos.',
+    titulo: '¡Gramonia a todo color!',
+  ),
+  Escena(
+    'Pero Mututu es dormilón y a veces se despierta con ganas de colores. Si '
+    'algún día ves un cuadro gris, ya sabés qué hacer. FIN (por ahora).',
   ),
 ];

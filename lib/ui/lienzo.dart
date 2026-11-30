@@ -5,17 +5,19 @@ library;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../datos/textos.dart';
 import '../engine/motor.dart';
+import '../engine/mututu.dart';
 import 'comun.dart';
 import 'pintor_cuadro.dart';
 
 const toleranciaDedo = 14.0;
 
 const duracionRelleno = Duration(milliseconds: 650);
+const duracionApagado = RitmoGarra.zarpazo;
 
 /// Demora máxima de la onda de la bomba (las regiones más lejanas, al final).
 const demoraOndaBomba = Duration(milliseconds: 450);
@@ -33,6 +35,8 @@ class Lienzo extends StatefulWidget {
     required this.onToque,
     this.imagen,
     this.regionDestacada,
+    this.pendientesEnGris = false,
+    this.encima,
   });
 
   final Cuadro cuadro;
@@ -40,6 +44,12 @@ class Lienzo extends StatefulWidget {
   final int? numeroElegido;
   final ui.Image? imagen;
   final String? regionDestacada;
+
+  /// Lo que falta pintar se ve como la ilustración en gris (no en blanco).
+  final bool pendientesEnGris;
+
+  /// Capa sobre el cuadro, que se mueve con él: recibe los puntos por unidad y el zoom.
+  final Widget Function(double factor, ValueListenable<Matrix4> vista)? encima;
 
   final void Function(Punto punto, double tolerancia) onToque;
 
@@ -57,8 +67,6 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
   Size? _area;
   double _factor = 1;
   double _maximo = 4;
-  bool _alejado = false;
-  bool _ajustandoEnBuild = false;
 
   // Relleno animado: un ticker que corre solo mientras haya regiones llenándose.
   late final Ticker _ticker = createTicker(_alTic);
@@ -69,7 +77,6 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _transformacion.addListener(_alTransformar);
     _animacion.addListener(() {
       final d = _destinoAnimado;
       if (d != null) _transformacion.value = d.value;
@@ -89,16 +96,33 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
   void didUpdateWidget(Lienzo oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.cuadro != widget.cuadro) return;
+    final apagadas = oldWidget.pintadas.difference(widget.pintadas);
+    if (apagadas.isNotEmpty && apagadas.length <= maximoAnimadas) _animarApagado(apagadas);
     final nuevas = widget.pintadas.difference(oldWidget.pintadas);
     if (nuevas.isEmpty || nuevas.length > maximoAnimadas) return;
     _animar(nuevas);
   }
 
-  void _animar(Set<String> nuevas) {
-    if (!_ticker.isActive) {
-      _reloj.value = Duration.zero;
-      _ticker.start();
+  void _arrancarReloj() {
+    if (_ticker.isActive) return;
+    _reloj.value = Duration.zero;
+    _ticker.start();
+  }
+
+  void _animarApagado(Set<String> apagadas) {
+    _arrancarReloj();
+    for (final r in widget.cuadro.regiones) {
+      if (!apagadas.contains(r.id)) continue;
+      _animaciones[r.id] = RellenoAnimado(
+        origen: r.etiqueta,
+        inicio: _reloj.value,
+        duracion: duracionApagado,
+      );
     }
+  }
+
+  void _animar(Set<String> nuevas) {
+    _arrancarReloj();
     final ahora = _reloj.value;
     final toque = _ultimoToque;
     final regiones = [
@@ -167,19 +191,6 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
       ..scaleByDouble(escala, escala, 1, 1);
   }
 
-  void _alTransformar() {
-    final area = _area;
-    if (area == null || _ajustandoEnBuild) return;
-    // Fuera de la vista inicial: con otro zoom o corrida (la lupa puede mover
-    // la vista sin acercarla).
-    final inicial = _matrizCentrada(area, _escalaCobertura(area), area.center(Offset.zero));
-    final actual = _transformacion.value;
-    final alejado =
-        (_escala - _escalaCobertura(area)).abs() > 0.02 ||
-        (actual.getTranslation() - inicial.getTranslation()).length > 4;
-    if (alejado != _alejado) setState(() => _alejado = alejado);
-  }
-
   void _animarA(Matrix4 destino) {
     _destinoAnimado = Matrix4Tween(
       begin: _transformacion.value,
@@ -232,32 +243,29 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
           if (_area != area) {
             // Primera vez (o cambió el tamaño): vista inicial en cobertura.
             _area = area;
-            _alejado = false;
-            _ajustandoEnBuild = true; // sin setState: ya estamos en build
             _transformacion.value = _matrizCentrada(
               area,
               _escalaCobertura(area),
               area.center(Offset.zero),
             );
-            _ajustandoEnBuild = false;
           }
-          return Stack(
-            children: [
-              InteractiveViewer(
-                transformationController: _transformacion,
-                minScale: 1,
-                maxScale: maximo,
-                child: SizedBox(
-                  width: area.width,
-                  height: area.height,
-                  child: Center(
-                    child: GestureDetector(
-                      onTapUp: (d) {
-                        final p = Punto(d.localPosition.dx / _factor, d.localPosition.dy / _factor);
-                        _ultimoToque = p;
-                        widget.onToque(p, toleranciaDedo / (_factor * _escala));
-                      },
-                      child: RepaintBoundary(
+          return InteractiveViewer(
+            transformationController: _transformacion,
+            minScale: 1,
+            maxScale: maximo,
+            child: SizedBox(
+              width: area.width,
+              height: area.height,
+              child: Center(
+                child: GestureDetector(
+                  onTapUp: (d) {
+                    final p = Punto(d.localPosition.dx / _factor, d.localPosition.dy / _factor);
+                    _ultimoToque = p;
+                    widget.onToque(p, toleranciaDedo / (_factor * _escala));
+                  },
+                  child: Stack(
+                    children: [
+                      RepaintBoundary(
                         child: CustomPaint(
                           key: const Key('lienzo'),
                           size: Size(cuadro.ancho * _factor, cuadro.alto * _factor),
@@ -268,27 +276,19 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
                             factor: _factor,
                             imagen: widget.imagen,
                             regionDestacada: widget.regionDestacada,
+                            pendientesEnGris: widget.pendientesEnGris,
                             animaciones: _animaciones,
                             reloj: _reloj,
                           ),
                         ),
                       ),
-                    ),
+                      if (widget.encima case final encima?)
+                        Positioned.fill(child: encima(_factor, _transformacion)),
+                    ],
                   ),
                 ),
               ),
-              // Abajo: arriba van los avisos (tutorial, lupa y bomba encendidas).
-              if (_alejado)
-                Positioned(
-                  bottom: 8,
-                  right: 8,
-                  child: FilledButton.tonal(
-                    style: Tema.botonAqua,
-                    onPressed: encuadrar,
-                    child: const Text(Textos.encuadrar),
-                  ),
-                ),
-            ],
+            ),
           );
         },
       ),

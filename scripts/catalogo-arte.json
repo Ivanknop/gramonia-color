@@ -309,6 +309,27 @@
       "nivel": 7
     },
     {
+      "imagen": "isla_negra01.jpeg",
+      "id": "llegada-a-la-isla-negra",
+      "titulo": "Llegada a la Isla Negra",
+      "regiones": 700,
+      "nivel": 8
+    },
+    {
+      "imagen": "isla_negra02.jpeg",
+      "id": "mututu-en-su-cueva",
+      "titulo": "Mututu en su cueva",
+      "regiones": 700,
+      "nivel": 8
+    },
+    {
+      "imagen": "isla_negra03.jpeg",
+      "id": "rocanon-y-mututu",
+      "titulo": "El Rocanón y Mututu",
+      "regiones": 700,
+      "nivel": 8
+    },
+    {
       "imagen": "libre1.jpeg",
       "id": "amigo-del-bosque",
       "titulo": "Un amigo en el bosque",
@@ -438,6 +459,15 @@
     "titulo": "El Árbol Mágico (tutorial)",
     "colores": 5,
     "regiones": 20
+  },
+  "final": {
+    "_comentario": "Nivel final secreto contra Mututu: el mapa de la portada. Va último y no tiene variantes.",
+    "imagen": "fondo-caminatas.jpeg",
+    "id": "gramonia-entera",
+    "titulo": "Gramonia entera",
+    "colores": 24,
+    "regiones": 200,
+    "area_minima": 14
   },
   "mapa": {
     "imagen": "fondo-caminatas.jpeg",

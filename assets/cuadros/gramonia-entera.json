@@ -1,0 +1,127 @@
+{
+  "id": "gramonia-entera",
+  "titulo": "Gramonia entera",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#425B69"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#726856"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#B3B38B"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#EADBC2"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#6E8587"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#546B74"
+    },
+    {
+      "numero": 7,
+      "nombre": "Color 7",
+      "hex": "#AB9B7C"
+    },
+    {
+      "numero": 8,
+      "nombre": "Color 8",
+      "hex": "#DDD0AC"
+    },
+    {
+      "numero": 9,
+      "nombre": "Color 9",
+      "hex": "#877964"
+    },
+    {
+      "numero": 10,
+      "nombre": "Color 10",
+      "hex": "#97866E"
+    },
+    {
+      "numero": 11,
+      "nombre": "Color 11",
+      "hex": "#4C6672"
+    },
+    {
+      "numero": 12,
+      "nombre": "Color 12",
+      "hex": "#B8A885"
+    },
+    {
+      "numero": 13,
+      "nombre": "Color 13",
+      "hex": "#979D84"
+    },
+    {
+      "numero": 14,
+      "nombre": "Color 14",
+      "hex": "#A7A785"
+    },
+    {
+      "numero": 15,
+      "nombre": "Color 15",
+      "hex": "#D4C59A"
+    },
+    {
+      "numero": 16,
+      "nombre": "Color 16",
+      "hex": "#667B7E"
+    },
+    {
+      "numero": 17,
+      "nombre": "Color 17",
+      "hex": "#C3C196"
+    },
+    {
+      "numero": 18,
+      "nombre": "Color 18",
+      "hex": "#8E907B"
+    },
+    {
+      "numero": 19,
+      "nombre": "Color 19",
+      "hex": "#C5B990"
+    },
+    {
+      "numero": 20,
+      "nombre": "Color 20",
+      "hex": "#86856D"
+    },
+    {
+      "numero": 21,
+      "nombre": "Color 21",
+      "hex": "#C4B18D"
+    },
+    {
+      "numero": 22,
+      "nombre": "Color 22",
+      "hex": "#435158"
+    },
+    {
+      "numero": 23,
+      "nombre": "Color 23",
+      "hex": "#607274"
+    },
+    {
+      "numero": 24,
+      "nombre": "Color 24",
+      "hex": "#555D5C"
+    }
+  ],
+  "orden": 62
+}

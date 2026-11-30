@@ -1,0 +1,256 @@
+{
+  "id": "mututu-en-su-cueva--divino",
+  "titulo": "Mututu en su cueva",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#6F7E88"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#040509"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#10151B"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#1D252D"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#4B565F"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#465059"
+    },
+    {
+      "numero": 7,
+      "nombre": "Color 7",
+      "hex": "#101218"
+    },
+    {
+      "numero": 8,
+      "nombre": "Color 8",
+      "hex": "#636F78"
+    },
+    {
+      "numero": 9,
+      "nombre": "Color 9",
+      "hex": "#242B34"
+    },
+    {
+      "numero": 10,
+      "nombre": "Color 10",
+      "hex": "#232931"
+    },
+    {
+      "numero": 11,
+      "nombre": "Color 11",
+      "hex": "#181C23"
+    },
+    {
+      "numero": 12,
+      "nombre": "Color 12",
+      "hex": "#1D232A"
+    },
+    {
+      "numero": 13,
+      "nombre": "Color 13",
+      "hex": "#91A1AA"
+    },
+    {
+      "numero": 14,
+      "nombre": "Color 14",
+      "hex": "#080B10"
+    },
+    {
+      "numero": 15,
+      "nombre": "Color 15",
+      "hex": "#343C44"
+    },
+    {
+      "numero": 16,
+      "nombre": "Color 16",
+      "hex": "#1A2129"
+    },
+    {
+      "numero": 17,
+      "nombre": "Color 17",
+      "hex": "#2F3841"
+    },
+    {
+      "numero": 18,
+      "nombre": "Color 18",
+      "hex": "#20252D"
+    },
+    {
+      "numero": 19,
+      "nombre": "Color 19",
+      "hex": "#0B0D13"
+    },
+    {
+      "numero": 20,
+      "nombre": "Color 20",
+      "hex": "#191E25"
+    },
+    {
+      "numero": 21,
+      "nombre": "Color 21",
+      "hex": "#0D1218"
+    },
+    {
+      "numero": 22,
+      "nombre": "Color 22",
+      "hex": "#5A6872"
+    },
+    {
+      "numero": 23,
+      "nombre": "Color 23",
+      "hex": "#202830"
+    },
+    {
+      "numero": 24,
+      "nombre": "Color 24",
+      "hex": "#161920"
+    },
+    {
+      "numero": 25,
+      "nombre": "Color 25",
+      "hex": "#354049"
+    },
+    {
+      "numero": 26,
+      "nombre": "Color 26",
+      "hex": "#293038"
+    },
+    {
+      "numero": 27,
+      "nombre": "Color 27",
+      "hex": "#07080D"
+    },
+    {
+      "numero": 28,
+      "nombre": "Color 28",
+      "hex": "#2C343C"
+    },
+    {
+      "numero": 29,
+      "nombre": "Color 29",
+      "hex": "#131920"
+    },
+    {
+      "numero": 30,
+      "nombre": "Color 30",
+      "hex": "#2D363F"
+    },
+    {
+      "numero": 31,
+      "nombre": "Color 31",
+      "hex": "#262F38"
+    },
+    {
+      "numero": 32,
+      "nombre": "Color 32",
+      "hex": "#05080C"
+    },
+    {
+      "numero": 33,
+      "nombre": "Color 33",
+      "hex": "#161C23"
+    },
+    {
+      "numero": 34,
+      "nombre": "Color 34",
+      "hex": "#12171E"
+    },
+    {
+      "numero": 35,
+      "nombre": "Color 35",
+      "hex": "#55616A"
+    },
+    {
+      "numero": 36,
+      "nombre": "Color 36",
+      "hex": "#191F27"
+    },
+    {
+      "numero": 37,
+      "nombre": "Color 37",
+      "hex": "#3B444D"
+    },
+    {
+      "numero": 38,
+      "nombre": "Color 38",
+      "hex": "#394149"
+    },
+    {
+      "numero": 39,
+      "nombre": "Color 39",
+      "hex": "#3D464F"
+    },
+    {
+      "numero": 40,
+      "nombre": "Color 40",
+      "hex": "#3E4A53"
+    },
+    {
+      "numero": 41,
+      "nombre": "Color 41",
+      "hex": "#0C0F15"
+    },
+    {
+      "numero": 42,
+      "nombre": "Color 42",
+      "hex": "#12151C"
+    },
+    {
+      "numero": 43,
+      "nombre": "Color 43",
+      "hex": "#505D67"
+    },
+    {
+      "numero": 44,
+      "nombre": "Color 44",
+      "hex": "#090C11"
+    },
+    {
+      "numero": 45,
+      "nombre": "Color 45",
+      "hex": "#313A43"
+    },
+    {
+      "numero": 46,
+      "nombre": "Color 46",
+      "hex": "#424B54"
+    },
+    {
+      "numero": 47,
+      "nombre": "Color 47",
+      "hex": "#0C1016"
+    },
+    {
+      "numero": 48,
+      "nombre": "Color 48",
+      "hex": "#29333B"
+    },
+    {
+      "numero": 49,
+      "nombre": "Color 49",
+      "hex": "#1C2028"
+    },
+    {
+      "numero": 50,
+      "nombre": "Color 50",
+      "hex": "#252D35"
+    }
+  ]
+}

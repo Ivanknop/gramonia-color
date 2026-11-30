@@ -8,10 +8,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../engine/intro.dart';
 import '../engine/motor.dart';
 
 const _resalte = Color(0x333D2C5E); // tinte suave para el color elegido
 const _resaltePlano = Color(0xFF9A9A9A);
+const _resalteEnGris = Color(0x80B388FF);
 const _borde = Color(0xFF000000);
 const _bordePlano = Color(0xB3404040);
 const _colorNumero = Color(0xFF222222);
@@ -37,6 +39,7 @@ class PintorCuadro extends CustomPainter {
     this.regionDestacada,
     this.animaciones = const {},
     this.reloj,
+    this.pendientesEnGris = false,
   }) : super(repaint: reloj);
 
   final Cuadro cuadro;
@@ -49,8 +52,15 @@ class PintorCuadro extends CustomPainter {
   /// Ancho del contorno en unidades del viewBox (~300 de lado mayor).
   final double anchoBorde;
   final String? regionDestacada;
+
+  /// Regiones llenándose o, si ya no están pintadas, apagándose.
   final Map<String, RellenoAnimado> animaciones;
   final ValueListenable<Duration>? reloj;
+
+  /// Lo que falta pintar se ve como la ilustración en gris (no en blanco).
+  final bool pendientesEnGris;
+
+  static final _gris = ColorFilter.matrix(matrizSaturacion(0));
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -86,6 +96,17 @@ class PintorCuadro extends CustomPainter {
       Paint()..color = const Color(0xFFFFFFFF),
     );
 
+    if (pendientesEnGris) {
+      canvas.drawImageRect(
+        img,
+        Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+        Rect.fromLTWH(0, 0, cuadro.ancho, cuadro.alto),
+        Paint()
+          ..colorFilter = _gris
+          ..filterQuality = FilterQuality.medium,
+      );
+    }
+
     final matriz = Float64List.fromList([
       cuadro.ancho / img.width, 0, 0, 0, //
       0, cuadro.alto / img.height, 0, 0,
@@ -105,7 +126,7 @@ class PintorCuadro extends CustomPainter {
       ..shader = shader
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.6;
-    final tinte = Paint()..color = _resalte;
+    final tinte = Paint()..color = pendientesEnGris ? _resalteEnGris : _resalte;
     final contorno = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = anchoBorde
@@ -116,9 +137,12 @@ class PintorCuadro extends CustomPainter {
     // 1) Color: regiones pintadas (las recién tocadas, a medio llenar).
     for (var i = 0; i < cuadro.regiones.length; i++) {
       final r = cuadro.regiones[i];
-      if (!pintadas.contains(r.id)) continue;
       final path = recursos.paths[i];
       final anim = animaciones[r.id];
+      if (!pintadas.contains(r.id)) {
+        if (anim != null) _pintarApagandose(canvas, path, shader, anim, ahora);
+        continue;
+      }
       final avance = anim == null ? 1.0 : avanceAnimacion(ahora, anim.inicio, anim.duracion);
       if (avance >= 1) {
         canvas.drawPath(path, color);
@@ -144,6 +168,22 @@ class PintorCuadro extends CustomPainter {
       if (!pintada && r.numero == numeroElegido) canvas.drawPath(recursos.paths[i], tinte);
       canvas.drawPath(recursos.paths[i], contorno);
     }
+  }
+
+  void _pintarApagandose(
+    Canvas canvas,
+    ui.Path path,
+    ui.Shader shader,
+    RellenoAnimado anim,
+    Duration ahora,
+  ) {
+    final color = 1 - avanceAnimacion(ahora, anim.inicio, anim.duracion);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = shader
+        ..color = Color.fromRGBO(0, 0, 0, color),
+    );
   }
 
   void _pintarPlano(Canvas canvas, _Recursos recursos) {
@@ -188,6 +228,7 @@ class PintorCuadro extends CustomPainter {
       old.imagen != imagen ||
       old.regionDestacada != regionDestacada ||
       old.animaciones != animaciones ||
+      old.pendientesEnGris != pendientesEnGris ||
       old.mostrarNumeros != mostrarNumeros;
 }
 

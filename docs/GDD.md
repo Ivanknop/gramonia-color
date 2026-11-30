@@ -19,8 +19,9 @@ El guía es **Gobi, el Lobito Guardián**: el más chiquito de los Lobos, nacido
 un huevo carmesí con mariposas bordadas, que no tenía bioma para cuidar… hasta
 ahora. Gobi narra la historia: una introducción la primera vez que se juega
 (con una imagen inicial todavía no definida) y un capítulo cada vez que se
-completa un nivel. El final llega en la Isla Negra (nivel 8), con un abrazo para Mututu
-(Gobi es el coleccionista de abrazos).
+completa un nivel. La Isla Negra (nivel 8) termina en suspenso y abre el **nivel final
+secreto**; al ganarlo llega el final, con un abrazo para Mututu (Gobi es el coleccionista
+de abrazos).
 
 ## 1b. Portada
 
@@ -72,7 +73,9 @@ también se puede saltar.
      región pendiente del color elegido, se pinta igual.
    - Número incorrecto: no pinta (vibración suave). Correcto: vibración leve.
 4. Al completar un color, la paleta lo marca con ✓ y se pasa al siguiente.
-5. **Zoom y paneo** con gestos. El cuadro arranca llenando toda la pantalla.
+5. **Zoom y paneo** con gestos. El cuadro arranca llenando toda la pantalla; el botón
+   **Encuadrar** (un cuadrado del que se ven las cuatro esquinas, al lado de la lupa y la
+   bomba) vuelve a esa vista.
 6. **Lupa** (solo el ícono, con un globito de cuántas quedan): al tocarla se
    enciende (brilla) y al tocarla de nuevo se apaga. Encendida, tocar un color
    que todavía tenga partes sin pintar gasta una y lleva la vista a una de esas
@@ -84,13 +87,15 @@ también se puede saltar.
    campanitas y tres vibraciones), mensaje, parte del mapa recuperada y plumas.
    Después, un **timelapse**: la repetición acelerada (2,5 a 6 s) de cómo se
    pintó, región por región en el orden guardado; se puede repetir desde el
-   principio, saltear y volver a ver desde el panel final o desde Mis obras. El capítulo de Gobi, si lo hay,
-   llega al final.
+   principio, saltear y volver a ver desde el panel final o desde Mis obras. Si se completó un
+   nivel, sigue una pantalla breve, "¡Volvió el color!", con el nombre y el texto de cada
+   lugar recuperado y una de sus obras pasando de gris a color. El capítulo de Gobi, si lo
+   hay, llega al final.
 
 9. **Música**: en cada dibujo suena un tema al azar (de `arte/musica`); al
    terminar sigue otro. Botones "Cambiar música" y "Silenciar".
 
-No hay derrota ni tiempo límite. El progreso se guarda en todo momento.
+No hay derrota ni tiempo límite (tampoco en el nivel final). El progreso se guarda en todo momento.
 
 ## 2b. Plumas del Rocanón (moneda) y tienda
 
@@ -122,7 +127,8 @@ lugar tiene más obras que el anterior y cada obra más regiones y colores.
 | 5 | Montaña Dragón (5) y Reino Helado (2) | 49 |
 | 6 | La Ciudad (4, linda con el Muelle) y La Costa (6) | 73 |
 | 7 | **Islas Arcoíris**: las siete islas (roja, naranja, amarilla, verde, celeste, azul y violeta), una obra por isla; en el mapa se colorean de a una | 109 |
-| 8 | Isla Negra (3) | 163 |
+| 8 | Isla Negra (3, con 700 regiones cada una: la dificultad máxima) | 163 |
+| Final | Secreto: el mapa entero, contra la garra de Mututu (ver 3b) | 24 |
 
 **Niveles** (`lib/engine/niveles.dart`, nivel de cada lugar en
 `lib/datos/biomas.dart`): al llegar a un nivel se abren **todos sus lugares
@@ -166,7 +172,28 @@ conversor genera una variante de cada cuadro por dificultad.
   (todavía sin obra) no traban.
 - Cada obra terminada colorea una parte del **mapa**; con el lugar completo se
   colorea entero. Al completar el nivel, Gobi cuenta su capítulo.
-- Las regiones por obra hoy van de 70 (Árbol) a ~340 (Costa).
+- Las regiones por obra hoy van de 70 (Árbol) a 700 (Isla Negra).
+
+## 3b. Nivel final secreto
+
+Se abre al terminar **todas las obras de la historia** (antes no se anuncia): aparece arriba
+de la galería y en el panel de la última obra. Es el mapa de la portada ("Gramonia
+entera", 24 colores y 200 regiones). Empieza a todo color y una **garra** (la de Mututu)
+lo barre hasta dejarlo gris, en 7 segundos (se saltea tocando). Después se pinta como
+siempre, pero la garra **se desplaza y va apagando de a una las partes pintadas**. Acá lo
+pendiente se ve como la ilustración en gris, no en blanco.
+
+- **Ritmo** (`RitmoGarra`, en `lib/engine/mututu.dart`): una parte cada 8 segundos con el
+  mapa gris, que bajan de forma pareja hasta 5 con el mapa casi completo. En ese tiempo
+  viaja hasta la parte y la araña 1,5 segundos mientras pierde el color.
+- **Qué apaga**: una al azar entre las 8 pintadas más cercanas a la garra. Las 3 últimas
+  que se pintaron están a salvo.
+- **Se gana** con todo el mapa a color. **No se pierde**: al salir se guarda lo pintado y la
+  garra espera (tampoco avanza en segundo plano). Lupas y bombas valen.
+- **Premio**: 100 plumas la primera vez, el capítulo final de Gobi, el
+  agradecimiento (sobre el mapa a color sube de a poco el texto, en lila y según el género,
+  y al final "Idea original"; se puede saltar), los créditos, que a los 12 segundos vuelven solos a la
+  portada, y la portada queda para siempre a todo color. Se puede volver a jugar (3 plumas). No está en Mis obras ni en el modo libre.
 
 ## 4. Contenido
 
@@ -192,7 +219,8 @@ conversor genera una variante de cada cuadro por dificultad.
   - **Mis obras**: cuadros empezados (para retomar) y terminados, con miniatura.
   - **Mapa**: Gramonia en gris que se va coloreando; lista de lugares.
 - **Pintar**: lienzo grande con zoom, lupa, bomba, avance y paleta.
-- **Historia**: escenas narradas por Gobi (introducción y capítulos).
+- **Historia**: escenas con su texto (introducción y capítulos). Gobi aparece cuando habla
+  él; en las que cuenta la voz narradora, no. También está en los créditos.
 
 ## 6. Ideas para más adelante (fuera del alcance inicial)
 

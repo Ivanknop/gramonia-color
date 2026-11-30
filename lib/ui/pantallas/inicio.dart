@@ -9,6 +9,7 @@ import '../../datos/historia.dart';
 import '../../datos/textos.dart';
 import '../../engine/intro.dart';
 import '../../engine/motor.dart';
+import '../../engine/mututu.dart';
 import '../../engine/niveles.dart';
 import '../comun.dart';
 import 'creditos.dart';
@@ -120,14 +121,25 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
             return Stack(
               fit: StackFit.expand,
               children: [
-                ColorFiltered(
-                  colorFilter: ColorFilter.matrix(matrizSaturacion(e.saturacion)),
-                  child: Image.asset(imagenProvisoria, fit: BoxFit.cover),
-                ),
                 ListenableBuilder(
                   listenable: progreso,
-                  builder: (context, _) =>
-                      MapaRecuperado(lugares: lugaresRecuperados(biomas, progreso.completados)),
+                  builder: (context, _) {
+                    // Ganado el final, Mututu ya no apaga el mapa.
+                    final ganado = progreso.completados.contains(idFinal);
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ColorFiltered(
+                          colorFilter: ColorFilter.matrix(
+                            matrizSaturacion(ganado ? 1 : e.saturacion),
+                          ),
+                          child: Image.asset(imagenProvisoria, fit: BoxFit.cover),
+                        ),
+                        if (!ganado)
+                          MapaRecuperado(lugares: lugaresRecuperados(biomas, progreso.completados)),
+                      ],
+                    );
+                  },
                 ),
                 // Un velo suave para que se lean el título y los botones.
                 ColoredBox(color: Color.fromRGBO(255, 255, 255, 0.25 * (1 - e.saturacion))),

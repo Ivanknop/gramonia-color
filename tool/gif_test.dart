@@ -207,9 +207,11 @@ void main() {
       find.byKey(Key('color-$segundo')),
       despues: const Duration(milliseconds: 1800),
     );
-    if (find.text('Encuadrar').evaluate().isNotEmpty) {
-      await g.tocar(t, find.text('Encuadrar'), despues: const Duration(milliseconds: 800));
-    }
+    await g.tocar(
+      t,
+      find.byKey(const Key('encuadrar')),
+      despues: const Duration(milliseconds: 800),
+    );
     await g.esperar(t, const Duration(milliseconds: 2500));
 
     // 4. La bomba: se enciende y se tira sobre el dibujo.

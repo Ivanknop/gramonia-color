@@ -1,3 +1,5 @@
+/// También el nivel final: con la garra de Mututu ([CapaGarra]) apagando lo pintado.
+///
 /// En el tutorial, los pasos son obligatorios y en orden: lo que no corresponde al paso no
 /// responde, y la lupa y la bomba no se gastan.
 library;
@@ -14,16 +16,20 @@ import '../../datos/historia.dart';
 import '../../datos/textos.dart';
 import '../../engine/dificultad.dart';
 import '../../engine/motor.dart';
+import '../../engine/mututu.dart';
 import '../../engine/niveles.dart';
 import '../../estado/musica.dart';
 import '../comun.dart';
 import '../festejo.dart';
+import '../garra.dart';
 import '../timelapse.dart';
 import '../lienzo.dart';
 import '../paleta.dart';
+import 'agradecimiento.dart';
 import 'historia.dart';
 import 'principal.dart';
 import 'tienda.dart';
+import 'zona_recuperada.dart';
 
 /// Radio de la bomba, como fracción del lado mayor del cuadro.
 const fraccionRadioBomba = 0.1;
@@ -51,6 +57,13 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
   bool get _libre => dificultadDe(_clave) != null;
 
   bool get _tutorial => _clave == idTutorial;
+
+  bool get _esFinal => _clave == idFinal;
+
+  Garra? _garra;
+
+  /// Lo que todavía tiene color mientras la garra barre el mapa (null = ya se juega).
+  Set<String>? _sinBarrer;
 
   Set<PasoTutorial> _pasos = {};
   int? _elegido;
@@ -81,7 +94,8 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
   bool _festejando = false;
   bool _repitiendo = false;
 
-  /// Se cuentan después del festejo y el timelapse.
+  /// Se muestran, en este orden, después del festejo y el timelapse.
+  final List<ZonaRecuperada> _zonasPendientes = [];
   final List<(String, List<Escena>)> _capitulosPendientes = [];
 
   void _sumarCapitulos(List<int> niveles) {
@@ -121,6 +135,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
         });
       });
     }
+    if (_esFinal) _prepararGarra();
     catalogo.imagen(_clave).then((img) {
       if (mounted) {
         setState(() {
@@ -151,14 +166,40 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
     }
   }
 
+  /// Con una partida sin nada pintado, la garra primero deja todo el mapa gris.
+  void _prepararGarra() {
+    final cuadro = _cuadro;
+    if (cuadro == null) return;
+    final partida = Dependencias.of(context).progreso.de(_clave);
+    if (partida?.terminado ?? false) return;
+    final barrer = partida?.pintadas.isEmpty ?? true;
+    _garra = Garra(cuadro, azar: math.Random(), barrer: barrer);
+    if (barrer) _sinBarrer = {for (final r in cuadro.regiones) r.id};
+  }
+
+  void _alApagar(List<String> ids) {
+    if (_sinBarrer case final quedan?) {
+      setState(() => _sinBarrer = _garra!.barriendo ? quedan.difference(ids.toSet()) : null);
+      return;
+    }
+    HapticFeedback.selectionClick();
+    Dependencias.of(context).progreso.apagarRegiones(_clave, ids);
+  }
+
   Set<String> _pintadas(Cuadro c) =>
+      _sinBarrer ??
       sanearPintadas(c, Dependencias.of(context).progreso.de(_clave)?.pintadas ?? const []);
 
-  bool _permitido(AccionPintar accion) => !_tutorial || accionPermitida(pasoActual(_pasos), accion);
+  bool _permitido(AccionPintar accion) =>
+      _sinBarrer == null && (!_tutorial || accionPermitida(pasoActual(_pasos), accion));
 
   void _alTocar(Punto p, double tolerancia) {
     final cuadro = _cuadro, elegido = _elegido;
     if (cuadro == null) return;
+    if (_sinBarrer case final quedan?) {
+      _alApagar(_garra!.terminarBarrido(quedan));
+      return;
+    }
     final pintadas = _pintadas(cuadro);
     if (_bombaArmada) {
       _tirarBomba(cuadro, pintadas, p);
@@ -222,6 +263,14 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
         if (!yaPasado) _sumarCapitulos(const [nivelTutorial]);
         return;
       }
+      if (_esFinal) {
+        final primeraVez = !completadosAntes.contains(idFinal);
+        final ganadas = primeraVez ? ReglasPlumas.porFinal : ReglasPlumas.porObra;
+        progreso.sumarPlumas(ganadas);
+        setState(() => _plumasGanadas = ganadas);
+        _capitulosPendientes.add((idCapituloFinal, capituloFinal));
+        return;
+      }
       // Plumas en cualquier modo; los niveles, solo con obras nuevas de la historia.
       final subidos = nivelesSubidos(biomas, completadosAntes, progreso.completados);
       final libre = Dependencias.of(context).catalogo.dificultadDeObra(_clave);
@@ -237,7 +286,9 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
         _destapo = nueva;
       });
       if (nueva) {
-        _sumarCapitulos(nivelesQueSeCompletan(biomas, completadosAntes, progreso.completados));
+        final niveles = nivelesQueSeCompletan(biomas, completadosAntes, progreso.completados);
+        _zonasPendientes.addAll(niveles.expand(zonasRecuperadas));
+        _sumarCapitulos(niveles);
       }
       return;
     }
@@ -268,7 +319,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
     });
   }
 
-  void _alTerminarTimelapse() {
+  Future<void> _alTerminarTimelapse() async {
     if (!mounted) return;
     setState(() => _repitiendo = false);
     // Gobi cuenta, de una, los capítulos que todavía no se contaron.
@@ -281,8 +332,24 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
       progreso.marcarCapituloVisto(id);
     }
     _capitulosPendientes.clear();
-    if (escenas.isEmpty) return;
-    abrir<void>(context, PantallaHistoria(escenas: escenas, textoFinal: Textos.seguir));
+    if (_zonasPendientes.isNotEmpty) {
+      final zonas = [..._zonasPendientes];
+      _zonasPendientes.clear();
+      await abrir<void>(context, PantallaZonaRecuperada(zonas: zonas));
+      if (!mounted) return;
+    }
+    if (escenas.isNotEmpty) {
+      await abrir<void>(context, PantallaHistoria(escenas: escenas, textoFinal: Textos.seguir));
+      if (!mounted) return;
+    }
+    if (_esFinal) {
+      unawaited(
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const PantallaAgradecimiento()),
+          (ruta) => ruta.isFirst,
+        ),
+      );
+    }
   }
 
   void _marcarPaso(PasoTutorial paso) {
@@ -437,6 +504,16 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
                         pintadas: pintadas,
                         numeroElegido: terminado || _bombaArmada ? null : _elegido,
                         regionDestacada: _destacada,
+                        pendientesEnGris: _esFinal,
+                        encima: _garra == null || terminado
+                            ? null
+                            : (factor, vista) => CapaGarra(
+                                garra: _garra!,
+                                pintadas: pintadas,
+                                alApagar: _alApagar,
+                                factor: factor,
+                                vista: vista,
+                              ),
                         onToque: _alTocar,
                       ),
                     if (_repitiendo)
@@ -457,6 +534,15 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
                         top: 8,
                         child: _Aviso(_bombaArmada ? Textos.bombaArmada : Textos.lupaArmada),
                       )
+                    else if (_esFinal && !terminado && (_sinBarrer != null || pintadas.isEmpty))
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        top: 8,
+                        child: _Aviso(
+                          _sinBarrer != null ? Textos.finalBarrido : Textos.finalConsigna,
+                        ),
+                      )
                     else if (_tutorial && !terminado && !_festejando)
                       Positioned(
                         left: 12,
@@ -469,7 +555,11 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
               ),
               if (terminado)
                 _PanelFinal(
-                  mensaje: _tutorial || _libre ? '' : _mensajeDeObra(),
+                  mensaje: _tutorial || _libre
+                      ? ''
+                      : _esFinal
+                      ? Textos.finalListo
+                      : _mensajeDeObra(),
                   clave: _clave,
                   libre: _libre,
                   tutorial: _tutorial,
@@ -493,6 +583,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
                         lupaHabilitada: _permitido(AccionPintar.lupa),
                         bombaHabilitada: _permitido(AccionPintar.bomba),
                         alTocar: _alternar,
+                        alEncuadrar: () => _lienzo.currentState?.encuadrar(),
                       ),
                       Opacity(
                         opacity: _permitido(AccionPintar.elegirColor) ? 1 : 0.4,
@@ -512,6 +603,12 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
       },
     );
   }
+}
+
+/// El nivel secreto ya se abrió y todavía no se ganó.
+bool finalPendiente(BuildContext context) {
+  final completados = Dependencias.of(context).progreso.completados;
+  return finalAbierto(biomas, completados) && !completados.contains(idFinal);
 }
 
 class _BotonesMusica extends StatelessWidget {
@@ -578,6 +675,7 @@ class _BarraHerramientas extends StatelessWidget {
     required this.lupaHabilitada,
     required this.bombaHabilitada,
     required this.alTocar,
+    required this.alEncuadrar,
   });
 
   final int porcentaje;
@@ -589,6 +687,7 @@ class _BarraHerramientas extends StatelessWidget {
   /// En el tutorial, solo se puede tocar la del paso actual.
   final bool lupaHabilitada, bombaHabilitada;
   final ValueChanged<Herramienta> alTocar;
+  final VoidCallback alEncuadrar;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -612,6 +711,8 @@ class _BarraHerramientas extends StatelessWidget {
           habilitada: bombaHabilitada,
           alTocar: () => alTocar(Herramienta.bomba),
         ),
+        const SizedBox(width: 14),
+        BotonEncuadrar(key: const Key('encuadrar'), alTocar: alEncuadrar),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -725,6 +826,14 @@ class _PanelFinal extends StatelessWidget {
                   FilledButton(
                     onPressed: () => Navigator.of(context).maybePop(),
                     child: const Text(Textos.libreOtro),
+                  )
+                else if (finalPendiente(context))
+                  FilledButton(
+                    key: const Key('ir-al-final'),
+                    onPressed: () => Navigator.of(context).pushReplacement(
+                      MaterialPageRoute<void>(builder: (_) => const Pintar(cuadroId: idFinal)),
+                    ),
+                    child: const Text(Textos.irAlFinal),
                   )
                 else
                   FilledButton(

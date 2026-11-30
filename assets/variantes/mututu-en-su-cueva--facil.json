@@ -1,0 +1,36 @@
+{
+  "id": "mututu-en-su-cueva--facil",
+  "titulo": "Mututu en su cueva",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#1A2027"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#0D1015"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#5B6871"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#3B454E"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#2E363F"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#252C34"
+    }
+  ]
+}

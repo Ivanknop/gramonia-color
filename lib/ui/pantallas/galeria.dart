@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../datos/biomas.dart';
 import '../../datos/textos.dart';
 import '../../engine/motor.dart';
+import '../../engine/mututu.dart';
 import '../../engine/niveles.dart';
 import '../comun.dart';
 import 'pintar.dart';
@@ -30,6 +31,7 @@ class Galeria extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 12),
           children: [
             _Nivel(nivel),
+            if (finalAbierto(biomas, completados)) const _SeccionFinal(),
             const _TituloNivel(nivelTutorial),
             const _SeccionTutorial(),
             for (final (i, e) in estados.indexed) ...[
@@ -49,10 +51,18 @@ class _TituloNivel extends StatelessWidget {
   final int nivel;
 
   @override
+  Widget build(BuildContext context) => _Titulo(Textos.tituloNivel(nivel));
+}
+
+class _Titulo extends StatelessWidget {
+  const _Titulo(this.texto);
+  final String texto;
+
+  @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
     child: Text(
-      Textos.tituloNivel(nivel),
+      texto,
       style: const TextStyle(
         fontSize: 13,
         letterSpacing: 1,
@@ -93,7 +103,7 @@ class _SeccionTutorial extends StatelessWidget {
                 OutlinedButton(
                   key: const Key('tutorial'),
                   onPressed: () {
-                    if (terminado) progreso.reiniciarTutorial();
+                    if (terminado) progreso.reiniciar(idTutorial);
                     abrir<void>(context, const Pintar(cuadroId: idTutorial));
                   },
                   child: Text(terminado ? Textos.tutorialVolverAHacer : Textos.tutorialHacer),
@@ -103,6 +113,65 @@ class _SeccionTutorial extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SeccionFinal extends StatelessWidget {
+  const _SeccionFinal();
+
+  @override
+  Widget build(BuildContext context) {
+    final progreso = Dependencias.of(context).progreso;
+    final partida = progreso.de(idFinal);
+    final terminado = partida?.terminado ?? false;
+    final ganado = progreso.completados.contains(idFinal);
+    const mapa = IlustracionCuadro(idFinal, ancho: 64, alto: 82, cacheWidth: 160);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _Titulo(Textos.nivelFinal),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: ganado ? mapa : const ColorFiltered(colorFilter: _blancoYNegro, child: mapa),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(Textos.finalDetalle, style: TextStyle(color: Tema.morado)),
+                    if (!ganado)
+                      Text(
+                        Textos.finalPremio(ReglasPlumas.porFinal),
+                        style: const TextStyle(fontSize: 12, color: Tema.marronPluma),
+                      ),
+                    const SizedBox(height: 4),
+                    FilledButton(
+                      key: const Key('final'),
+                      onPressed: () {
+                        if (terminado) progreso.reiniciar(idFinal);
+                        abrir<void>(context, const Pintar(cuadroId: idFinal));
+                      },
+                      child: Text(
+                        terminado
+                            ? Textos.finalOtraVez
+                            : partida == null
+                            ? Textos.finalJugar
+                            : Textos.finalSeguirJugando,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -132,7 +201,9 @@ class _Nivel extends StatelessWidget {
               children: [
                 Text(
                   estado.hechas >= estado.necesarias
-                      ? Textos.nivelCompleto(estado.nivel)
+                      ? (Dependencias.of(context).progreso.completados.contains(idFinal)
+                            ? Textos.historiaCompleta
+                            : Textos.finalTeEspera)
                       : Textos.paraElNivel(estado.hechas, estado.necesarias, estado.nivel + 1),
                   style: const TextStyle(fontSize: 13, color: Tema.gris),
                 ),

@@ -4,15 +4,20 @@ library;
 
 import 'package:colores_de_gramonia/datos/biomas.dart';
 import 'package:colores_de_gramonia/datos/catalogo.dart';
+import 'package:colores_de_gramonia/datos/historia.dart';
+import 'package:colores_de_gramonia/datos/textos.dart';
 import 'package:colores_de_gramonia/engine/dificultad.dart';
 import 'package:colores_de_gramonia/engine/genero.dart';
 import 'package:colores_de_gramonia/engine/intro.dart';
 import 'package:colores_de_gramonia/engine/motor.dart';
+import 'package:colores_de_gramonia/engine/mututu.dart';
 import 'package:colores_de_gramonia/engine/timelapse.dart';
 import 'package:colores_de_gramonia/estado/progreso.dart';
 import 'package:colores_de_gramonia/main.dart';
 import 'package:colores_de_gramonia/ui/comun.dart';
 import 'package:colores_de_gramonia/ui/festejo.dart';
+import 'package:colores_de_gramonia/ui/pantallas/creditos.dart';
+import 'package:colores_de_gramonia/ui/pantallas/historia.dart';
 import 'package:colores_de_gramonia/ui/pantallas/pintar.dart';
 import 'package:colores_de_gramonia/ui/pintor_cuadro.dart';
 import 'package:flutter/services.dart';
@@ -52,9 +57,15 @@ Future<void> terminarTocando(
   WidgetTester tester,
   Progreso progreso,
   String clave,
-  Cuadro cuadro,
-) async {
-  final ultima = regionVisible(tester, cuadro, sin: {...?progreso.de(clave)?.pintadas});
+  Cuadro cuadro, {
+  int? numero,
+}) async {
+  final ultima = regionVisible(
+    tester,
+    cuadro,
+    numero: numero,
+    sin: {...?progreso.de(clave)?.pintadas},
+  );
   progreso.pintarRegiones(clave, [
     for (final r in cuadro.regiones)
       if (r.id != ultima.id) r.id,
@@ -109,7 +120,158 @@ Region regionVisible(
   );
 }
 
+/// Todas las obras de la historia terminadas, con sus capítulos vistos.
+Future<Progreso> progresoConHistoriaCompleta() async {
+  final p = await progresoNuevo();
+  for (final b in biomas) {
+    b.cuadroIds.forEach(p.marcarCompletado);
+    p.marcarCapituloVisto(idCapituloDeNivel(b.nivel));
+  }
+  return p;
+}
+
+/// Deja pasar [tiempo] de a cuadros: la garra no para nunca, así que `pumpAndSettle` no sirve.
+Future<void> jugar(WidgetTester tester, Duration tiempo) async {
+  const cuadro = Duration(milliseconds: 100);
+  for (var t = Duration.zero; t < tiempo; t += cuadro) {
+    await tester.pump(cuadro);
+  }
+}
+
+Future<void> abrirFinal(WidgetTester tester, Progreso progreso) async {
+  usarTelefono(tester);
+  await tester.pumpWidget(
+    Dependencias(
+      catalogo: catalogo,
+      progreso: progreso,
+      child: const MaterialApp(home: Pintar(cuadroId: idFinal)),
+    ),
+  );
+  await jugar(tester, const Duration(milliseconds: 500));
+}
+
 void main() {
+  testWidgets('Gobi aparece en las escenas que cuenta él y no en las narradas', (tester) async {
+    usarTelefono(tester);
+    for (final escena in const [Escena('Hola'), Escena.narrada('Había una vez')]) {
+      await tester.pumpWidget(
+        Dependencias(
+          catalogo: catalogo,
+          progreso: await progresoNuevo(),
+          child: MaterialApp(
+            home: PantallaHistoria(key: UniqueKey(), escenas: [escena]),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(Gobi), escena.hablaGobi ? findsOneWidget : findsNothing);
+    }
+  });
+
+  testWidgets('final: aparece en la galería recién con toda la historia terminada', (tester) async {
+    final boton = find.byKey(const Key('final'));
+    for (final (progreso, aparece) in [
+      (await progresoNuevo(), false),
+      (await progresoConHistoriaCompleta(), true),
+    ]) {
+      usarTelefono(tester);
+      await tester.pumpWidget(App(key: UniqueKey(), catalogo: catalogo, progreso: progreso));
+      await tester.pumpAndSettle();
+      await entrarALaHistoria(tester);
+      expect(boton, aparece ? findsOneWidget : findsNothing);
+    }
+  });
+
+  testWidgets('final: la garra deja todo gris, apaga lo pintado y se gana pintando todo', (
+    tester,
+  ) async {
+    final progreso = await progresoConHistoriaCompleta();
+    final plumas = progreso.plumas;
+    final cuadro = catalogo.obtener(idFinal)!;
+    await abrirFinal(tester, progreso);
+    expect(find.text(Textos.finalBarrido), findsOneWidget);
+    await jugar(tester, RitmoGarra.barrido);
+    expect(find.text(Textos.finalConsigna), findsOneWidget);
+    expect(find.text(Textos.conColor(0)), findsOneWidget);
+
+    final primerColor = cuadro.paleta.first.numero;
+    final primeras = [
+      for (final r in cuadro.regiones)
+        if (r.numero != primerColor) r.id,
+    ];
+    progreso.pintarRegiones(idFinal, primeras);
+    await jugar(tester, RitmoGarra.demoraInicial + const Duration(seconds: 1));
+    expect(progreso.de(idFinal)!.pintadas.length, lessThan(primeras.length));
+
+    await terminarTocando(tester, progreso, idFinal, cuadro, numero: primerColor);
+    expect(progreso.de(idFinal)!.terminado, isTrue);
+    expect(progreso.plumas, plumas + ReglasPlumas.porFinal);
+    // La garra ya no está y lo terminado no se apaga.
+    expect(find.byKey(const Key('garra')), findsNothing);
+    await tester.pumpAndSettle();
+    expect(progreso.de(idFinal)!.pintadas, hasLength(cuadro.regiones.length));
+    await tester.pumpAndSettle();
+    expect(progreso.capitulosVistos, contains(idCapituloFinal));
+    expect(find.text(capituloFinal.first.titulo!), findsOneWidget);
+  });
+
+  testWidgets('final: capítulo, agradecimiento según el género, créditos y portada a color', (
+    tester,
+  ) async {
+    usarTelefono(tester);
+    final progreso = await progresoConHistoriaCompleta();
+    progreso.elegirGenero(Genero.chica);
+    final cuadro = catalogo.obtener(idFinal)!;
+    final primerColor = cuadro.paleta.first.numero;
+    await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+    await tester.pumpAndSettle();
+    progreso.pintarRegiones(idFinal, [cuadro.regiones.last.id]); // sin barrido
+    await entrarALaHistoria(tester);
+    await tester.tap(find.byKey(const Key('final')));
+    await jugar(tester, const Duration(seconds: 1));
+    await terminarTocando(tester, progreso, idFinal, cuadro, numero: primerColor);
+    await tester.pumpAndSettle();
+    while (find.text('Siguiente').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Siguiente'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('Seguir'));
+    await jugar(tester, const Duration(seconds: 1));
+    expect(find.textContaining('sos nuestra heroína'), findsWidgets);
+    double altura() => tester.getTopLeft(find.text(Textos.ideaOriginal).first).dy;
+    final antes = altura();
+    await jugar(tester, const Duration(seconds: 2));
+    expect(altura(), lessThan(antes)); // va subiendo
+    // Al terminar de subir, sigue solo con los créditos.
+    await tester.pumpAndSettle();
+    expect(find.text(Textos.creditosIntro), findsOneWidget);
+    await tester.pump(Creditos.espera);
+    await tester.pumpAndSettle();
+    expect(find.text(Textos.creditosIntro), findsNothing);
+    expect(find.text(Textos.modoHistoria), findsOneWidget);
+    final filtro = tester.widget<ColorFiltered>(find.byType(ColorFiltered).first);
+    expect(filtro.colorFilter, ColorFilter.matrix(matrizSaturacion(1)));
+  });
+
+  testWidgets('final: al volver a una partida empezada no hay barrido', (tester) async {
+    final progreso = await progresoConHistoriaCompleta();
+    final cuadro = catalogo.obtener(idFinal)!;
+    progreso.pintarRegiones(idFinal, [for (final r in cuadro.regiones.take(40)) r.id]);
+    await abrirFinal(tester, progreso);
+    expect(find.text(Textos.finalBarrido), findsNothing);
+    expect(find.byKey(const Key('garra')), findsOneWidget);
+    expect(progreso.de(idFinal)!.pintadas, hasLength(40));
+  });
+
+  testWidgets('final: un toque saltea el barrido, sin pintar nada', (tester) async {
+    final progreso = await progresoConHistoriaCompleta();
+    await abrirFinal(tester, progreso);
+    await tester.tapAt(tester.getCenter(find.byType(InteractiveViewer)));
+    await jugar(tester, const Duration(milliseconds: 500));
+    expect(find.text(Textos.finalConsigna), findsOneWidget);
+    expect(progreso.de(idFinal), isNull);
+  });
+
   testWidgets('intro: el mapa se apaga y aparece el título en dos tiempos', (tester) async {
     usarTelefono(tester);
     final progreso = await progresoNuevo(introVista: false);
@@ -237,11 +399,8 @@ void main() {
     await tester.tap(find.byKey(Key('color-${otra.numero}')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Ahora la bomba de color'), findsOneWidget);
-    // Con partes grandes, la lupa puede no hacer zoom; si lo hizo, se vuelve a encuadrar.
-    if (find.text('Encuadrar').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Encuadrar'));
-      await tester.pumpAndSettle();
-    }
+    await tester.tap(find.byKey(const Key('encuadrar')));
+    await tester.pumpAndSettle();
 
     // Paso 4: la bomba se enciende, se apaga y se vuelve a encender; después, al dibujo.
     await tester.tap(find.byKey(const Key('bomba')));
@@ -453,7 +612,9 @@ void main() {
     await tester.pumpAndSettle();
     final despues = tester.getRect(find.byKey(const Key('lienzo')));
     expect(despues.width, greaterThan(antes.width)); // hizo zoom
-    expect(find.text('Encuadrar'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('encuadrar')));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(const Key('lienzo'))).width, closeTo(antes.width, 0.5));
     expect(progreso.cantidad(Herramienta.lupa), lupas - 1);
     expect(find.text('Tocá un color y la lupa te muestra una parte que falta.'), findsNothing);
     await tester.pump(const Duration(seconds: 4)); // se apaga el destacado
@@ -501,6 +662,12 @@ void main() {
     expect(find.text('Así lo pintaste'), findsOneWidget);
     expect(find.text('¡Nivel 2!'), findsNothing);
     await tester.tap(find.byKey(const Key('saltear')));
+    await tester.pumpAndSettle();
+    // Primero, el lugar que recuperó el color.
+    expect(find.text(Textos.volvioElColor), findsWidgets);
+    expect(find.text(biomas.first.descripcion), findsOneWidget);
+    expect(find.text('¡Nivel 2!'), findsNothing);
+    await tester.tap(find.byKey(const Key('zona-seguir')));
     await tester.pumpAndSettle();
     // Gobi habla solo al completar el nivel (no hay capítulo del lugar).
     expect(find.text('¡Nivel 2!'), findsOneWidget);
@@ -843,6 +1010,8 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.tap(find.byKey(const Key('saltear')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('zona-seguir')));
+    await tester.pumpAndSettle();
     while (find.text('Siguiente').evaluate().isNotEmpty) {
       await tester.tap(find.text('Siguiente'));
       await tester.pumpAndSettle();
@@ -960,7 +1129,7 @@ void main() {
     final historia = tester.getRect(find.text('Modo historia'));
     final libre = tester.getRect(find.text('Modo libre'));
     expect(historia.center.dy, closeTo(libre.center.dy, 1)); // uno al lado del otro
-    expect(find.text('v1.0.0'), findsOneWidget);
+    expect(find.text(Textos.version), findsOneWidget);
   });
 
   testWidgets('tienda: el Lobo, con la tienda de fondo', (tester) async {

@@ -1,0 +1,46 @@
+{
+  "id": "mututu-en-su-cueva--normal",
+  "titulo": "Mututu en su cueva",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#3D474F"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#0F1319"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#1D232B"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#5E6B74"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#080A0F"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#161B22"
+    },
+    {
+      "numero": 7,
+      "nombre": "Color 7",
+      "hex": "#2E373F"
+    },
+    {
+      "numero": 8,
+      "nombre": "Color 8",
+      "hex": "#252C34"
+    }
+  ]
+}

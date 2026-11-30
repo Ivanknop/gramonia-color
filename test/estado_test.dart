@@ -150,7 +150,7 @@ void main() {
     p.pintarRegion(idTutorial, 'r1');
     p.marcarCompletado(idTutorial);
     expect(p.completados.contains(idTutorial), isTrue);
-    p.reiniciarTutorial();
+    p.reiniciar(idTutorial);
     expect(p.de(idTutorial), isNull);
     expect(p.completados.contains(idTutorial), isFalse);
     expect(p.terminarTutorial(), 0);

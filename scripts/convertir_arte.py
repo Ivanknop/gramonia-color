@@ -12,7 +12,7 @@ conversor; el mapa, la música y los íconos se saltean (quedan los de assets/).
 
 Uso: python3 scripts/convertir_arte.py          (todo: cuadros, variantes, mapa y música)
      python3 scripts/convertir_arte.py <id> ... (solo esos cuadros, con sus variantes;
-                                                 "mapa", "musica", "iconos" o "variantes" = las de todos;
+                                                 "mapa", "musica", "iconos", "personajes", "tutorial", "final" o "variantes" = las de todos;
                                                  --sin-variantes: solo los cuadros)
 """
 
@@ -171,6 +171,56 @@ def convertir_iconos() -> None:
         print(f"Ícono → {DIR_ICONOS / destino}.png ({img.width}x{img.height})")
 
 
+DIR_PERSONAJES = RAIZ / "assets" / "personajes"
+
+# arte/<id>.jpeg con fondo claro o cuadriculado (el "transparente" pintado) → <id>.webp recortado.
+PERSONAJES = ["gobi"]
+ALTO_PERSONAJE = 800
+
+
+def recortar_fondo(img):
+    """
+    Deja transparente lo claro y sin color que se conecta con el borde de la
+    imagen. El contorno oscuro del personaje hace de límite (lo claro de adentro,
+    como los ojos, queda).
+    """
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+
+    rgb = np.asarray(img.convert("RGB")).astype(int)
+    claro = (rgb.min(axis=2) > 185) & (rgb.max(axis=2) - rgb.min(axis=2) < 16)
+    etiquetas, _ = ndimage.label(claro)
+    del_borde = set(np.unique(np.concatenate(
+        [etiquetas[0], etiquetas[-1], etiquetas[:, 0], etiquetas[:, -1]])))
+    fondo = np.isin(etiquetas, list(del_borde - {0}))
+    # Cerrar el ruido de compresión que queda suelto en el fondo y comer el halo del contorno.
+    figura = ndimage.binary_fill_holes(ndimage.binary_opening(~fondo, iterations=3))
+    piezas, n = ndimage.label(figura)
+    if n > 1:
+        figura = piezas == 1 + int(np.argmax(ndimage.sum(figura, piezas, range(1, n + 1))))
+    figura = ndimage.binary_erosion(figura, iterations=2)
+    alfa = ndimage.gaussian_filter(figura.astype(float), 1.2)
+    salida = np.dstack([rgb, np.round(alfa * 255)]).astype("uint8")
+    recortada = Image.fromarray(salida, "RGBA")
+    return recortada.crop(recortada.getchannel("A").getbbox())
+
+
+def convertir_personajes() -> None:
+    from PIL import Image
+
+    for id_ in PERSONAJES:
+        origen = RAIZ / "arte" / f"{id_}.jpeg"
+        if not origen.exists():
+            print(f"Personaje: falta {origen.name} en arte/ (queda el de assets/personajes)")
+            continue
+        img = recortar_fondo(Image.open(origen))
+        img.thumbnail((ALTO_PERSONAJE, ALTO_PERSONAJE), Image.Resampling.LANCZOS)
+        destino = DIR_PERSONAJES / f"{id_}.webp"
+        img.save(destino, "WEBP", quality=85, method=6)
+        print(f"Personaje → {destino} ({img.width}x{img.height}, {destino.stat().st_size // 1024} KB)")
+
+
 DIR_MUSICA = RAIZ / "assets" / "musica"
 
 
@@ -214,10 +264,15 @@ def main() -> int:
         convertir_musica()
     if not pedidos or "iconos" in pedidos:
         convertir_iconos()
+    if not pedidos or "personajes" in pedidos:
+        convertir_personajes()
     if not pedidos or "tutorial" in pedidos:
         # El tutorial va primero en el catálogo (orden 0) y no tiene variantes.
         t = {**base, **catalogo["tutorial"]}
         convertir_cuadro(t, t["colores"], 0)
+    if not pedidos or "final" in pedidos:
+        f = {**base, **catalogo["final"]}
+        convertir_cuadro(f, f["colores"], len(catalogo["cuadros"]) + 1)
     todas_las_variantes = not pedidos or "variantes" in pedidos
     for orden, c in enumerate(catalogo["cuadros"], start=1):
         p = {**base, **c}

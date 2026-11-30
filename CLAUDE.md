@@ -50,7 +50,8 @@ lib/main.dart            Arranque: carga catálogo y progreso, App
 lib/engine/              Motor puro (sin widgets), con tests: geometría de paths
                          SVG, lectura del SVG, ubicación de números, reglas de
                          pintar (toque tolerante, lupa, bomba), colores,
-                         progresión por niveles, tutorial, plumas, zoom máximo
+                         progresión por niveles, tutorial, plumas, zoom máximo,
+                         nivel final (mututu.dart: la garra y su ritmo)
 lib/datos/catalogo.dart  Carga assets/cuadros (AssetManifest) y arma cuadros
 lib/datos/biomas.dart    Lugares en orden (9 + 7 Islas Arcoíris + Isla Negra), con
                          su nivel (1 a 8), piezas y obras
@@ -63,12 +64,13 @@ lib/estado/              Progreso persistido (v2: + plumas, intro, capítulos;
                          pasado y premiado; v7: + nombre; v8: + regalo
                          inicial y tutorial de la tienda; v9: siete dificultades) y
                          "Mis obras"
-lib/ui/                  Pintor del cuadro, lienzo con zoom, paleta, miniatura,
+lib/ui/                  Pintor del cuadro, lienzo con zoom, paleta, miniatura, garra,
                          enlaces (abre el blog con un canal nativo de MainActivity)
 lib/ui/pantallas/        inicio (portada: modo historia / modo libre), perfil (nombre y género),
                          creditos, modo_libre, principal (pestañas: galería,
-                         mis obras, mapa, tienda), pintar (también el tutorial),
-                         historia
+                         mis obras, mapa, tienda), pintar (también el tutorial
+                         y el final), historia, zona_recuperada (al completar un
+                         nivel), agradecimiento (final; sigue con los créditos)
 assets/cuadros/          <id>.json + <id>.svg + <id>.webp de cada cuadro
 assets/variantes/        <id>--<dificultad>.json/.svg (modo libre; usan la webp)
 assets/dificultades.json Tabla de dificultades (colores, regiones y plumas), a mano
@@ -76,7 +78,9 @@ assets/mapa/             gramonia.webp (mapa provisorio, de arte/fondo-caminatas
 assets/musica/           temas en AAC 80 kbps (de arte/musica/*.mp3)
 assets/sonidos/          efectos (festejo.m4a, sintetizado por script)
 assets/fuentes/          Luckiest Guy (del canon): títulos y logo
-assets/personajes/       dibujos de personajes copiados del canon (lobo.webp: la tienda)
+assets/personajes/       lobo.webp (del canon: la tienda) y gobi.webp (de arte/gobi.jpeg, sin el
+                         fondo: aparece en las escenas que cuenta él; las de la voz
+                         narradora van con `Escena.narrada`)
 assets/iconos/           lupa, bomba y tienda (de arte/lupa.png, bomba.png, carro.png)
 arte/                    Originales (imágenes, música, íconos): NO se versiona (.gitignore),
                          queda solo en la máquina local; el juego usa assets/
@@ -99,7 +103,9 @@ flutter run                          # con un teléfono conectado por adb
 python3 scripts/convertir_arte.py [id...]   # arte/ → assets (cuadros, variantes, mapa, musica)
 python3 scripts/convertir_arte.py variantes # solo las variantes de dificultad (~1,5 min)
 python3 scripts/convertir_arte.py tutorial  # solo el cuadro del tutorial
+python3 scripts/convertir_arte.py final     # solo el mapa del nivel final
 python3 scripts/convertir_arte.py iconos    # solo los íconos (lupa, bomba, tienda)
+python3 scripts/convertir_arte.py personajes # solo los personajes (Gobi: recorta el fondo)
 python3 scripts/generar_icono.py            # arte/icono.jpeg → ícono de la app (android/res)
 python3 scripts/generar_festejo.py          # sintetiza assets/sonidos/festejo.m4a
 python3 scripts/imagen_a_cuadro.py foto.jpg --id mi-cuadro --titulo "Mi cuadro"
@@ -119,13 +125,16 @@ el devcontainer la restaura desde `.devcontainer/android-keys/` si existe).
   pantallas solo orquestan.
 - El progreso guarda lo mínimo (regiones pintadas y fechas); lo derivado
   (porcentaje, piezas, biomas) se calcula con el motor.
-- Cada cuadro (menos el del tutorial) destapa exactamente una pieza (lo valida `test/datos_test.dart`,
+- Cada cuadro (menos el tutorial, el final y los `solo_libre`) destapa exactamente una pieza (lo valida `test/datos_test.dart`,
   que también verifica que cada número caiga dentro de su región, que la
   dificultad no baje en el recorrido y que cada lugar tenga zona en el mapa).
 - Niveles (`lib/engine/niveles.dart`): 0 = tutorial; del 1 al 8, grupos de
   lugares (`Bioma.nivel`). Los lugares de un nivel se abren juntos. Al
   completar cada nivel Gobi cuenta su capítulo (`capitulosDeNivel` en
   `lib/datos/historia.dart`: qué se recuperó, cómo sigue y, en general, ojo con Mututu).
+- Nivel final secreto (`idFinal`, `lib/engine/mututu.dart`): se abre con todas las
+  obras de la historia; se juega en `Pintar` con `CapaGarra` encima. La garra avanza
+  por tiempo (`RitmoGarra`), no se puede perder y lo terminado no se apaga.
 - Cuadros `solo_libre` en `scripts/catalogo-arte.json` (los `arte/libre<n>`):
   no son de la historia, van al final y solo se juegan en el modo libre. Los
   de la historia aparecen en el modo libre recién cuando se colorearon ahí.
@@ -154,7 +163,7 @@ el devcontainer la restaura desde `.devcontainer/android-keys/` si existe).
   respeta exactos.
 - Botones: redondos (píldora o círculo) en lilas, celestes y verde agua, desde
   el tema (`Tema.datos` en `lib/ui/comun.dart`): relleno = lila, con borde =
-  celeste, de texto e íconos = verde agua, herramientas = `Tema.botonAqua`. No
+  celeste, de texto e íconos = verde agua. No
   ponerles colores sueltos. "Volver a empezar" usa `IconoEspiral`.
 - Antes de dar algo por terminado: `flutter analyze` sin issues y `flutter test`
   en verde (y los tests de Python si se tocó el conversor).

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../datos/catalogo.dart';
+import '../datos/historia.dart';
 import '../datos/textos.dart';
 import '../engine/plumas.dart';
 import '../estado/musica.dart';
@@ -41,14 +42,6 @@ abstract final class Tema {
 
   /// La tipografía va explícita: el estilo del botón reemplaza al del tema.
   static const _textoBoton = TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w700);
-
-  /// Verde agua (herramientas, "Encuadrar"): se usa con `FilledButton.tonal`.
-  static ButtonStyle get botonAqua => FilledButton.styleFrom(
-    backgroundColor: aquaSuave,
-    foregroundColor: morado,
-    shape: const StadiumBorder(),
-    side: const BorderSide(color: aqua, width: 2),
-  );
 
   static ThemeData get datos => ThemeData(
     colorScheme: ColorScheme.fromSeed(seedColor: lila, primary: lila),
@@ -176,23 +169,30 @@ class Dependencias extends InheritedWidget {
 }
 
 class TituloLila extends StatelessWidget {
-  const TituloLila(this.texto, {super.key, this.tamano = 48});
+  const TituloLila(this.texto, {super.key, this.tamano = 48, this.alineacion});
   final String texto;
   final double tamano;
+  final TextAlign? alineacion;
 
   @override
   Widget build(BuildContext context) {
     final base = TextStyle(fontFamily: Tema.fuenteTitulos, fontSize: tamano, height: 1.1);
+    // El degradado solo cubre la caja del texto, y las tildes de las mayúsculas la pasan.
+    final aireParaTildes = EdgeInsets.only(top: tamano * 0.2);
     return Stack(
       children: [
-        Text(
-          texto,
-          style: base.copyWith(
-            foreground: Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = tamano / 7
-              ..strokeJoin = StrokeJoin.round
-              ..color = Tema.contornoTitulo,
+        Padding(
+          padding: aireParaTildes,
+          child: Text(
+            texto,
+            textAlign: alineacion,
+            style: base.copyWith(
+              foreground: Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = tamano / 7
+                ..strokeJoin = StrokeJoin.round
+                ..color = Tema.contornoTitulo,
+            ),
           ),
         ),
         ShaderMask(
@@ -202,11 +202,32 @@ class TituloLila extends StatelessWidget {
             end: Alignment.bottomCenter,
             colors: [Tema.lilaClaro, Tema.lilaOscuro],
           ).createShader(r),
-          child: Text(texto, style: base.copyWith(color: Colors.white)),
+          child: Padding(
+            padding: aireParaTildes,
+            child: Text(
+              texto,
+              textAlign: alineacion,
+              style: base.copyWith(color: Colors.white),
+            ),
+          ),
         ),
       ],
     );
   }
+}
+
+class Gobi extends StatelessWidget {
+  const Gobi({super.key, this.alto});
+  final double? alto;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    imagenGobi,
+    height: alto,
+    fit: BoxFit.contain,
+    alignment: Alignment.bottomCenter,
+    semanticLabel: Textos.gobi,
+  );
 }
 
 String fechaCorta(int? ms) {
@@ -365,6 +386,23 @@ class IlustracionCuadro extends StatelessWidget {
   }
 }
 
+/// Un cuadrado del que solo se ven las esquinas: vuelve a la vista inicial del lienzo.
+class BotonEncuadrar extends StatelessWidget {
+  const BotonEncuadrar({super.key, required this.alTocar});
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: Textos.encuadrar,
+    onPressed: alTocar,
+    icon: const Icon(Icons.crop_free, size: 30),
+    style: IconButton.styleFrom(
+      fixedSize: const Size.square(IconoHerramienta.lado),
+      side: const BorderSide(color: Tema.aqua, width: 1.5),
+    ),
+  );
+}
+
 class IconoHerramienta extends StatelessWidget {
   const IconoHerramienta({
     super.key,
@@ -380,7 +418,7 @@ class IconoHerramienta extends StatelessWidget {
   final VoidCallback alTocar;
   final int? cantidad;
   final bool habilitada;
-  static const _lado = 52.0;
+  static const lado = 52.0;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -394,16 +432,16 @@ class IconoHerramienta extends StatelessWidget {
       child: GestureDetector(
         onTap: alTocar,
         child: SizedBox(
-          width: _lado + 8,
-          height: _lado + 4,
+          width: lado + 8,
+          height: lado + 4,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.center,
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                width: _lado,
-                height: _lado,
+                width: lado,
+                height: lado,
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,

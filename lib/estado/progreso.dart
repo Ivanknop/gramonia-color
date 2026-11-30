@@ -191,6 +191,20 @@ class Progreso extends ChangeNotifier {
 
   void pintarRegion(String cuadroId, String regionId) => pintarRegiones(cuadroId, [regionId]);
 
+  /// La garra de Mututu: [regionIds] dejan de estar pintadas. Lo terminado no se apaga.
+  void apagarRegiones(String cuadroId, Iterable<String> regionIds) {
+    final actual = _cuadros[cuadroId];
+    if (actual == null || actual.terminado) return;
+    final apagadas = regionIds.toSet();
+    _cuadros[cuadroId] = actual.copiar(
+      pintadas: [
+        for (final id in actual.pintadas)
+          if (!apagadas.contains(id)) id,
+      ],
+    );
+    _cambio();
+  }
+
   /// Marca la obra como terminada. Devuelve false si ya lo estaba.
   bool marcarCompletado(String cuadroId) {
     final actual = _cuadros[cuadroId] ?? const ProgresoCuadro();
@@ -312,9 +326,9 @@ class Progreso extends ChangeNotifier {
     return ganadas;
   }
 
-  /// Volver a hacer el tutorial: se borra lo pintado (el nivel no se pierde).
-  void reiniciarTutorial() {
-    if (_cuadros.remove(idTutorial) != null) _cambio();
+  /// Volver a jugar el tutorial o el final: se borra lo pintado (lo ganado no se pierde).
+  void reiniciar(String cuadroId) {
+    if (_cuadros.remove(cuadroId) != null) _cambio();
   }
 
   bool get introVista => _introVista;

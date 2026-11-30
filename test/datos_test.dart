@@ -7,6 +7,7 @@ import 'package:colores_de_gramonia/datos/mapa.dart';
 import 'package:colores_de_gramonia/datos/textos.dart';
 import 'package:colores_de_gramonia/engine/dificultad.dart';
 import 'package:colores_de_gramonia/engine/motor.dart';
+import 'package:colores_de_gramonia/engine/mututu.dart';
 import 'package:colores_de_gramonia/engine/niveles.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,7 +38,7 @@ void main() {
     });
   }
 
-  for (final m in catalogo.metas.where((m) => m.id != idTutorial)) {
+  for (final m in catalogo.metas.where((m) => m.id != idTutorial && m.id != idFinal)) {
     test('variantes de ${m.id}: los colores exactos y las regiones de cada dificultad', () async {
       for (final d in catalogo.dificultades) {
         final donde = '${m.id} en ${d.nombre}';
@@ -61,8 +62,8 @@ void main() {
     expect(validarBiomas(biomas, catalogo.ids), isEmpty);
   });
 
-  test('cada cuadro destapa una pieza, menos el tutorial y los de solo modo libre', () {
-    expect(catalogo.ids.difference(recorrido.toSet()), {idTutorial, ...soloLibre});
+  test('cada cuadro destapa una pieza, menos el tutorial, el final y los de solo modo libre', () {
+    expect(catalogo.ids.difference(recorrido.toSet()), {idTutorial, idFinal, ...soloLibre});
   });
 
   test('el tutorial va primero, con los colores y las regiones de catalogo-arte.json', () {
@@ -72,6 +73,28 @@ void main() {
     expect(tutorial.paleta, hasLength(pedido['colores'] as int));
     final regiones = pedido['regiones'] as int;
     expect(tutorial.regiones.length, inInclusiveRange((regiones * 0.9).floor(), regiones));
+  });
+
+  test('el final va último, con los colores y las regiones de catalogo-arte.json', () {
+    final pedido = catalogoArte['final'] as Map<String, dynamic>;
+    final cuadro = catalogo.obtener(idFinal)!;
+    expect(pedido['id'], idFinal);
+    expect(catalogo.metas.last.id, idFinal);
+    expect(cuadro.paleta, hasLength(pedido['colores'] as int));
+    final regiones = pedido['regiones'] as int;
+    expect(cuadro.regiones.length, inInclusiveRange((regiones * 0.9).floor(), regiones));
+  });
+
+  test('la Isla Negra tiene tantas regiones como la dificultad máxima', () {
+    final maximo = catalogo.dificultades.last.regiones;
+    for (final id in biomas.last.cuadroIds) {
+      expect(catalogo.cantidadRegiones[id], greaterThanOrEqualTo((maximo * 0.9).ceil()));
+    }
+  });
+
+  test('con todas las obras de la historia se abre el final', () {
+    expect(finalAbierto(biomas, recorrido.toSet()), isTrue);
+    expect(finalAbierto(biomas, recorrido.skip(1).toSet()), isFalse);
   });
 
   test('el recorrido: los niveles no bajan, las Islas Arcoíris y al final la Isla Negra', () {
@@ -109,6 +132,18 @@ void main() {
       expect(capitulosDeNivel[n], isNotEmpty, reason: 'capítulo del nivel $n');
     }
     expect(introduccion, isNotEmpty);
+  });
+
+  test('al completar cada nivel hay zonas para mostrar, con texto e ilustración propia', () {
+    for (final n in {for (final b in biomas) b.nivel}) {
+      final zonas = zonasRecuperadas(n);
+      expect(zonas, isNotEmpty, reason: 'nivel $n');
+      expect({for (final z in zonas) z.texto}, hasLength(zonas.length), reason: 'nivel $n');
+      for (final z in zonas) {
+        expect(z.texto, isNotEmpty);
+        expect(catalogo.ids, contains(z.cuadroId));
+      }
+    }
   });
 
   test('cada bioma tiene su zona en el mapa, con lugar para todas sus piezas', () {

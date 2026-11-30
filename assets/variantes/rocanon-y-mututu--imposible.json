@@ -1,0 +1,166 @@
+{
+  "id": "rocanon-y-mututu--imposible",
+  "titulo": "El Rocanón y Mututu",
+  "paleta": [
+    {
+      "numero": 1,
+      "nombre": "Color 1",
+      "hex": "#555C57"
+    },
+    {
+      "numero": 2,
+      "nombre": "Color 2",
+      "hex": "#30402F"
+    },
+    {
+      "numero": 3,
+      "nombre": "Color 3",
+      "hex": "#313334"
+    },
+    {
+      "numero": 4,
+      "nombre": "Color 4",
+      "hex": "#262A2D"
+    },
+    {
+      "numero": 5,
+      "nombre": "Color 5",
+      "hex": "#485C3D"
+    },
+    {
+      "numero": 6,
+      "nombre": "Color 6",
+      "hex": "#DEB96F"
+    },
+    {
+      "numero": 7,
+      "nombre": "Color 7",
+      "hex": "#010609"
+    },
+    {
+      "numero": 8,
+      "nombre": "Color 8",
+      "hex": "#412722"
+    },
+    {
+      "numero": 9,
+      "nombre": "Color 9",
+      "hex": "#0C0F12"
+    },
+    {
+      "numero": 10,
+      "nombre": "Color 10",
+      "hex": "#89846C"
+    },
+    {
+      "numero": 11,
+      "nombre": "Color 11",
+      "hex": "#1D1F21"
+    },
+    {
+      "numero": 12,
+      "nombre": "Color 12",
+      "hex": "#2A2B2C"
+    },
+    {
+      "numero": 13,
+      "nombre": "Color 13",
+      "hex": "#3A3A3B"
+    },
+    {
+      "numero": 14,
+      "nombre": "Color 14",
+      "hex": "#14181A"
+    },
+    {
+      "numero": 15,
+      "nombre": "Color 15",
+      "hex": "#05090B"
+    },
+    {
+      "numero": 16,
+      "nombre": "Color 16",
+      "hex": "#5C4239"
+    },
+    {
+      "numero": 17,
+      "nombre": "Color 17",
+      "hex": "#252525"
+    },
+    {
+      "numero": 18,
+      "nombre": "Color 18",
+      "hex": "#A1A278"
+    },
+    {
+      "numero": 19,
+      "nombre": "Color 19",
+      "hex": "#1F2725"
+    },
+    {
+      "numero": 20,
+      "nombre": "Color 20",
+      "hex": "#0E1315"
+    },
+    {
+      "numero": 21,
+      "nombre": "Color 21",
+      "hex": "#424445"
+    },
+    {
+      "numero": 22,
+      "nombre": "Color 22",
+      "hex": "#627852"
+    },
+    {
+      "numero": 23,
+      "nombre": "Color 23",
+      "hex": "#1B1B1D"
+    },
+    {
+      "numero": 24,
+      "nombre": "Color 24",
+      "hex": "#080C0F"
+    },
+    {
+      "numero": 25,
+      "nombre": "Color 25",
+      "hex": "#161D1C"
+    },
+    {
+      "numero": 26,
+      "nombre": "Color 26",
+      "hex": "#3C4341"
+    },
+    {
+      "numero": 27,
+      "nombre": "Color 27",
+      "hex": "#1F2224"
+    },
+    {
+      "numero": 28,
+      "nombre": "Color 28",
+      "hex": "#303735"
+    },
+    {
+      "numero": 29,
+      "nombre": "Color 29",
+      "hex": "#465047"
+    },
+    {
+      "numero": 30,
+      "nombre": "Color 30",
+      "hex": "#726157"
+    },
+    {
+      "numero": 31,
+      "nombre": "Color 31",
+      "hex": "#131517"
+    },
+    {
+      "numero": 32,
+      "nombre": "Color 32",
+      "hex": "#28322E"
+    }
+  ]
+}
