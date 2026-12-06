@@ -73,38 +73,40 @@ void main() {
       expect(c.regiones[2].radioEtiqueta, 1.5);
     });
 
-    test('falla si una región usa un número fuera de la paleta', () {
-      expect(
-        () => construirCuadro(meta, svg.replaceFirst('data-numero="2"', 'data-numero="9"')),
-        throwsA(isA<FormatException>().having((e) => e.message, 'mensaje', contains('paleta'))),
-      );
-    });
-
-    test('falla si una región queda totalmente tapada', () {
-      final tapada = svg.replaceFirst(
-        '<path id="fondo"',
-        '<path id="chiquito" data-numero="2" d="M70 70 H80 V80 H70 Z" />\n  <path id="fondo"',
-      );
-      expect(
-        () => construirCuadro(meta, tapada),
-        throwsA(isA<FormatException>().having((e) => e.message, 'mensaje', contains('tapada'))),
-      );
-    });
-
-    test('falla si un color de la paleta no se usa', () {
-      final conTres = MetaCuadro(
-        id: meta.id,
-        titulo: meta.titulo,
-        paleta: [
-          ...meta.paleta,
-          const ColorPaleta(numero: 3, nombre: 'Tres', hex: '#0000FF'),
-        ],
-      );
-      expect(
-        () => construirCuadro(conTres, svg),
-        throwsA(isA<FormatException>().having((e) => e.message, 'mensaje', contains('no se usa'))),
-      );
-    });
+    final conTres = MetaCuadro(
+      id: meta.id,
+      titulo: meta.titulo,
+      paleta: [
+        ...meta.paleta,
+        const ColorPaleta(numero: 3, nombre: 'Tres', hex: '#0000FF'),
+      ],
+    );
+    final fallas = [
+      (
+        nombre: 'una región usa un número fuera de la paleta',
+        meta: meta,
+        svg: svg.replaceFirst('data-numero="2"', 'data-numero="9"'),
+        mensaje: 'paleta',
+      ),
+      (
+        nombre: 'una región queda totalmente tapada',
+        meta: meta,
+        svg: svg.replaceFirst(
+          '<path id="fondo"',
+          '<path id="chiquito" data-numero="2" d="M70 70 H80 V80 H70 Z" />\n  <path id="fondo"',
+        ),
+        mensaje: 'tapada',
+      ),
+      (nombre: 'un color de la paleta no se usa', meta: conTres, svg: svg, mensaje: 'no se usa'),
+    ];
+    for (final c in fallas) {
+      test('falla si ${c.nombre}', () {
+        expect(
+          () => construirCuadro(c.meta, c.svg),
+          throwsA(isA<FormatException>().having((e) => e.message, 'mensaje', contains(c.mensaje))),
+        );
+      });
+    }
   });
 
   group('toque tolerante', () {

@@ -66,24 +66,21 @@ void main() {
     expect(catalogo.ids.difference(recorrido.toSet()), {idTutorial, idFinal, ...soloLibre});
   });
 
-  test('el tutorial va primero, con los colores y las regiones de catalogo-arte.json', () {
-    final pedido = catalogoArte['tutorial'] as Map<String, dynamic>;
-    final tutorial = catalogo.obtener(idTutorial)!;
-    expect(catalogo.metas.first.id, idTutorial);
-    expect(tutorial.paleta, hasLength(pedido['colores'] as int));
-    final regiones = pedido['regiones'] as int;
-    expect(tutorial.regiones.length, inInclusiveRange((regiones * 0.9).floor(), regiones));
-  });
-
-  test('el final va último, con los colores y las regiones de catalogo-arte.json', () {
-    final pedido = catalogoArte['final'] as Map<String, dynamic>;
-    final cuadro = catalogo.obtener(idFinal)!;
-    expect(pedido['id'], idFinal);
-    expect(catalogo.metas.last.id, idFinal);
-    expect(cuadro.paleta, hasLength(pedido['colores'] as int));
-    final regiones = pedido['regiones'] as int;
-    expect(cuadro.regiones.length, inInclusiveRange((regiones * 0.9).floor(), regiones));
-  });
+  final especiales = [
+    (clave: 'tutorial', id: idTutorial, lugar: 'primero', posicion: catalogo.metas.first.id),
+    (clave: 'final', id: idFinal, lugar: 'último', posicion: catalogo.metas.last.id),
+  ];
+  for (final c in especiales) {
+    test('el ${c.clave} va ${c.lugar}, con los colores y las regiones de catalogo-arte.json', () {
+      final pedido = catalogoArte[c.clave] as Map<String, dynamic>;
+      final cuadro = catalogo.obtener(c.id)!;
+      expect(pedido['id'], c.id);
+      expect(c.posicion, c.id);
+      expect(cuadro.paleta, hasLength(pedido['colores'] as int));
+      final regiones = pedido['regiones'] as int;
+      expect(cuadro.regiones.length, inInclusiveRange((regiones * 0.9).floor(), regiones));
+    });
+  }
 
   test('la Isla Negra tiene tantas regiones como la dificultad máxima', () {
     final maximo = catalogo.dificultades.last.regiones;
