@@ -143,12 +143,11 @@ const capitulosDeNivel = <int, List<Escena>>{
   8: [
     Escena(
       'En la Isla Negra no había un monstruo, ni un extintor gigante, ni un pato. '
-      'Había una Rocanón: Mututu, la primera de todas. ¡Y hasta su isla tiene '
-      'colores ahora!',
+      'Allí vivía Mututu, en grises y negros. ¡Pero ahora hasta su isla tiene colores!',
       titulo: 'La Isla Negra',
     ),
     Escena(
-      'Pero Mututu miró el mapa de Gramonia, tan lindo, tan lleno de colores… y los '
+      'Mututu miró el mapa de Gramonia, tan lindo, tan lleno de colores… y los '
       'quiso todos para su isla. ¡Fiuuu! Salió volando.',
     ),
     Escena(
@@ -166,14 +165,13 @@ const idCapituloFinal = 'final';
 /// Final de la historia: se cuenta al ganarle a la garra de Mututu.
 const capituloFinal = <Escena>[
   Escena.narrada(
-    'Mututu se cansó. Se sentó y contó la verdad: se había aburrido tanto de su '
-    'isla toda negra que se llevó los colores de Gramonia para pintarla.',
+    'Mututu se cansó. Se sentó y contó la verdad: estaba cansada de no tener colores '
+    'y celosa de Gramonia y las Islas.',
     titulo: 'La garra se queda quieta',
   ),
   Escena.narrada(
-    'Gobi no se enojó. Se acercó despacito y le dijo: "Tengo una colección enorme '
-    'de abrazos. ¿Querés formar parte?". Y Mututu, que hacía miles de años que no '
-    'recibía uno, dijo que sí.',
+    'Gobi no se enojó. Se acercó despacito y le dijo: "Tengo una idea" y corrió hacia '
+    'Gramonia a buscar amigos.',
   ),
   Escena.narrada(
     'Desde ese día, Gramonia tiene todos sus colores… y la Isla Negra, un arcoíris '
@@ -185,7 +183,7 @@ const capituloFinal = <Escena>[
     titulo: '¡Gramonia a todo color!',
   ),
   Escena(
-    'Pero Mututu es dormilón y a veces se despierta con ganas de colores. Si '
+    'Pero Mututu, juguetona, a veces se despierta con ganas de colores. Si '
     'algún día ves un cuadro gris, ya sabés qué hacer. FIN (por ahora).',
   ),
 ];

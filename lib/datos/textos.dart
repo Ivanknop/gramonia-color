@@ -64,8 +64,8 @@ abstract final class Textos {
       'Devolviste los colores a toda Gramonia, '
       '{sos nuestro héroe|sos nuestra heroína|nunca lo vamos a olvidar}.';
   static const agradecimientoDeTodos =
-      '¡Todos en Gramonia, las Hadas, Dragones, Caperucitas, Juana o Lautaro, las '
-      'Hormiguitas, los Animales y las SirenHadas, Gobi, Sofía, todos toditos te '
+      '¡Todos en Gramonia, las Hadas, Dragones, Caperucitas, las Hormiguitas Juana o '
+      'Lautaro, los Animales y las SirenHadas, Gobi, Sofía, todos toditos te '
       'agradecemos que nos hayas ayudado a devolver el color a toda Gramonia!';
   static const ideaOriginal = 'Idea original';
   static const ideaOriginalDe = 'Iván y Regina Knopoff';
