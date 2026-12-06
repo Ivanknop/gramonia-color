@@ -27,6 +27,7 @@ android/app/release/
 
 # APKs copiados para instalar
 dist/
+apk/
 
 # Python (scripts/)
 __pycache__/

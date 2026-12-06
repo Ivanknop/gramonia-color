@@ -56,8 +56,8 @@ celular.
 
 ```bash
 flutter test
-flutter build apk --release --target-platform android-arm64
-# → build/app/outputs/flutter-apk/app-release.apk
+bash canon/tool/build_apk.sh release gramonia-a-color
+# → apk/app-gramonia-a-color-<versión>-release.apk
 ```
 
 - Diseño del juego: [docs/GDD.md](docs/GDD.md)

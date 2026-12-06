@@ -15,10 +15,8 @@ Diseño: [docs/GDD.md](docs/GDD.md). Formato de cuadros:
 ## Idioma
 
 Todo en **español**: comentarios, docs, nombres de dominio (cuadro, región,
-paleta, bioma, pieza…), textos de la UI y commits. La UI usa voseo rioplatense
-("Pintalos", "devolvéselos"). Quien juega elige chico, chica o "prefiero no
-decir": los textos con género llevan `{chico|chica|neutro}` y se resuelven con
-`Progreso.texto` (`lib/engine/genero.dart`).
+paleta, bioma, pieza…), textos de la UI y commits. Voseo y variantes de género
+como dice el canon; acá se resuelven con `Progreso.texto` (`lib/engine/genero.dart`).
 
 ## Plataforma y stack
 
@@ -88,7 +86,8 @@ scripts/                 imagen_a_cuadro.py, convertir_arte.py,
                          catalogo-arte.json (títulos y parámetros de arte/)
 test/                    Tests del motor, estado, datos y pantallas
 android/                 Proyecto Android (applicationId com.coloresdegramonia.app)
-docs/                    GDD y formato de cuadros
+docs/                    GDD, formato de cuadros, codigo.md (lo que no entra en
+                         un comentario) y pendientes.md (lo que falta confirmar)
 ```
 
 ## Comandos
@@ -97,8 +96,9 @@ docs/                    GDD y formato de cuadros
 flutter test                         # todos los tests
 flutter analyze                      # análisis estático (debe dar 0 issues)
 dart format lib test                 # formato (ancho 100, ver analysis_options.yaml)
-flutter build apk --release --target-platform android-arm64
-                                     # → build/app/outputs/flutter-apk/app-release.apk
+bash canon/tool/build_apk.sh release gramonia-a-color
+                                     # → apk/app-gramonia-a-color-<versión>-release.apk
+                                     # (64 bits, el que se instala; siempre por ABI)
 flutter run                          # con un teléfono conectado por adb
 python3 scripts/convertir_arte.py [id...]   # arte/ → assets (cuadros, variantes, mapa, musica)
 python3 scripts/convertir_arte.py variantes # solo las variantes de dificultad (~1,5 min)
