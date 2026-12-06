@@ -13,6 +13,10 @@ const idFinal = 'gramonia-entera';
 bool finalAbierto(List<Bioma> biomas, Set<String> completados) =>
     biomas.every((b) => b.piezas.every((p) => completados.contains(p.cuadroId)));
 
+/// Solo cuenta con la historia terminada, aunque el final figure completado.
+bool finalGanado(List<Bioma> biomas, Set<String> completados) =>
+    finalAbierto(biomas, completados) && completados.contains(idFinal);
+
 abstract final class RitmoGarra {
   /// Entre una parte apagada y la siguiente, con el cuadro recién empezado y casi terminado.
   static const demoraInicial = Duration(seconds: 8);

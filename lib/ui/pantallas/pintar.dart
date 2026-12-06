@@ -606,7 +606,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
 /// El nivel secreto ya se abrió y todavía no se ganó.
 bool finalPendiente(BuildContext context) {
   final completados = Dependencias.of(context).progreso.completados;
-  return finalAbierto(biomas, completados) && !completados.contains(idFinal);
+  return finalAbierto(biomas, completados) && !finalGanado(biomas, completados);
 }
 
 class _BotonesMusica extends StatelessWidget {

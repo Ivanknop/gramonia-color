@@ -8,6 +8,7 @@ import '../../datos/biomas.dart';
 import '../../datos/mapa.dart';
 import '../../datos/textos.dart';
 import '../../engine/motor.dart';
+import '../../engine/mututu.dart';
 import '../comun.dart';
 
 const assetMapa = 'assets/mapa/gramonia.webp';
@@ -32,7 +33,11 @@ class Mapa extends StatelessWidget {
                 child: FutureBuilder<ui.Image?>(
                   future: dep.catalogo.imagenAsset(assetMapa),
                   builder: (context, foto) => CustomPaint(
-                    painter: PintorMapa(imagen: foto.data, estados: estados),
+                    painter: PintorMapa(
+                      imagen: foto.data,
+                      estados: estados,
+                      aColor: finalGanado(biomas, dep.progreso.completados),
+                    ),
                   ),
                 ),
               ),
@@ -47,10 +52,13 @@ class Mapa extends StatelessWidget {
 }
 
 class PintorMapa extends CustomPainter {
-  PintorMapa({required this.imagen, required this.estados});
+  PintorMapa({required this.imagen, required this.estados, this.aColor = false});
 
   final ui.Image? imagen;
   final List<EstadoBioma> estados;
+
+  /// Con el final ganado, todo el mapa a color (no solo las zonas).
+  final bool aColor;
 
   static const _gris = ColorFilter.matrix(<double>[
     0.2126, 0.7152, 0.0722, 0, 10, //
@@ -72,7 +80,7 @@ class PintorMapa extends CustomPainter {
         Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
         todo,
         Paint()
-          ..colorFilter = _gris
+          ..colorFilter = aColor ? null : _gris
           ..filterQuality = FilterQuality.medium,
       );
       color = Paint()
@@ -138,7 +146,8 @@ class PintorMapa extends CustomPainter {
   static ui.Path _pathDe(ZonaMapa zona) => pathDeZona(zona);
 
   @override
-  bool shouldRepaint(PintorMapa old) => old.imagen != imagen || old.estados != estados;
+  bool shouldRepaint(PintorMapa old) =>
+      old.imagen != imagen || old.estados != estados || old.aColor != aColor;
 }
 
 class _FilaBioma extends StatelessWidget {

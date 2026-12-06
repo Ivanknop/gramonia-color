@@ -125,7 +125,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
                   listenable: progreso,
                   builder: (context, _) {
                     // Ganado el final, Mututu ya no apaga el mapa.
-                    final ganado = progreso.completados.contains(idFinal);
+                    final ganado = finalGanado(biomas, progreso.completados);
                     return Stack(
                       fit: StackFit.expand,
                       children: [
@@ -135,8 +135,7 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
                           ),
                           child: Image.asset(imagenProvisoria, fit: BoxFit.cover),
                         ),
-                        if (!ganado)
-                          MapaRecuperado(lugares: lugaresRecuperados(biomas, progreso.completados)),
+                        MapaRecuperado(lugares: lugaresRecuperados(biomas, progreso.completados)),
                       ],
                     );
                   },

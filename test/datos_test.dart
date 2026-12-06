@@ -89,9 +89,11 @@ void main() {
     }
   });
 
-  test('con todas las obras de la historia se abre el final', () {
+  test('con todas las obras de la historia se abre el final, y solo así cuenta ganado', () {
     expect(finalAbierto(biomas, recorrido.toSet()), isTrue);
     expect(finalAbierto(biomas, recorrido.skip(1).toSet()), isFalse);
+    expect(finalGanado(biomas, {...recorrido, idFinal}), isTrue);
+    expect(finalGanado(biomas, {...recorrido.skip(1), idFinal}), isFalse);
   });
 
   test('el recorrido: los niveles no bajan, las Islas Arcoíris y al final la Isla Negra', () {

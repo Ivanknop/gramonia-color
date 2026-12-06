@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../datos/biomas.dart';
 import '../../datos/historia.dart';
 import '../../engine/intro.dart';
+import '../../engine/mututu.dart';
 import '../../engine/niveles.dart';
 import '../../datos/textos.dart';
 import '../comun.dart';
@@ -253,7 +254,8 @@ class IndiceHistoria extends StatelessWidget {
           ),
           for (final n in {nivelTutorial, for (final b in biomas) b.nivel}) nivel(n),
           // Es secreto: no se anuncia hasta haberlo ganado.
-          if (progreso.capitulosVistos.contains(idCapituloFinal))
+          if (progreso.capitulosVistos.contains(idCapituloFinal) &&
+              finalGanado(biomas, progreso.completados))
             _Capitulo(
               titulo: progreso.texto(capituloFinal.first.titulo!),
               abierto: true,
