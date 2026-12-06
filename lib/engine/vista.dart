@@ -7,9 +7,8 @@ import 'geometria.dart';
 /// Los números chicos se leen con zoom (ver [escalaMaxima]).
 double tamanoNumero(double radioEtiqueta) => (radioEtiqueta * 1.1).clamp(1.2, 18.0);
 
-/// Zoom máximo: el suficiente para que el número más chico se lea (al menos
-/// [tamanoLegible] puntos) y la región más chica se pueda tocar con el dedo
-/// (radio de al menos [radioTocable] puntos). Entre 4x y 16x.
+/// Zoom máximo, entre 4x y 16x: el número más chico se lee ([tamanoLegible]) y la región
+/// más chica se toca con el dedo ([radioTocable]).
 double escalaMaxima(
   Iterable<double> radios,
   double factor, {

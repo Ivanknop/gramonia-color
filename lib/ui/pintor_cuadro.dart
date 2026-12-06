@@ -1,6 +1,5 @@
-/// Con ilustración, lo que falta pintar es blanco con contorno negro (libro para colorear) y cada
-/// región pintada se rellena con la ilustración a color: sus luces y sombras, no un color plano.
-/// Sin ilustración, colores planos y grises.
+/// Con ilustración: lo pendiente, blanco con contorno negro; lo pintado, la ilustración a color.
+/// Sin ilustración: colores planos y grises.
 library;
 
 import 'dart:ui' as ui;

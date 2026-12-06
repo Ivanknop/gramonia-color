@@ -10,7 +10,6 @@ import 'progresion.dart';
 
 const idFinal = 'gramonia-entera';
 
-/// Se abre con todas las obras de la historia terminadas.
 bool finalAbierto(List<Bioma> biomas, Set<String> completados) =>
     biomas.every((b) => b.piezas.every((p) => completados.contains(p.cuadroId)));
 

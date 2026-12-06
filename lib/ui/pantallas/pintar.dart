@@ -1,7 +1,5 @@
-/// También el nivel final: con la garra de Mututu ([CapaGarra]) apagando lo pintado.
-///
-/// En el tutorial, los pasos son obligatorios y en orden: lo que no corresponde al paso no
-/// responde, y la lupa y la bomba no se gastan.
+/// También el nivel final, con [CapaGarra] encima. En el tutorial, lo que no corresponde al
+/// paso no responde, y la lupa y la bomba no se gastan.
 library;
 
 import 'dart:async';
@@ -53,7 +51,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
   bool _cargandoCuadro = false;
   String get _clave => widget.cuadroId;
 
-  /// Modo libre: sin historia, piezas, plumas ni capítulos.
+  /// Modo libre: sin historia, piezas ni capítulos; las plumas las da la dificultad.
   bool get _libre => dificultadDe(_clave) != null;
 
   bool get _tutorial => _clave == idTutorial;

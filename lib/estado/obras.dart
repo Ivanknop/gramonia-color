@@ -5,10 +5,8 @@ import 'progreso.dart';
 
 typedef Obra = ({String cuadroId, ProgresoCuadro progreso});
 
-/// Clasifica el progreso en obras en progreso (la más reciente primero) y
-/// terminadas (la terminada más recientemente primero). Ignora cuadros sin
-/// pintar (salvo los rehechos), cuadros que ya no existen en el catálogo y el
-/// tutorial y el final (se juegan desde la galería).
+/// Obras en progreso y terminadas, las más recientes primero. Sin los cuadros sin pintar
+/// (salvo rehechos), los que ya no existen, el tutorial ni el final.
 ({List<Obra> enProgreso, List<Obra> terminadas}) clasificarObras(
   Map<String, ProgresoCuadro> cuadros,
   Set<String> idsExistentes,

@@ -55,9 +55,8 @@ const introduccion = <Escena>[
   ),
 ];
 
-/// Capítulo que cuenta Gobi al completar cada nivel (clave: el nivel
-/// completado; 0 = el tutorial): qué se recuperó, cómo sigue y que hay que
-/// estar atentos por si Mututu vuelve. `{nombre}` es el nombre de quien juega.
+/// Capítulo que cuenta Gobi al completar cada nivel (clave: el nivel completado; 0 = el
+/// tutorial). `{nombre}` es el nombre de quien juega.
 const capitulosDeNivel = <int, List<Escena>>{
   0: [
     Escena(

@@ -96,9 +96,8 @@ List<EstadoBioma> estadoBiomas(List<Bioma> biomas, Set<String> completados) {
   ];
 }
 
-/// Cuadros del modo libre, en el orden de [todos]: los que no son de la
-/// historia (solo modo libre) y los de la historia que ya se colorearon ahí
-/// (menos el tutorial y el final, que se juegan desde la historia).
+/// Cuadros del modo libre, en el orden de [todos]: los `solo_libre` y los de la historia ya
+/// coloreados (sin el tutorial ni el final).
 List<String> cuadrosLibres(List<Bioma> biomas, Set<String> completados, Iterable<String> todos) {
   final enLaHistoria = {for (final b in biomas) ...b.cuadroIds};
   const soloHistoria = {idTutorial, idFinal};

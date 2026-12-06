@@ -29,9 +29,8 @@ CATALOGO = RAIZ / "scripts" / "catalogo-arte.json"
 
 DIR_MAPA = RAIZ / "assets" / "mapa"
 
-# Niveles del modo historia (igual que lib/engine/niveles.dart, con los mismos
-# valores en los tests): colores(n) = colores(n-1) + colores(n-1) // 2, con el
-# nivel 1 en 10. El nivel de cada obra va en catalogo-arte.json.
+# Igual que lib/engine/niveles.dart: colores(n) = c + c // 2, con c = colores(n-1) y 10 en el 1.
+# El nivel de cada obra va en catalogo-arte.json.
 COLORES_DEL_NIVEL_1 = 10
 
 

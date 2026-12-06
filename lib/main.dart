@@ -1,6 +1,3 @@
-/// Gramonia a Color: juego de pintar por números para Android.
-library;
-
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 

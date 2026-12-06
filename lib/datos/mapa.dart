@@ -60,13 +60,11 @@ final zonasMapa = <String, ZonaMapa>{
     'isla-violeta',
   ].indexed)
     id: ZonaMapa(_elipse(110.0 + i * 92, 1290, 30, 22, lados: 24)),
-  // Más allá de las Islas Arcoíris.
   'isla-negra': ZonaMapa(_elipse(386, 1345, 38, 22, lados: 24)),
 };
 
-/// Puntos donde se van "manchando" de color las piezas de una zona: se
-/// reparten por la zona eligiendo cada vez el punto más alejado de los ya
-/// elegidos (muestreo del punto más lejano), así cubren la zona de forma pareja.
+/// Puntos donde se van "manchando" de color las piezas de una zona, repartidos parejo por
+/// muestreo del punto más lejano.
 List<Punto> manchasDeZona(ZonaMapa zona, int cantidad) =>
     _manchas[(zona, cantidad)] ??= _calcularManchas(zona, cantidad);
 

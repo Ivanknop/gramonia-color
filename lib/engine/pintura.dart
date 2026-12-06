@@ -33,10 +33,8 @@ Region? regionEnPunto(Cuadro cuadro, Punto p) {
   return null;
 }
 
-/// Región que corresponde a un toque, con tolerancia para dedos: si en el
-/// punto no hay una región pendiente del número elegido, pero hay una a menos
-/// de [tolerancia] (unidades del viewBox), se toma la más cercana. Así las
-/// regiones chicas se pueden pintar aunque el dedo caiga un poco al costado.
+/// Región que corresponde a un toque. Si no cae justo en una pendiente del número elegido,
+/// toma la más cercana a menos de [tolerancia] (unidades del viewBox).
 Region? regionParaToque(
   Cuadro cuadro,
   Set<String> pintadas,
@@ -97,7 +95,7 @@ bool estaCompleto(Cuadro cuadro, Set<String> pintadas) =>
 int faltantesDeColor(Cuadro cuadro, Set<String> pintadas, int numero) =>
     cuadro.regiones.where((r) => r.numero == numero && !pintadas.contains(r.id)).length;
 
-/// Descarta ids que ya no existen (por ejemplo, si un cuadro se regeneró).
+/// Por si un cuadro se regeneró y cambiaron sus regiones.
 Set<String> sanearPintadas(Cuadro cuadro, Iterable<String> ids) {
   final validos = {for (final r in cuadro.regiones) r.id};
   return {

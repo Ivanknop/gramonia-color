@@ -1,8 +1,5 @@
-/// Capturas de las pantallas principales, con fuentes e ilustraciones reales,
-/// para mirarlas sin teléfono. No es un test: se corre a mano y deja los PNG
-/// en temp/ (ignorada por git):
-///
-///   flutter test tool/capturas_test.dart
+/// Capturas de las pantallas, para mirarlas sin teléfono. Se corre a mano y deja los PNG en
+/// temp/capturas/: `flutter test tool/capturas_test.dart`
 library;
 
 import 'dart:io';

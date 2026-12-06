@@ -24,7 +24,6 @@ abstract final class Textos {
   static const finalTeEspera = '¡Apareció un nivel secreto!';
   static const bloqueadoPorNivel = 'Se desbloquea al terminar el nivel anterior';
 
-  // Tutorial (nivel 0)
   static const tutorial = 'Tutorial';
   static const tutorialSaltar = saltar;
   static const tutorialElegirColor = 'Elegí un color de la paleta de abajo.';
@@ -49,7 +48,6 @@ abstract final class Textos {
   // Al completar un nivel
   static const volvioElColor = '¡Volvió el color!';
 
-  // Nivel final secreto
   static const nivelFinal = 'Nivel final secreto';
   static const finalDetalle =
       'Mututu quiere llevarse todos los colores del mapa. Pintá más rápido que su garra.';
@@ -74,7 +72,6 @@ abstract final class Textos {
   static const irAlFinal = '¡Al nivel secreto!';
   static const garra = 'La garra de Mututu';
 
-  // Créditos
   static const creditos = 'Créditos';
   static const creditosTitulo = 'Gramonia a Color';
   static const creditosIntro =
@@ -115,10 +112,8 @@ abstract final class Textos {
   static String destapaste(String lugarConArticulo) =>
       'Destapaste una parte de $lugarConArticulo.'.replaceAll('de el ', 'del ');
 
-  // Festejo
   static const festejo = '¡Terminaste!';
 
-  // Timelapse
   static const timelapse = 'Así lo pintaste';
   static const saltear = 'Saltear';
   static const repetir = 'Repetir';
@@ -129,7 +124,6 @@ abstract final class Textos {
   static String detalleDificultad(int colores, int regiones) =>
       '$colores colores · unas $regiones partes para pintar';
 
-  // Modo libre
   static const modoLibre = 'Modo libre';
   static const libreIntro =
       'Acá no hay historia ni mapa: elegí un dibujo y pintalo como quieras, '
@@ -142,14 +136,12 @@ abstract final class Textos {
       'Todavía no hay dibujos para el modo libre. Coloreá dibujos en la historia y aparecen acá.';
   static String etiquetaLibre(String dificultad) => 'Modo libre · $dificultad';
 
-  // Rehacer obra
   static const rehacer = 'Rehacer';
   static const rehacerElegir = '¿En qué dificultad la volvés a pintar?';
   static const rehacerAviso =
       'Se borra lo pintado y empezás de nuevo. Lo que destapaste en Gramonia queda destapado.';
   static String etiquetaRehecha(String dificultad) => 'Rehecha · $dificultad';
 
-  // Tienda y herramientas
   static const tienda = 'Tienda';
   static const tiendaLobo = 'El Lobo de la tienda';
   static const tiendaFrase = 'No explico mucho. Vendo.';

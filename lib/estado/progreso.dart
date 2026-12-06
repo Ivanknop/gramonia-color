@@ -205,7 +205,7 @@ class Progreso extends ChangeNotifier {
     _cambio();
   }
 
-  /// Marca la obra como terminada. Devuelve false si ya lo estaba.
+  /// Devuelve false si ya estaba terminada.
   bool marcarCompletado(String cuadroId) {
     final actual = _cuadros[cuadroId] ?? const ProgresoCuadro();
     if (actual.terminado) return false;
@@ -215,10 +215,8 @@ class Progreso extends ChangeNotifier {
     return true;
   }
 
-  /// Rehacer una obra: la deja en blanco para pintarla de nuevo en la
-  /// dificultad [dificultadId]. Lo desbloqueado en la historia no se pierde.
-  /// Devuelve la clave con la que se pinta: la misma para una obra de la
-  /// historia; para una del modo libre, la de la variante nueva.
+  /// Deja la obra en blanco para pintarla en [dificultadId], sin perder lo desbloqueado.
+  /// Devuelve la clave con la que se pinta (en el modo libre, la de la variante nueva).
   String rehacer(String clave, String dificultadId) {
     final base = cuadroBase(clave);
     final String nueva;
@@ -245,7 +243,7 @@ class Progreso extends ChangeNotifier {
 
   int cantidad(Herramienta h) => _herramientas[h] ?? 0;
 
-  /// Compra una herramienta con plumas. Devuelve false si no alcanzan.
+  /// Devuelve false si no alcanzan las plumas.
   bool comprar(Herramienta h) {
     if (!puedeComprar(_plumas, h)) return false;
     _plumas -= h.precio;
@@ -254,7 +252,7 @@ class Progreso extends ChangeNotifier {
     return true;
   }
 
-  /// Usa una herramienta del inventario. Devuelve false si no queda ninguna.
+  /// Devuelve false si no queda ninguna.
   bool usar(Herramienta h) {
     if (cantidad(h) == 0) return false;
     _herramientas[h] = cantidad(h) - 1;
@@ -262,7 +260,7 @@ class Progreso extends ChangeNotifier {
     return true;
   }
 
-  /// Da la recompensa del día si todavía no se dio hoy. Devuelve lo sumado.
+  /// Una vez por día. Devuelve lo sumado (0 si ya se dio hoy).
   int reclamarRecompensaDiaria() {
     final ahora = DateTime.fromMillisecondsSinceEpoch(_reloj());
     if (!tocaRecompensaDiaria(_ultimoDiaPlumas, ahora)) return 0;

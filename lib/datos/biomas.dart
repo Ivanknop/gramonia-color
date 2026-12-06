@@ -29,7 +29,6 @@ final biomas = <Bioma>[
     piezas: [
       const Pieza(id: 'hormiguero', cuadroId: 'hormiguero-del-arbol'),
       const Pieza(id: 'cumpleanos', cuadroId: 'cumple-del-rocanon'),
-      // Pozo Sanador en el Bosque Mágico: (a confirmar) en el canon.
       const Pieza(id: 'pozo-sanador', cuadroId: 'pozo-sanador'),
       const Pieza(id: 'caminos', cuadroId: 'todos-los-caminos'),
     ],
@@ -44,7 +43,6 @@ final biomas = <Bioma>[
     piezas: [
       const Pieza(id: 'correo-de-leon', cuadroId: 'leon-y-kiribiki'),
       const Pieza(id: 'granero-de-cleo', cuadroId: 'cleo-quiere-dormir'),
-      // Mercado nocturno en el Reino Animal: (a confirmar) en el canon.
       const Pieza(id: 'mercado-nocturno', cuadroId: 'mercado-nocturno'),
       // El Oso, vecino del Reino Animal (canon: "León y el queso").
       const Pieza(id: 'biblioteca', cuadroId: 'el-oso-en-la-biblioteca'),
@@ -129,7 +127,6 @@ final biomas = <Bioma>[
       const Pieza(id: 'puerto', cuadroId: 'puerto-en-la-tormenta'),
       const Pieza(id: 'muelle', cuadroId: 'barco-en-el-muelle'),
       const Pieza(id: 'horizonte', cuadroId: 'rumbo-a-la-isla'),
-      // La Caperucita pirata: (a confirmar) en el canon.
       const Pieza(id: 'caperucita-pirata', cuadroId: 'caperucita-pirata'),
       const Pieza(id: 'sirenhadas', cuadroId: 'sirenhadas'),
       const Pieza(id: 'caracolas', cuadroId: 'caracolas-en-la-playa'),

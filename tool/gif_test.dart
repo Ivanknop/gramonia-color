@@ -1,12 +1,5 @@
-/// Graba la introducción (portada → pantalla de niveles) y el tutorial como secuencias de cuadros (PNG), con
-/// las fuentes e ilustraciones reales, simulando a alguien que juega. No es un
-/// test: se corre a mano y después `scripts/armar_gif.py` arma los GIF:
-///
-///   flutter test tool/gif_test.dart
-///   python3 scripts/armar_gif.py        # → temp/gif/introduccion.gif, tutorial.gif
-///
-/// Cada secuencia queda en `temp/gif/<nombre>/` (ignorada por git) con un
-/// cuadros.json que dice cuánto dura cada cuadro y dónde tocó el dedo.
+/// Graba la intro y el tutorial como PNG en `temp/gif/<nombre>/`, simulando a alguien que juega.
+/// Se corre a mano; los GIF los arma scripts/armar_gif.py (ver docs/codigo.md).
 library;
 
 import 'dart:convert';
