@@ -34,11 +34,20 @@ class Galeria extends StatelessWidget {
             if (finalAbierto(biomas, completados)) const _SeccionFinal(),
             const _TituloNivel(nivelTutorial),
             const _SeccionTutorial(),
-            for (final (i, e) in estados.indexed) ...[
-              if (i == 0 || estados[i - 1].bioma.nivel != e.bioma.nivel)
+            for (final (i, e) in estados.indexed)
+              if (i == 0 || estados[i - 1].bioma.nivel != e.bioma.nivel) ...[
                 _TituloNivel(e.bioma.nivel),
-              _SeccionBioma(estado: e),
-            ],
+                if (nombresDeNivel.containsKey(e.bioma.nivel))
+                  _SeccionBioma(
+                    estados: [
+                      for (final otro in estados)
+                        if (otro.bioma.nivel == e.bioma.nivel) otro,
+                    ],
+                  )
+                else
+                  _SeccionBioma(estados: [e], nombre: e.bioma.nombre),
+              ] else if (!nombresDeNivel.containsKey(e.bioma.nivel))
+                _SeccionBioma(estados: [e], nombre: e.bioma.nombre),
           ],
         );
       },
@@ -222,13 +231,20 @@ class _Nivel extends StatelessWidget {
   }
 }
 
+/// Un lugar, o todos los de un nivel con nombre propio (las Islas Arcoíris) en una sola fila,
+/// sin [nombre]: ya lo dice el título del nivel.
 class _SeccionBioma extends StatelessWidget {
-  const _SeccionBioma({required this.estado});
-  final EstadoBioma estado;
+  const _SeccionBioma({required this.estados, this.nombre});
+  final List<EstadoBioma> estados;
+  final String? nombre;
 
   @override
   Widget build(BuildContext context) {
-    final b = estado.bioma;
+    final accesible = estados.first.accesible;
+    final color = Color(estados.first.bioma.color);
+    final reveladas = estados.fold(0, (n, e) => n + e.reveladas.length);
+    final total = estados.fold(0, (n, e) => n + e.total);
+    final piezas = [for (final e in estados) ...e.bioma.piezas];
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Column(
@@ -239,28 +255,28 @@ class _SeccionBioma extends StatelessWidget {
             child: Row(
               children: [
                 Icon(
-                  estado.accesible ? Icons.landscape_outlined : Icons.lock_outline,
-                  color: estado.accesible ? Color(b.color) : Tema.gris,
+                  accesible ? Icons.landscape_outlined : Icons.lock_outline,
+                  color: accesible ? color : Tema.gris,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    b.nombre,
+                    nombre ?? '',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: estado.accesible ? Tema.morado : Tema.gris,
+                      color: accesible ? Tema.morado : Tema.gris,
                     ),
                   ),
                 ),
                 Text(
-                  '${estado.reveladas.length}/${estado.total}',
+                  '$reveladas/$total',
                   style: const TextStyle(color: Tema.gris, fontWeight: FontWeight.w700),
                 ),
               ],
             ),
           ),
-          if (!estado.accesible)
+          if (!accesible)
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 2, 16, 0),
               child: Text(
@@ -274,14 +290,13 @@ class _SeccionBioma extends StatelessWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: b.piezas.length,
+              itemCount: piezas.length,
               separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (context, i) {
-                final p = b.piezas[i];
-                final id = p.cuadroId;
+                final id = piezas[i].cuadroId;
                 return id == null
                     ? const _Proximamente()
-                    : _TarjetaObra(cuadroId: id, habilitada: estado.accesible);
+                    : _TarjetaObra(cuadroId: id, habilitada: accesible);
               },
             ),
           ),

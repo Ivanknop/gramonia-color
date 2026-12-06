@@ -496,6 +496,21 @@ void main() {
     expect(find.byType(Pintar), findsOneWidget);
   });
 
+  testWidgets('galería: las Islas Arcoíris van juntas en una fila, sin el nombre de cada isla', (
+    tester,
+  ) async {
+    usarTelefono(tester);
+    await tester.pumpWidget(App(catalogo: catalogo, progreso: await progresoNuevo()));
+    await tester.pumpAndSettle();
+    await entrarALaHistoria(tester);
+    final titulo = find.text('Nivel 7 · Islas Arcoíris');
+    await tester.scrollUntilVisible(titulo, 300, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    expect(titulo, findsOneWidget);
+    expect(find.text('Isla Roja', skipOffstage: false), findsNothing);
+    expect(find.text('0/7', skipOffstage: false), findsOneWidget);
+  });
+
   testWidgets('arranca con el color 1 y el toque perdona un dedo que cae al costado', (
     tester,
   ) async {
