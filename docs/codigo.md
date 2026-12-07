@@ -17,6 +17,22 @@ Con ilustración, el cuadro es un libro para colorear: lo pendiente es blanco co
 cada región pintada se rellena con la ilustración a color (`ImageShader`), con sus luces y
 sombras, no con un color plano.
 
+## Guardar en el celular (`lib/ui/galeria.dart`, `MainActivity.kt`)
+
+Canal `gramonia/galeria`, sin permisos ni dependencias:
+
+- `guardar` (`bytes`, `nombre`, `carpeta`) devuelve `{uri, enGaleria}`, o null si se canceló.
+  En Android 10 o más va con MediaStore a `Pictures/Gramonia a Color/` (`IS_PENDING` mientras se
+  escribe; si el nombre ya existe, MediaStore lo numera). En Android 9 o menos (el minSdk es 24)
+  abre `ACTION_CREATE_DOCUMENT` y quien juega elige dónde guardarlo: así no hace falta
+  `WRITE_EXTERNAL_STORAGE`.
+- `usarComo` (`uri`, `titulo`) abre el selector del sistema con `ACTION_ATTACH_DATA` y permiso
+  de lectura para esa uri (fondo de pantalla, contacto…): sin `SET_WALLPAPER`.
+
+La imagen la arma `pngDeObra` con el mismo `PintorCuadro`, todo pintado y sin números, al tamaño
+de la ilustración (o con lado mayor 1440 si no hay). Qué obras se guardan y con qué nombre:
+`lib/engine/guardar.dart`.
+
 ## Mapa (`lib/datos/mapa.dart`)
 
 Las manchas de color de una zona se reparten eligiendo cada vez el punto más alejado de los ya

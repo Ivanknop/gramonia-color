@@ -114,6 +114,9 @@ abstract final class Textos {
             'No hace falta poner un nombre real.',
         'Todo eso queda en el celular. No se manda a ningún lado: '
             'el juego no tiene permiso para usar internet.',
+        'Si guardás un cuadro, la imagen va a la galería del celular. Desde ahí la manejás vos '
+            '(y las apps que uses para fotos o copias de seguridad). El juego no la manda a '
+            'ningún lado.',
       ],
     ),
     (
@@ -139,7 +142,8 @@ abstract final class Textos {
       'Permisos',
       [
         'El juego no pide ningún permiso: ni internet, ni cámara, ni micrófono, ni ubicación, '
-            'ni contactos, ni fotos o archivos.',
+            'ni contactos, ni fotos o archivos. Para guardar un cuadro en la galería tampoco hace '
+            'falta permiso.',
         'Android le agrega uno interno (DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION). Solo protege '
             'mensajes dentro del mismo juego y no da acceso a nada del celular.',
       ],
@@ -216,6 +220,14 @@ abstract final class Textos {
   static const saltear = 'Saltear';
   static const repetir = 'Repetir';
   static const verComoLoPinte = 'Ver cómo lo pinté';
+
+  // Guardar en el celular (lib/ui/galeria.dart)
+  static const guardarEnCelular = 'Guardar en el celular';
+  static const guardadoEnGaleria = '¡Listo! Está en la galería, en Gramonia a Color.';
+  static const guardadoElegido = '¡Listo! Quedó guardado.';
+  static const ponerDeFondo = 'Ponerlo de fondo';
+  static const usarComo = 'Usar como';
+  static const noSeGuardo = 'No se pudo guardar. Probá de nuevo.';
 
   // Dificultades
   static String plumasDificultad(int n) => '+$n';

@@ -15,6 +15,12 @@ URL de la política: https://ivanknop.github.io/gramonia-color/privacidad/
   analytics, crash reporting ni SDK de anuncios.
 - Lo guardado: un JSON local con el progreso, el nombre o apodo (opcional) y el género elegido.
 - Red: ninguna. Los dos enlaces (blog y política) los abre el navegador, que es otra app.
+- Guardar en el celular (rama `testers-etapa-1`, 7 de diciembre de 2026): se volvió a verificar el
+  manifest de release con `aapt dump permissions` y **no hay permisos nuevos** (sigue sin
+  `INTERNET`, sin `WRITE_EXTERNAL_STORAGE` ni `SET_WALLPAPER`). En Android 10 o más la imagen va
+  con MediaStore a `Pictures/Gramonia a Color/`, que no pide permiso; en Android 9 o menos quien
+  juega elige dónde guardarla (`ACTION_CREATE_DOCUMENT`). "Ponerlo de fondo" abre el selector
+  del sistema.
 - Copia de seguridad de Android: activada por defecto (`allowBackup` sin cambiar).
 
 ## Seguridad de los datos (Contenido de la app → Seguridad de los datos)
@@ -39,6 +45,9 @@ Por qué cada cosa **no cuenta** como recopilación para Google:
 - **Enlaces al navegador:** lo que pase en el blog o en GitHub Pages lo maneja el navegador y
   esos sitios, no la app.
 - **Música:** son archivos incluidos en el APK; no se descargan.
+- **Cuadros guardados en la galería:** los guarda quien juega, en su celular, y no salen del
+  dispositivo por el juego. Lo que hagan después la galería u otras apps (por ejemplo, una copia
+  de fotos en la nube) es de esas apps. No es recopilación: la respuesta sigue siendo **No**.
 
 ## Política de privacidad (Contenido de la app → Política de privacidad)
 

@@ -82,6 +82,7 @@ abstract final class Tema {
         shape: const CircleBorder(),
       ),
     ),
+    snackBarTheme: const SnackBarThemeData(actionTextColor: aqua),
     navigationBarTheme: const NavigationBarThemeData(
       indicatorColor: lilaSuave,
       indicatorShape: StadiumBorder(),

@@ -13,12 +13,14 @@ import '../../datos/biomas.dart';
 import '../../datos/historia.dart';
 import '../../datos/textos.dart';
 import '../../engine/dificultad.dart';
+import '../../engine/guardar.dart';
 import '../../engine/motor.dart';
 import '../../engine/mututu.dart';
 import '../../engine/niveles.dart';
 import '../../estado/musica.dart';
 import '../comun.dart';
 import '../festejo.dart';
+import '../galeria.dart';
 import '../garra.dart';
 import '../timelapse.dart';
 import '../lienzo.dart';
@@ -810,11 +812,14 @@ class _PanelFinal extends StatelessWidget {
             Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
+              runSpacing: 8,
               children: [
                 OutlinedButton(
                   onPressed: () => abrir<void>(context, PantallaTimelapse(cuadroId: clave)),
                   child: const Text(Textos.verComoLoPinte),
                 ),
+                if (sePuedeGuardar(clave, terminada: true))
+                  BotonGuardarObra(clave: clave, conBorde: true),
                 if (tutorial)
                   FilledButton(
                     onPressed: () => Principal.volver(context, pestana: Principal.galeria),

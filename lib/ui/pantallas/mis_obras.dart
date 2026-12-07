@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../datos/textos.dart';
 import '../../engine/dificultad.dart';
+import '../../engine/guardar.dart';
 import '../../engine/motor.dart';
 import '../../estado/obras.dart';
 import '../comun.dart';
+import '../galeria.dart';
 import '../miniatura.dart';
 import '../selector_dificultad.dart';
 import '../timelapse.dart';
@@ -196,12 +198,15 @@ class _Acciones extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
     child: Wrap(
       alignment: WrapAlignment.end,
+      spacing: 4,
+      runSpacing: 4,
       children: [
         TextButton.icon(
           onPressed: () => abrir<void>(context, PantallaTimelapse(cuadroId: cuadroId)),
           icon: const Icon(Icons.slow_motion_video, size: 18),
           label: const Text(Textos.verComoLoPinte),
         ),
+        if (sePuedeGuardar(cuadroId, terminada: true)) BotonGuardarObra(clave: cuadroId),
         TextButton.icon(
           key: Key('rehacer-$cuadroId'),
           onPressed: () => _rehacer(context),

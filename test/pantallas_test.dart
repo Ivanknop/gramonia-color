@@ -1198,4 +1198,105 @@ void main() {
       findsOneWidget,
     );
   });
+
+  group('guardar en el celular', () {
+    const canal = MethodChannel('gramonia/galeria');
+
+    Future<Progreso> conTerminada(String id) async {
+      final progreso = await progresoNuevo();
+      final cuadro = catalogo.obtener(id)!;
+      progreso.pintarRegiones(id, [for (final r in cuadro.regiones) r.id]);
+      progreso.marcarCompletado(id);
+      return progreso;
+    }
+
+    /// Toca el botón y deja que el PNG se arme (eso necesita tiempo real).
+    Future<void> guardar(WidgetTester tester, String id, List<MethodCall> llamadas) async {
+      final boton = find.byKey(Key('guardar-$id'));
+      await tester.ensureVisible(boton);
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(boton);
+        for (var i = 0; i < 200 && llamadas.isEmpty; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    testWidgets('el botón está en una obra terminada, no en una sin terminar ni en el tutorial', (
+      tester,
+    ) async {
+      const id = 'nido-de-rocanon';
+      await abrirPintar(tester, await conTerminada(id), id);
+      expect(find.text(Textos.guardarEnCelular), findsOneWidget);
+
+      final empezada = await progresoNuevo();
+      empezada.pintarRegion(id, catalogo.obtener(id)!.regiones.first.id);
+      await abrirPintar(tester, empezada, id);
+      expect(find.text(Textos.guardarEnCelular), findsNothing);
+
+      await abrirPintar(tester, await conTerminada(idTutorial), idTutorial);
+      expect(find.text(Textos.verComoLoPinte), findsOneWidget);
+      expect(find.text(Textos.guardarEnCelular), findsNothing);
+    });
+
+    testWidgets('guarda el PNG por el canal, avisa y ofrece ponerlo de fondo', (tester) async {
+      const id = 'nido-de-rocanon';
+      final llamadas = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, (llamada) async {
+        llamadas.add(llamada);
+        return llamada.method == 'guardar'
+            ? {'uri': 'content://media/external/images/media/7', 'enGaleria': true}
+            : true;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
+      );
+      await abrirPintar(tester, await conTerminada(id), id);
+      await guardar(tester, id, llamadas);
+
+      expect(llamadas.single.method, 'guardar');
+      final args = llamadas.single.arguments as Map;
+      expect(args['nombre'], 'gramonia-$id.png');
+      expect(args['carpeta'], 'Gramonia a Color');
+      final bytes = args['bytes'] as Uint8List;
+      expect(bytes.sublist(1, 4), 'PNG'.codeUnits); // firma de un PNG
+      expect(find.text(Textos.guardadoEnGaleria), findsOneWidget);
+
+      await tester.tap(find.text(Textos.ponerDeFondo));
+      await tester.pump();
+      expect(llamadas.last.method, 'usarComo');
+      expect((llamadas.last.arguments as Map)['uri'], 'content://media/external/images/media/7');
+    });
+
+    testWidgets('en Mis obras, solo en las terminadas; si falla, un aviso amable', (tester) async {
+      usarTelefono(tester);
+      final llamadas = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, (llamada) async {
+        llamadas.add(llamada);
+        throw PlatformException(code: 'guardar');
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
+      );
+      const terminada = 'hormiguero-del-arbol';
+      final progreso = await conTerminada(terminada);
+      final nido = catalogo.obtener('nido-de-rocanon')!;
+      progreso.pintarRegion(nido.id, nido.regiones.first.id);
+
+      await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+      await tester.pumpAndSettle();
+      await entrarALaHistoria(tester);
+      await tester.tap(find.text('Mis obras').last);
+      await tester.pumpAndSettle();
+      expect(find.text(Textos.guardarEnCelular), findsOneWidget);
+      expect(find.byKey(const Key('guardar-$terminada')), findsOneWidget);
+
+      await guardar(tester, terminada, llamadas);
+      expect(llamadas.single.method, 'guardar');
+      expect(find.text(Textos.noSeGuardo), findsOneWidget);
+    });
+  });
 }

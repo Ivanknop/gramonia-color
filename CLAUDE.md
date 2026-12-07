@@ -49,7 +49,8 @@ lib/engine/              Motor puro (sin widgets), con tests: geometría de path
                          SVG, lectura del SVG, ubicación de números, reglas de
                          pintar (toque tolerante, lupa, bomba), colores,
                          progresión por niveles, tutorial, plumas, zoom máximo,
-                         nivel final (mututu.dart: la garra y su ritmo)
+                         nivel final (mututu.dart: la garra y su ritmo), guardar
+                         obras (guardar.dart: cuáles y con qué nombre)
 lib/datos/catalogo.dart  Carga assets/cuadros (AssetManifest) y arma cuadros
 lib/datos/biomas.dart    Lugares en orden (9 + 7 Islas Arcoíris + Isla Negra), con
                          su nivel (1 a 8), piezas y obras
@@ -63,7 +64,8 @@ lib/estado/              Progreso persistido (v2: + plumas, intro, capítulos;
                          inicial y tutorial de la tienda; v9: siete dificultades) y
                          "Mis obras"
 lib/ui/                  Pintor del cuadro, lienzo con zoom, paleta, miniatura, garra,
-                         enlaces (abre el blog con un canal nativo de MainActivity)
+                         enlaces (abre el blog con un canal nativo de MainActivity),
+                         galeria (guarda la obra terminada como PNG, canal nativo)
 lib/ui/pantallas/        inicio (portada: modo historia / modo libre), perfil (nombre y género),
                          creditos, privacidad, modo_libre, principal (pestañas: galería,
                          mis obras, mapa, tienda), pintar (también el tutorial
