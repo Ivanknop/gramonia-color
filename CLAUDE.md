@@ -119,9 +119,15 @@ flutter test tool/gif_test.dart && python3 scripts/armar_gif.py
 bash scripts/publicar_pagina.sh      # pagina/ → rama gh-pages (commit, sin push)
 ```
 
-El usuario instala el APK directo en el teléfono (no usa tiendas ni Expo Go).
-La variante release se firma con la clave de debug (`~/.android/debug.keystore`;
-el devcontainer la restaura desde `.devcontainer/android-keys/` si existe).
+El APK de GitHub se firma con la clave de debug (`~/.android/debug.keystore`;
+el devcontainer la restaura desde `.devcontainer/android-keys/` si existe): no cambiarla,
+así se instala encima de la versión anterior.
+
+Para Google Play: `flutter build appbundle --release` → `build/app/outputs/bundle/release/app-release.aab`
+(copiarlo a `apk/app-gramonia-a-color-<versión>-release.aab`). El AAB se firma con la clave de
+subida (`android/upload-keystore.jks` + `android/key.properties`, fuera de git, con copia aparte);
+sin `key.properties` el build del AAB falla a propósito. Google firma lo que instala con su
+propia clave (Play App Signing).
 
 ## Política de privacidad
 
