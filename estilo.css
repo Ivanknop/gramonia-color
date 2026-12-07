@@ -44,13 +44,23 @@ body {
   line-height: 1.5;
 }
 
-/* El mapa de la portada, quieto detrás de todo (también en celulares). */
-body::before {
+/* El mapa de la portada entero y quieto detrás de todo; lo que sobra a los costados (o arriba y
+   abajo) se rellena con el mismo mapa ampliado y desenfocado. */
+body::before,
+body::after {
   content: "";
   position: fixed;
+  background: url("imagenes/gramonia.webp") center / cover no-repeat;
+}
+body::before {
+  inset: -48px;
+  z-index: -2;
+  filter: blur(24px) saturate(1.1) brightness(0.85);
+}
+body::after {
   inset: 0;
   z-index: -1;
-  background: url("imagenes/gramonia.webp") center / cover no-repeat;
+  background-size: contain;
 }
 
 main {
@@ -165,3 +175,9 @@ a { color: var(--lila); font-weight: 700; }
 }
 
 .centro { text-align: center; }
+
+/* En pantallas anchas, el mapa a la izquierda y el texto a la derecha, sin taparlo. */
+@media (min-width: 900px) {
+  body::after { right: 50%; }
+  main { margin: 0 0 0 50%; padding: 20px 24px 40px; }
+}
