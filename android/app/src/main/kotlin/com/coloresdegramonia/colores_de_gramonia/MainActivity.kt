@@ -121,6 +121,13 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // Si Android cierra la Activity con el selector abierto, el guardado cuenta como cancelado.
+    override fun onDestroy() {
+        pendiente?.let { (_, resultado) -> runCatching { resultado.success(null) } }
+        pendiente = null
+        super.onDestroy()
+    }
+
     @Deprecated("startActivityForResult, para no sumar dependencias de AndroidX")
     override fun onActivityResult(pedido: Int, codigo: Int, datos: Intent?) {
         super.onActivityResult(pedido, codigo, datos)

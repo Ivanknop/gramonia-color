@@ -2,6 +2,7 @@
 /// ni dependencias. Ver docs/codigo.md.
 library;
 
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
@@ -77,12 +78,43 @@ class BotonGuardarObra extends StatefulWidget {
   State<BotonGuardarObra> createState() => _BotonGuardarObraState();
 }
 
-class _BotonGuardarObraState extends State<BotonGuardarObra> {
+/// Al volver al juego (del selector de archivos de Android 9 o menos), cuánto se espera la
+/// respuesta antes de habilitar otra vez el botón: si Android cerró el juego, no llega nunca.
+const esperaAlVolver = Duration(seconds: 3);
+
+class _BotonGuardarObraState extends State<BotonGuardarObra> with WidgetsBindingObserver {
   bool _guardando = false;
+
+  /// Cada toque es un intento; uno viejo que responde tarde no toca el estado.
+  int _intento = 0;
+  Timer? _espera;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _espera?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    if (estado != AppLifecycleState.resumed || !_guardando) return;
+    _espera?.cancel();
+    _espera = Timer(esperaAlVolver, () {
+      if (mounted && _guardando) setState(() => _guardando = false);
+    });
+  }
 
   Future<void> _guardar() async {
     final dep = Dependencias.of(context);
     final mensajero = ScaffoldMessenger.of(context);
+    final intento = ++_intento;
     setState(() => _guardando = true);
     SnackBar aviso;
     try {
@@ -105,7 +137,10 @@ class _BotonGuardarObraState extends State<BotonGuardarObra> {
       debugPrint('No se pudo guardar ${widget.clave}: $e');
       aviso = const SnackBar(key: Key('aviso-guardado'), content: Text(Textos.noSeGuardo));
     } finally {
-      if (mounted) setState(() => _guardando = false);
+      if (mounted && intento == _intento) {
+        _espera?.cancel();
+        setState(() => _guardando = false);
+      }
     }
     mensajero
       ..hideCurrentSnackBar()

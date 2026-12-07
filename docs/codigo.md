@@ -26,6 +26,8 @@ Canal `gramonia/galeria`, sin permisos ni dependencias:
   escribe; si el nombre ya existe, MediaStore lo numera). En Android 9 o menos (el minSdk es 24)
   abre `ACTION_CREATE_DOCUMENT` y quien juega elige dónde guardarlo: así no hace falta
   `WRITE_EXTERNAL_STORAGE`.
+  Si Android cierra la Activity con el selector abierto, responde null; y si al volver al juego
+  la respuesta no llega en `esperaAlVolver`, el botón se habilita igual.
 - `usarComo` (`uri`, `titulo`) abre el selector del sistema con `ACTION_ATTACH_DATA` y permiso
   de lectura para esa uri (fondo de pantalla, contacto…): sin `SET_WALLPAPER`.
 

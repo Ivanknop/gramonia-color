@@ -2,6 +2,8 @@
 /// un teléfono vertical.
 library;
 
+import 'dart:async';
+
 import 'package:colores_de_gramonia/datos/biomas.dart';
 import 'package:colores_de_gramonia/datos/catalogo.dart';
 import 'package:colores_de_gramonia/datos/historia.dart';
@@ -16,6 +18,7 @@ import 'package:colores_de_gramonia/estado/progreso.dart';
 import 'package:colores_de_gramonia/main.dart';
 import 'package:colores_de_gramonia/ui/comun.dart';
 import 'package:colores_de_gramonia/ui/festejo.dart';
+import 'package:colores_de_gramonia/ui/galeria.dart';
 import 'package:colores_de_gramonia/ui/pantallas/creditos.dart';
 import 'package:colores_de_gramonia/ui/pantallas/historia.dart';
 import 'package:colores_de_gramonia/ui/pantallas/pintar.dart';
@@ -1269,6 +1272,30 @@ void main() {
       await tester.pump();
       expect(llamadas.last.method, 'usarComo');
       expect((llamadas.last.arguments as Map)['uri'], 'content://media/external/images/media/7');
+    });
+
+    testWidgets('si la respuesta no llega al volver al juego, el botón se habilita otra vez', (
+      tester,
+    ) async {
+      const id = 'nido-de-rocanon';
+      final llamadas = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, (llamada) {
+        llamadas.add(llamada);
+        return Completer<Object?>().future; // Android cerró el juego: no responde nunca
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
+      );
+      await abrirPintar(tester, await conTerminada(id), id);
+      bool habilitado() =>
+          tester.widget<ButtonStyleButton>(find.byKey(const Key('guardar-$id'))).enabled;
+
+      await guardar(tester, id, llamadas);
+      expect(habilitado(), isFalse);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(esperaAlVolver);
+      expect(habilitado(), isTrue);
     });
 
     testWidgets('en Mis obras, solo en las terminadas; si falla, un aviso amable', (tester) async {
