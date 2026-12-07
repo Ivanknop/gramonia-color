@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Firma para Google Play: el AAB (bundleRelease) va con la clave de subida de key.properties
+// (fuera de git). El APK de GitHub sigue con la clave de debug, para que se actualice encima.
+val clavePlay = Properties().apply {
+    val archivo = rootProject.file("key.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
+}
+val esParaPlay = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
 
 android {
     namespace = "com.coloresdegramonia.colores_de_gramonia"
@@ -29,11 +39,27 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (clavePlay.isNotEmpty()) {
+            create("play") {
+                storeFile = file(clavePlay.getProperty("storeFile"))
+                storePassword = clavePlay.getProperty("storePassword")
+                keyAlias = clavePlay.getProperty("keyAlias")
+                keyPassword = clavePlay.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (esParaPlay) {
+                if (clavePlay.isEmpty()) {
+                    throw GradleException("Falta android/key.properties: el AAB de Play no se firma con debug.")
+                }
+                signingConfigs.getByName("play")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

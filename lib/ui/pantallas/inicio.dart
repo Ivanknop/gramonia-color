@@ -19,6 +19,7 @@ import 'mapa.dart';
 import 'modo_libre.dart';
 import 'pintar.dart';
 import 'principal.dart';
+import 'privacidad.dart';
 
 class Inicio extends StatefulWidget {
   const Inicio({super.key});
@@ -164,29 +165,20 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
                             bottom: 12,
                             left: 0,
                             right: 0,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                            child: Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                Semantics(
-                                  link: true,
-                                  child: GestureDetector(
-                                    key: const Key('enlace-creditos'),
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => _abrir(const Creditos()),
-                                    child: const Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-                                      child: Text(
-                                        Textos.creditos,
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w500,
-                                          color: Tema.morado,
-                                          decoration: TextDecoration.underline,
-                                          decorationColor: Tema.morado,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+                                _EnlacePie(
+                                  key: const Key('enlace-creditos'),
+                                  texto: Textos.creditos,
+                                  alTocar: () => _abrir(const Creditos()),
+                                ),
+                                const Text('·', style: TextStyle(fontSize: 13, color: Tema.morado)),
+                                _EnlacePie(
+                                  key: const Key('enlace-privacidad'),
+                                  texto: Textos.privacidad,
+                                  alTocar: () => _abrir(const PantallaPrivacidad()),
                                 ),
                                 const Text('·', style: TextStyle(fontSize: 13, color: Tema.morado)),
                                 const SizedBox(width: 6),
@@ -282,6 +274,36 @@ class _Boton extends StatelessWidget {
               onPressed: alTocar,
               child: contenido,
             ),
+    );
+  }
+}
+
+class _EnlacePie extends StatelessWidget {
+  const _EnlacePie({super.key, required this.texto, required this.alTocar});
+  final String texto;
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      link: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: alTocar,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          child: Text(
+            texto,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: Tema.morado,
+              decoration: TextDecoration.underline,
+              decorationColor: Tema.morado,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

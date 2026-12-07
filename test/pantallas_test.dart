@@ -777,6 +777,36 @@ void main() {
     expect(find.text('Claude'), findsOneWidget);
   });
 
+  testWidgets('privacidad desde la portada: la política entera y el enlace a la web', (
+    tester,
+  ) async {
+    usarTelefono(tester);
+    final progreso = await progresoNuevo();
+    await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('enlace-privacidad')));
+    await tester.pumpAndSettle();
+    expect(find.text(Textos.privacidadTitulo), findsWidgets);
+    for (final (titulo, _) in Textos.privacidadSecciones) {
+      expect(find.text(titulo), findsOneWidget);
+    }
+    final abiertos = <Object?>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('gramonia/enlaces'),
+      (llamada) async {
+        abiertos.add(llamada.arguments);
+        return true;
+      },
+    );
+    final enlace = find.byKey(const Key('enlace-privacidad-web'));
+    await tester.scrollUntilVisible(enlace, 300);
+    await tester.tap(enlace);
+    await tester.pumpAndSettle();
+    expect(abiertos, [
+      {'url': Textos.privacidadUrl},
+    ]);
+  });
+
   testWidgets('timelapse: termina solo y se puede volver a ver desde el panel final', (
     tester,
   ) async {

@@ -85,6 +85,104 @@ abstract final class Textos {
   static const creditosCuentosAntes = 'Los cuentos se leen en';
   static const creditosCuentosEnlace = 'cuentosdegramonia.substack.com';
   static const creditosSinNavegador = 'No pudimos abrir el navegador.';
+  // Política de privacidad: la misma que en pagina/privacidad/ (lo verifica test/privacidad_test.dart).
+  static const privacidad = 'Privacidad';
+  static const privacidadTitulo = 'Política de privacidad';
+  static const privacidadUrl = 'https://ivanknop.github.io/gramonia-color/privacidad/';
+  static const privacidadFechaIso = '2026-12-07';
+  static const privacidadActualizada = 'Última actualización: 7 de diciembre de 2026';
+  static const privacidadEmail = 'ivan.knopoff@gmail.com';
+  static const privacidadWeb = 'También está en la web:';
+  static const privacidadIntro =
+      'En Gramonia a Color le devolvés los colores a los cuadros que se llevó Mututu. '
+      'Los colores vuelven, pero tus datos no viajan: todo queda en el celular.';
+  static const privacidadSecciones = <(String, List<String>)>[
+    (
+      'Quiénes hacen el juego',
+      [
+        'Gramonia a Color es un juego gratis de Iván y Reshu, basado en los Cuentos de Gramonia. '
+            'No tiene fines comerciales.',
+      ],
+    ),
+    (
+      'Qué datos usa el juego y dónde quedan',
+      [
+        'Para funcionar, el juego guarda en el celular tu avance: qué partes pintaste y cuándo, '
+            'las plumas, lupas y bombas, y si la música está silenciada.',
+        'También guarda un nombre o apodo, si lo escribís, y cómo querés que te hable el juego '
+            '(chico, chica o prefiero no decir). Solo se usan en los textos del juego. '
+            'No hace falta poner un nombre real.',
+        'Todo eso queda en el celular. No se manda a ningún lado: '
+            'el juego no tiene permiso para usar internet.',
+      ],
+    ),
+    (
+      'Lo que no hacemos',
+      [
+        'No hay cuentas ni registro. No hay publicidad. No hay estadísticas de uso, seguimiento '
+            'ni reportes de errores. No hay chat. No hay compras con dinero: las plumas se ganan '
+            'jugando.',
+        'No vendemos ni compartimos datos con nadie, porque no recibimos ninguno.',
+      ],
+    ),
+    (
+      'Para chicas y chicos',
+      [
+        'El juego está pensado para chicas y chicos de primaria. No le pide información personal '
+            'a nadie: el nombre es opcional y no sale del celular.',
+        'No usa servicios de terceros que junten datos. Por eso cumple con la Política para '
+            'Familias de Google Play y con COPPA, la ley de Estados Unidos que cuida la '
+            'privacidad de menores de 13 años.',
+      ],
+    ),
+    (
+      'Permisos',
+      [
+        'El juego no pide ningún permiso: ni internet, ni cámara, ni micrófono, ni ubicación, '
+            'ni contactos, ni fotos o archivos.',
+        'Android le agrega uno interno (DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION). Solo protege '
+            'mensajes dentro del mismo juego y no da acceso a nada del celular.',
+      ],
+    ),
+    (
+      'Enlaces',
+      [
+        'El juego tiene dos enlaces: uno al blog de los Cuentos de Gramonia '
+            '(cuentosdegramonia.substack.com), en los créditos, y otro a esta política en la web. '
+            'Si los tocás, se abren en el navegador del celular, fuera del juego. El blog tiene su '
+            'propia política de privacidad.',
+      ],
+    ),
+    (
+      'Copia de seguridad de Android',
+      [
+        'Si el celular tiene activada la copia de seguridad de Google, Android puede guardar el '
+            'avance del juego en esa cuenta de Google, cifrado. Así no se pierde al cambiar de '
+            'celular.',
+        'Eso lo hace Android con la cuenta de tu familia: nosotros no recibimos ni vemos esos '
+            'datos. Se puede desactivar en los ajustes de Android, en la sección de copia de '
+            'seguridad.',
+      ],
+    ),
+    (
+      'Cómo borrar los datos',
+      [
+        'Desinstalá el juego, o andá a Ajustes › Aplicaciones › Gramonia a Color › '
+            'Almacenamiento › Borrar datos. Se borra todo el avance.',
+        'Si hay copia de seguridad, se puede borrar desde la cuenta de Google, en la sección de '
+            'copias de seguridad.',
+      ],
+    ),
+    (
+      'Cambios a esta política',
+      [
+        'Si el juego cambia lo que hace con los datos, actualizamos esta política en el juego y '
+            'en la web, y cambiamos la fecha.',
+      ],
+    ),
+    ('Contacto', ['¿Dudas? Escribinos a $privacidadEmail.']),
+  ];
+
   static const gobi = 'Gobi';
   static const creditosGobi = '¡Gracias por devolverle los colores a Gramonia!';
 
@@ -174,7 +272,7 @@ abstract final class Textos {
   static const tituloColor = 'a Color';
 
   /// Versión de la app (la misma que `version` en pubspec.yaml; lo verifica un test).
-  static const version = 'v1.2.1';
+  static const version = 'v1.2.2';
   static const modoHistoria = 'Modo historia';
   static const empezar = '¡Empezar!';
   static const portada = 'Portada';

@@ -65,7 +65,7 @@ lib/estado/              Progreso persistido (v2: + plumas, intro, capítulos;
 lib/ui/                  Pintor del cuadro, lienzo con zoom, paleta, miniatura, garra,
                          enlaces (abre el blog con un canal nativo de MainActivity)
 lib/ui/pantallas/        inicio (portada: modo historia / modo libre), perfil (nombre y género),
-                         creditos, modo_libre, principal (pestañas: galería,
+                         creditos, privacidad, modo_libre, principal (pestañas: galería,
                          mis obras, mapa, tienda), pintar (también el tutorial
                          y el final), historia, zona_recuperada (al completar un
                          nivel), agradecimiento (final; sigue con los créditos)
@@ -87,7 +87,10 @@ scripts/                 imagen_a_cuadro.py, convertir_arte.py,
 test/                    Tests del motor, estado, datos y pantallas
 android/                 Proyecto Android (applicationId com.coloresdegramonia.app)
 docs/                    GDD, formato de cuadros, codigo.md (lo que no entra en
-                         un comentario) y pendientes.md (lo que falta confirmar)
+                         un comentario), pendientes.md (lo que falta confirmar) y
+                         play-seguridad-de-los-datos.md (respuestas para Play Console)
+pagina/                  Página pública (política de privacidad, es y en): se copia a
+                         la rama gh-pages con scripts/publicar_pagina.sh
 ```
 
 ## Comandos
@@ -113,11 +116,35 @@ python3 -m unittest discover -s scripts -p "test_*.py"   # tests del conversor
 flutter test tool/capturas_test.dart # capturas de las pantallas → temp/capturas/ (ignorada)
 flutter test tool/gif_test.dart && python3 scripts/armar_gif.py
                                      # GIF de la intro y del tutorial → temp/gif/ (< 15 MB)
+bash scripts/publicar_pagina.sh      # pagina/ → rama gh-pages (commit, sin push)
 ```
 
-El usuario instala el APK directo en el teléfono (no usa tiendas ni Expo Go).
-La variante release se firma con la clave de debug (`~/.android/debug.keystore`;
-el devcontainer la restaura desde `.devcontainer/android-keys/` si existe).
+El APK de GitHub se firma con la clave de debug (`~/.android/debug.keystore`;
+el devcontainer la restaura desde `.devcontainer/android-keys/` si existe): no cambiarla,
+así se instala encima de la versión anterior.
+
+Para Google Play: `flutter build appbundle --release` → `build/app/outputs/bundle/release/app-release.aab`
+(copiarlo a `apk/app-gramonia-a-color-<versión>-release.aab`). El AAB se firma con la clave de
+subida (`android/upload-keystore.jks` + `android/key.properties`, fuera de git, con copia aparte);
+sin `key.properties` el build del AAB falla a propósito. Google firma lo que instala con su
+propia clave (Play App Signing).
+
+## Política de privacidad
+
+- URL pública: https://ivanknop.github.io/gramonia-color/privacidad/ (GitHub Pages desde
+  la rama `gh-pages`, raíz). Inglés en `.../privacidad/en/`.
+- Está en tres lugares que dicen lo mismo: la app (`Textos.privacidad*` en
+  `lib/datos/textos.dart`, pantalla `lib/ui/pantallas/privacidad.dart`, enlace en el pie de
+  la portada), `pagina/privacidad/index.html` y `pagina/privacidad/en/index.html`.
+  `test/privacidad_test.dart` verifica que la página en español y la app coincidan (textos
+  y fecha) y que la página no cargue nada de afuera.
+- Hoy la app no junta datos: sin permiso de internet, sin analytics, anuncios ni SDKs de
+  terceros; todo queda en el celular (más la copia de seguridad de Android, activada).
+- **Cada vez que se sume un permiso o una dependencia que maneje datos** (o se cambie lo
+  que se guarda): revisar el manifest de release, actualizar la app, las dos páginas y
+  `privacidadFechaIso`/`privacidadActualizada` (y las `<time>` de la web), correr
+  `scripts/publicar_pagina.sh` y revisar `docs/play-seguridad-de-los-datos.md` y el formulario
+  de Play Console.
 
 ## Reglas del proyecto
 

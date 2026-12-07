@@ -14,16 +14,16 @@ vuelve a brillar en el mapa.
 
 - **Modo historia**: Gramonia se recorre por niveles, del Árbol Mágico a la
   Isla Negra, donde vive Mututu. Cada nivel tiene sus lugares y sus dibujos, y
-  cada uno pide más colores que el anterior. Al completar un nivel, Gobi cuenta
-  cómo sigue la historia. La primera vez hay un tutorial cortito.
+  cada uno pide más colores que el anterior. La primera vez hay un tutorial cortito. Al completar un nivel, Gobi cuenta
+  cómo sigue la historia. Y dicen que, al terminarla, hay algo más… 
+  
 - **Modo libre**: dibujos para pintar sin historia, en la dificultad que
   quieras, de Súper fácil a Insano.
 - **Plumas del Rocanón**: se ganan cada día, al terminar dibujos y al subir de
   nivel. En la tienda se cambian por **lupas**, que te muestran una parte que
   falta, y **bombas de color**, que pintan un montón de partes de una vez.
 
-Se puede jugar la historia completa, hasta la Isla Negra. Y dicen que, al terminarla,
-hay algo más…
+
 
 ## Instalarlo en el celular
 
@@ -51,15 +51,3 @@ celular.
 - Guion y desarrollo: Iván y Regina Knopoff, Cuentos de Gramonia.
 - Imágenes y música: generadas con Google Gemini a partir de los cuentos.
 - Colaboración en el código: Claude.
-
-## Para desarrollar
-
-```bash
-flutter test
-bash canon/tool/build_apk.sh release gramonia-a-color
-# → apk/app-gramonia-a-color-<versión>-release.apk
-```
-
-- Diseño del juego: [docs/GDD.md](docs/GDD.md)
-- Cómo hacer cuadros: [docs/formato-cuadros.md](docs/formato-cuadros.md)
-- Contexto para desarrollo: [CLAUDE.md](CLAUDE.md)
