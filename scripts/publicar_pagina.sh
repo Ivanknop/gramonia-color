@@ -19,7 +19,7 @@ cp -r pagina/. "$dir/"
 
 cd "$dir"
 git add -A
-if git diff --cached --quiet; then
+if git diff --cached --quiet >/dev/null 2>&1; then
   echo "gh-pages ya está al día."
 else
   git commit --quiet -m "Página: política de privacidad (desde pagina/ de $(git -C "$raiz" rev-parse --short HEAD))"
