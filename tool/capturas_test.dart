@@ -10,6 +10,7 @@ import 'package:colores_de_gramonia/datos/catalogo.dart';
 import 'package:colores_de_gramonia/engine/dificultad.dart';
 import 'package:colores_de_gramonia/engine/genero.dart';
 import 'package:colores_de_gramonia/engine/motor.dart';
+import 'package:colores_de_gramonia/ui/manito.dart';
 import 'package:colores_de_gramonia/ui/pantallas/pintar.dart';
 import 'package:colores_de_gramonia/engine/mututu.dart';
 import 'package:colores_de_gramonia/estado/progreso.dart';
@@ -342,6 +343,39 @@ void main() {
     await asentar(t);
     await t.pump(esperaParaPista);
     await foto(t, '13b-pintar-lupa-sugerida');
+  });
+
+  testWidgets('tutorial: la manito señala el color', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final p = await progreso(nuevo: true);
+    p.marcarIntroVista();
+    p.elegirGenero(Genero.chica);
+    await t.pumpWidget(
+      RepaintBoundary(
+        child: Dependencias(
+          catalogo: cat,
+          progreso: p,
+          child: MaterialApp(
+            theme: Tema.datos,
+            home: const Pintar(cuadroId: idTutorial),
+          ),
+        ),
+      ),
+    );
+    await asentar(t);
+    await t.pump(esperaManito);
+    // Hasta que la punta del dedo llega al color (se queda ahí casi un segundo).
+    final destino = t.widget<Manito>(find.byKey(const Key('manito'))).destino()!;
+    for (var i = 0; i < 40; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+      final mano = t.getRect(find.byIcon(Icons.touch_app));
+      final punta =
+          mano.topLeft + Offset(Manito.punta.dx * mano.width, Manito.punta.dy * mano.height);
+      if ((punta - destino).distance < 1) break;
+    }
+    await foto(t, '20b-tutorial-manito');
   });
 
   testWidgets('pintar la Isla Negra', (t) async {

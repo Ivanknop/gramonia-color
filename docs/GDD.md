@@ -48,7 +48,8 @@ noche"), con **5 colores y 20 partes**. Los pasos son **obligatorios y en
 orden**, y arriba del dibujo se muestra el que toca: elegir un color, pintar
 hasta completar uno, usar la lupa y tirar la bomba (en el tutorial no se
 gastan); después, terminar el dibujo. En cada paso solo responde lo que pide
-(lo demás se ve apagado). Al terminarlo se pasa al **nivel 1** y se ganan
+(lo demás se ve apagado). Si pasan **6 segundos** sin avanzar, una manito se desliza hasta
+donde hay que tocar y hace el gesto de tocar, cada 2 segundos, hasta que se cumpla el paso. Al terminarlo se pasa al **nivel 1** y se ganan
 **20 plumas**. Se juega una vez al empezar la historia y se puede **saltar**
 (se pasa igual al nivel 1; las 20 plumas quedan para la primera vez que se
 termine: los premios son por cumplir las tareas). Desde la galería se puede

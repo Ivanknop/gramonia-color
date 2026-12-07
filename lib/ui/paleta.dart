@@ -10,12 +10,16 @@ class Paleta extends StatelessWidget {
     required this.elegido,
     required this.completos,
     required this.onElegir,
+    this.claves = const {},
   });
 
   final List<ColorPaleta> paleta;
   final int? elegido;
   final Set<int> completos;
   final ValueChanged<int> onElegir;
+
+  /// Para ubicar cada color en pantalla (la manito del tutorial).
+  final Map<int, GlobalKey> claves;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +35,7 @@ class Paleta extends StatelessWidget {
           final completo = completos.contains(c.numero);
           final esElegido = elegido == c.numero;
           return Semantics(
+            key: claves[c.numero],
             button: true,
             selected: esElegido,
             label: Textos.colorDePaleta(c.numero, c.nombre, completo: completo),

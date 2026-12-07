@@ -12,6 +12,11 @@ Lo que no entra en un comentario corto.
   toques equivocados seguidos, y si quedan regiones pendientes. El reloj de `Pintar` avanza de a
   un segundo solo cuando `pistaPermitida`. Pintar bien, usar la lupa o la bomba reinicia todo;
   tocar la lupa descarta la sugerencia hasta que se pinte algo.
+- **Manito del tutorial** (`lib/engine/manito.dart`, `lib/ui/manito.dart`): aparece con
+  `esperaManito` (6 s) sin un toque válido y repite el gesto cada `ritmoManito` (2 s). El motor
+  dice a qué apunta (`DestinoManito`: un color, una región, la lupa, la bomba o la zona de la
+  bomba) y la pantalla lo pasa a coordenadas con GlobalKeys y `LienzoState.aPantalla`. Si la
+  región quedó fuera de la vista por el zoom, señala "Encuadrar".
 - **Zoom máximo** (`escalaMaxima`): el necesario para que el número más chico se lea con al menos
   `tamanoLegible` puntos y la región más chica tenga un radio tocable de al menos `radioTocable`
   puntos. Siempre entre 4x y 16x.

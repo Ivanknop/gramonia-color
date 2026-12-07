@@ -18,6 +18,8 @@ import 'package:colores_de_gramonia/estado/progreso.dart';
 import 'package:colores_de_gramonia/main.dart';
 import 'package:colores_de_gramonia/ui/comun.dart';
 import 'package:colores_de_gramonia/ui/festejo.dart';
+import 'package:colores_de_gramonia/ui/manito.dart';
+import 'package:colores_de_gramonia/ui/lienzo.dart';
 import 'package:colores_de_gramonia/ui/galeria.dart';
 import 'package:colores_de_gramonia/ui/pantallas/creditos.dart';
 import 'package:colores_de_gramonia/ui/pantallas/historia.dart';
@@ -1387,6 +1389,65 @@ void main() {
       await tester.pump(esperaParaPista * 2);
       expect(aviso, findsNothing);
       expect(lupaSugerida(tester), isFalse);
+    });
+  });
+
+  testWidgets('lienzo: un punto del dibujo va a la pantalla con el zoom y el paneo de ahora', (
+    tester,
+  ) async {
+    const id = 'nido-de-rocanon';
+    await abrirPintar(tester, await progresoNuevo(), id);
+    final cuadro = catalogo.obtener(id)!;
+    final lienzo = tester.state<LienzoState>(find.byType(Lienzo));
+    void mismoLugar(Punto p) {
+      final esperado = enPantalla(tester, cuadro, p);
+      expect((lienzo.aPantalla(p)! - esperado).distance, lessThan(0.5));
+    }
+
+    final region = regionVisible(tester, cuadro);
+    mismoLugar(region.etiqueta);
+    expect(lienzo.seVe(region.etiqueta, margen: 20), isTrue); // como regionVisible
+    expect(lienzo.seVe(Punto(-cuadro.ancho, -cuadro.alto)), isFalse);
+
+    final chica = cuadro.regiones.reduce((a, b) => a.radioEtiqueta < b.radioEtiqueta ? a : b);
+    lienzo.enfocar(chica);
+    await tester.pumpAndSettle();
+    mismoLugar(chica.etiqueta);
+    mismoLugar(cuadro.regiones.first.etiqueta);
+  });
+
+  group('manito del tutorial', () {
+    final manito = find.byKey(const Key('manito'));
+    Offset? destino(WidgetTester tester) => tester.widget<Manito>(manito).destino();
+
+    testWidgets('a los 6 s sin avanzar señala el color; al elegirlo, se va', (tester) async {
+      await abrirPintar(tester, await progresoNuevo(tutorialPasado: false), idTutorial);
+      await tester.pump(esperaManito - const Duration(seconds: 1));
+      expect(manito, findsNothing);
+      await tester.pump(const Duration(seconds: 1, milliseconds: 250));
+      expect(manito, findsOneWidget);
+      final cuadro = catalogo.obtener(idTutorial)!;
+      final color = find.byKey(Key('color-${cuadro.paleta.first.numero}'));
+      expect(destino(tester), tester.getCenter(color));
+
+      await tester.tap(color);
+      await tester.pump();
+      expect(manito, findsNothing);
+
+      // Siguiente paso: a los 6 s, una región pendiente del color elegido.
+      await tester.pump(esperaManito + const Duration(milliseconds: 250));
+      expect(manito, findsOneWidget);
+      final lienzo = tester.state<LienzoState>(find.byType(Lienzo));
+      final region = cuadro.regiones.firstWhere(
+        (r) => lienzo.aPantalla(r.etiqueta) == destino(tester),
+      );
+      expect(region.numero, cuadro.paleta.first.numero);
+    });
+
+    testWidgets('fuera del tutorial no aparece nunca', (tester) async {
+      await abrirPintar(tester, await progresoNuevo(), 'nido-de-rocanon');
+      await tester.pump(esperaManito * 5);
+      expect(manito, findsNothing);
     });
   });
 }

@@ -223,6 +223,28 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
     _animarA(_matrizCentrada(area, escala, centro));
   }
 
+  /// Dónde cae [p] (del viewBox) dentro del lienzo, con el zoom y el paneo de ahora.
+  Offset? _enLienzo(Punto p) {
+    final area = _area;
+    if (area == null) return null;
+    final enContenido = _origenContenido(area) + Offset(p.x * _factor, p.y * _factor);
+    return MatrixUtils.transformPoint(_transformacion.value, enContenido);
+  }
+
+  /// [p] (del viewBox) en coordenadas globales de pantalla. Null antes del primer dibujado.
+  Offset? aPantalla(Punto p) {
+    final caja = context.findRenderObject() as RenderBox?;
+    final local = _enLienzo(p);
+    if (caja == null || !caja.hasSize || local == null) return null;
+    return caja.localToGlobal(local);
+  }
+
+  /// Si [p] (del viewBox) se ve en el lienzo, a más de [margen] puntos del borde.
+  bool seVe(Punto p, {double margen = 24}) {
+    final area = _area, local = _enLienzo(p);
+    return area != null && local != null && (Offset.zero & area).deflate(margen).contains(local);
+  }
+
   Offset _origenContenido(Size area) => Offset(
     (area.width - widget.cuadro.ancho * _factor) / 2,
     (area.height - widget.cuadro.alto * _factor) / 2,
