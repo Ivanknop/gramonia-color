@@ -354,4 +354,13 @@ void main() {
     await tocar(t, find.text('Créditos'));
     await foto(t, '23-creditos');
   });
+
+  testWidgets('privacidad', (t) async {
+    await abrirApp(t, await progreso());
+    await tocar(t, find.byKey(const Key('enlace-privacidad')));
+    await foto(t, '24-privacidad');
+    await t.drag(find.byType(SingleChildScrollView), const Offset(0, -5000));
+    await t.pumpAndSettle();
+    await foto(t, '25-privacidad-final');
+  });
 }
