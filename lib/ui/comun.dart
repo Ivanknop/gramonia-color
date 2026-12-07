@@ -404,7 +404,7 @@ class BotonEncuadrar extends StatelessWidget {
   );
 }
 
-class IconoHerramienta extends StatelessWidget {
+class IconoHerramienta extends StatefulWidget {
   const IconoHerramienta({
     super.key,
     required this.herramienta,
@@ -412,6 +412,7 @@ class IconoHerramienta extends StatelessWidget {
     required this.alTocar,
     this.cantidad,
     this.habilitada = true,
+    this.sugerida = false,
   });
 
   final Herramienta herramienta;
@@ -419,27 +420,104 @@ class IconoHerramienta extends StatelessWidget {
   final VoidCallback alTocar;
   final int? cantidad;
   final bool habilitada;
+
+  /// Late y la rodea un anillo dorado que brilla y se agranda, para invitar a tocarla.
+  final bool sugerida;
   static const lado = 52.0;
 
+  /// Una vuelta del latido y del anillo.
+  static const latido = Duration(milliseconds: 1200);
+
+  static const brillo = [
+    BoxShadow(color: Color(0xCCFFD54F), blurRadius: 18, spreadRadius: 4),
+    BoxShadow(color: Color(0x88FFF59D), blurRadius: 30, spreadRadius: 8),
+  ];
+
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    toggled: encendida,
-    enabled: habilitada,
-    label: cantidad == null ? herramienta.nombre : '${herramienta.nombre}, quedan $cantidad',
-    excludeSemantics: true,
-    child: Opacity(
-      opacity: habilitada ? 1 : 0.35,
-      child: GestureDetector(
-        onTap: alTocar,
-        child: SizedBox(
-          width: lado + 8,
-          height: lado + 4,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              AnimatedContainer(
+  State<IconoHerramienta> createState() => _IconoHerramientaState();
+}
+
+class _IconoHerramientaState extends State<IconoHerramienta> with SingleTickerProviderStateMixin {
+  late final _latido = AnimationController(vsync: this, duration: IconoHerramienta.latido);
+
+  @override
+  void initState() {
+    super.initState();
+    _animar();
+  }
+
+  @override
+  void didUpdateWidget(IconoHerramienta viejo) {
+    super.didUpdateWidget(viejo);
+    if (viejo.sugerida != widget.sugerida) _animar();
+  }
+
+  void _animar() {
+    if (widget.sugerida) {
+      _latido.repeat();
+    } else {
+      _latido
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _latido.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const lado = IconoHerramienta.lado;
+    final encendida = widget.encendida;
+    final cantidad = widget.cantidad;
+    return Semantics(
+      button: true,
+      toggled: encendida,
+      enabled: widget.habilitada,
+      label: cantidad == null
+          ? widget.herramienta.nombre
+          : '${widget.herramienta.nombre}, quedan $cantidad',
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: widget.habilitada ? 1 : 0.35,
+        child: GestureDetector(
+          onTap: widget.alTocar,
+          child: SizedBox(
+            width: lado + 8,
+            height: lado + 4,
+            child: AnimatedBuilder(
+              animation: _latido,
+              builder: (context, icono) {
+                final t = _latido.value;
+                // 1 → 1,15 → 1 en cada vuelta.
+                final escala = 1 + 0.15 * math.sin(math.pi * t);
+                return Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    if (widget.sugerida)
+                      Opacity(
+                        key: const Key('anillo-sugerida'),
+                        opacity: 1 - t,
+                        child: Container(
+                          width: lado * (1 + 0.5 * t),
+                          height: lado * (1 + 0.5 * t),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Tema.dorado, width: 3),
+                            boxShadow: IconoHerramienta.brillo,
+                          ),
+                        ),
+                      ),
+                    Transform.scale(scale: escala, child: icono),
+                    if (cantidad case final n?) Positioned(right: 0, top: -2, child: _Globito(n)),
+                  ],
+                );
+              },
+              child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 width: lado,
                 height: lado,
@@ -448,49 +526,43 @@ class IconoHerramienta extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: encendida ? const Color(0xFFFFF4C2) : Tema.aquaSuave,
                   border: Border.all(
-                    color: encendida ? Tema.dorado : Tema.aqua,
+                    color: encendida || widget.sugerida ? Tema.dorado : Tema.aqua,
                     width: encendida ? 3 : 1.5,
                   ),
-                  boxShadow: [
-                    if (encendida) ...const [
-                      BoxShadow(color: Color(0xCCFFD54F), blurRadius: 18, spreadRadius: 4),
-                      BoxShadow(color: Color(0x88FFF59D), blurRadius: 30, spreadRadius: 8),
-                    ],
-                  ],
+                  boxShadow: encendida ? IconoHerramienta.brillo : const [],
                 ),
                 child: AnimatedScale(
                   scale: encendida ? 1.12 : 1,
                   duration: const Duration(milliseconds: 200),
-                  child: Image.asset(herramienta.icono, cacheWidth: 144),
+                  child: Image.asset(widget.herramienta.icono, cacheWidth: 144),
                 ),
               ),
-              if (cantidad case final n?)
-                Positioned(
-                  right: 0,
-                  top: -2,
-                  child: Container(
-                    constraints: const BoxConstraints(minWidth: 20),
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: n == 0 ? Tema.gris : Tema.lila,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white, width: 1.5),
-                    ),
-                    child: Text(
-                      '$n',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Cuántas quedan de una herramienta.
+class _Globito extends StatelessWidget {
+  const _Globito(this.n);
+  final int n;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minWidth: 20),
+    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+    decoration: BoxDecoration(
+      color: n == 0 ? Tema.gris : Tema.lila,
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: Colors.white, width: 1.5),
+    ),
+    child: Text(
+      '$n',
+      textAlign: TextAlign.center,
+      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
     ),
   );
 }

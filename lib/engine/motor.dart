@@ -7,6 +7,7 @@ export 'etiquetas.dart';
 export 'geometria.dart';
 export 'mensajes.dart';
 export 'pintura.dart';
+export 'pista.dart';
 export 'plumas.dart';
 export 'progresion.dart';
 export 'svg.dart';

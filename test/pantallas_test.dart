@@ -1326,4 +1326,67 @@ void main() {
       expect(find.text(Textos.noSeGuardo), findsOneWidget);
     });
   });
+
+  group('si se traba, se sugiere la lupa', () {
+    const id = 'nido-de-rocanon';
+    final aviso = find.byKey(const Key('aviso-pista'));
+    bool lupaSugerida(WidgetTester tester) =>
+        tester.widget<IconoHerramienta>(find.byKey(const Key('lupa'))).sugerida;
+
+    testWidgets('a los 20 s sin pintar aparece el aviso y la lupa late; al pintar se va', (
+      tester,
+    ) async {
+      final progreso = await progresoNuevo();
+      await abrirPintar(tester, progreso, id);
+      await tester.pump(esperaParaPista - const Duration(seconds: 2));
+      expect(aviso, findsNothing);
+      expect(lupaSugerida(tester), isFalse);
+
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text(Textos.pistaLupa), findsOneWidget);
+      expect(lupaSugerida(tester), isTrue);
+      expect(find.byKey(const Key('anillo-sugerida')), findsOneWidget);
+      final lupas = progreso.cantidad(Herramienta.lupa);
+
+      final cuadro = catalogo.obtener(id)!;
+      final region = regionVisible(tester, cuadro, numero: cuadro.paleta.first.numero);
+      await tester.tapAt(enPantalla(tester, cuadro, region.etiqueta));
+      await tester.pump();
+      expect(aviso, findsNothing);
+      expect(lupaSugerida(tester), isFalse);
+      expect(progreso.cantidad(Herramienta.lupa), lupas); // sugerirla no la gasta
+    });
+
+    testWidgets('tres toques seguidos en un lugar equivocado; sin lupas, señala la Tienda', (
+      tester,
+    ) async {
+      final progreso = await progresoNuevo();
+      while (progreso.usar(Herramienta.lupa)) {}
+      await abrirPintar(tester, progreso, id);
+      final cuadro = catalogo.obtener(id)!;
+      final otra = cuadro.paleta.firstWhere((c) => c.numero != cuadro.paleta.first.numero);
+      final equivocada = regionVisible(tester, cuadro, numero: otra.numero);
+      for (var i = 0; i < erroresParaPista; i++) {
+        expect(aviso, findsNothing);
+        await tester.tapAt(enPantalla(tester, cuadro, equivocada.etiqueta));
+        await tester.pump();
+      }
+      expect(find.text(Textos.pistaSinLupas), findsOneWidget);
+
+      // Tocar la lupa la descarta, y no vuelve hasta pintar algo.
+      await tester.tap(find.byKey(const Key('lupa')));
+      await tester.pump();
+      expect(lupaSugerida(tester), isFalse);
+      await tester.pump(esperaParaPista * 2);
+      expect(aviso, findsNothing);
+    });
+
+    testWidgets('en el tutorial no aparece', (tester) async {
+      final progreso = await progresoNuevo(tutorialPasado: false);
+      await abrirPintar(tester, progreso, idTutorial);
+      await tester.pump(esperaParaPista * 2);
+      expect(aviso, findsNothing);
+      expect(lupaSugerida(tester), isFalse);
+    });
+  });
 }

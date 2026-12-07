@@ -221,6 +221,10 @@ abstract final class Textos {
   static const repetir = 'Repetir';
   static const verComoLoPinte = 'Ver cómo lo pinté';
 
+  // Si se traba pintando (lib/engine/pista.dart)
+  static const pistaLupa = '¿No encontrás una parte? Probá la lupa.';
+  static const pistaSinLupas = '¿No encontrás una parte? En la Tienda hay lupas.';
+
   // Guardar en el celular (lib/ui/galeria.dart)
   static const guardarEnCelular = 'Guardar en el celular';
   static const guardadoEnGaleria = '¡Listo! Está en la galería, en Gramonia a Color.';

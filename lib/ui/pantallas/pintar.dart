@@ -73,6 +73,13 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
   int _indiceLupa = 0;
   Timer? _apagarDestacada;
 
+  /// Si se traba, se le sugiere la lupa (`lib/engine/pista.dart`). El reloj solo corre cuando
+  /// [_pistaPermitida].
+  Pista _pista = const Pista();
+  Timer? _relojPista;
+  bool _enPrimerPlano = true;
+  static const _ticPista = Duration(seconds: 1);
+
   int _plumasGanadas = 0;
   int? _nivelNuevo;
   bool _destapo = false;
@@ -136,6 +143,10 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
       });
     }
     if (_esFinal) _prepararGarra();
+    _relojPista = Timer.periodic(_ticPista, (_) {
+      if (!_pistaPermitida()) return;
+      _cambiarPista(_pista.pasar(_ticPista, quedanPendientes: _quedanPendientes()));
+    });
     catalogo.imagen(_clave).then((img) {
       if (mounted) {
         setState(() {
@@ -151,6 +162,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_musica?.detener());
     _apagarDestacada?.cancel();
+    _relojPista?.cancel();
     super.dispose();
   }
 
@@ -158,11 +170,36 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState estado) {
     switch (estado) {
       case AppLifecycleState.paused || AppLifecycleState.hidden:
+        _enPrimerPlano = false;
         unawaited(_musica?.pausarPorSegundoPlano());
       case AppLifecycleState.resumed:
+        _enPrimerPlano = true;
         unawaited(_musica?.reanudarDesdeSegundoPlano());
       default:
         break;
+    }
+  }
+
+  bool _pistaPermitida() => pistaPermitida(
+    tutorial: _tutorial,
+    barriendo: _sinBarrer != null,
+    terminado: Dependencias.of(context).progreso.de(_clave)?.terminado ?? false,
+    festejando: _festejando,
+    timelapse: _repitiendo,
+    herramientaEncendida: _lupaArmada || _bombaArmada,
+    enPrimerPlano: _enPrimerPlano,
+  );
+
+  bool _quedanPendientes() {
+    final cuadro = _cuadro;
+    return cuadro != null && !estaCompleto(cuadro, _pintadas(cuadro));
+  }
+
+  void _cambiarPista(Pista nueva) {
+    if (nueva.sugerida == _pista.sugerida) {
+      _pista = nueva;
+    } else {
+      setState(() => _pista = nueva);
     }
   }
 
@@ -213,6 +250,9 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
         _registrar(cuadro, pintadas, [r.regionId]);
       case Incorrecto():
         HapticFeedback.lightImpact();
+        if (_pistaPermitida()) {
+          _cambiarPista(_pista.fallar(quedanPendientes: _quedanPendientes()));
+        }
       case YaPintada() || Fuera():
         break;
     }
@@ -237,6 +277,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
   void _registrar(Cuadro cuadro, Set<String> antes, List<String> nuevas) {
     final progreso = Dependencias.of(context).progreso;
     final completadosAntes = progreso.completados;
+    _cambiarPista(_pista.avanzar());
     progreso.pintarRegiones(_clave, nuevas);
     final despues = {...antes, ...nuevas};
 
@@ -383,6 +424,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
     final esLupa = h == Herramienta.lupa;
     if (!_permitido(esLupa ? AccionPintar.lupa : AccionPintar.bomba)) return;
     final encendida = esLupa ? _lupaArmada : _bombaArmada;
+    if (esLupa) _cambiarPista(_pista.descartar());
     if (!encendida && !_tutorial && Dependencias.of(context).progreso.cantidad(h) == 0) {
       avisar(context, esLupa ? Textos.sinLupas : Textos.sinBombas);
       return;
@@ -427,6 +469,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
       return;
     }
     setState(() => _lupaArmada = false);
+    _cambiarPista(_pista.avanzar());
     _marcarPaso(PasoTutorial.lupa);
     final region = lista[_indiceLupa % lista.length];
     _indiceLupa++;
@@ -467,6 +510,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
             if (faltantesDeColor(cuadro, pintadas, c.numero) == 0) c.numero,
         };
         final pct = porcentajeCompletado(cuadro, pintadas);
+        final sugerirLupa = _pista.sugerida && _pistaPermitida();
         return Scaffold(
           appBar: AppBar(
             toolbarHeight: 48,
@@ -534,6 +578,18 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
                         top: 8,
                         child: _Aviso(_bombaArmada ? Textos.bombaArmada : Textos.lupaArmada),
                       )
+                    else if (sugerirLupa)
+                      Positioned(
+                        left: 12,
+                        right: 12,
+                        top: 8,
+                        child: _Aviso(
+                          key: const Key('aviso-pista'),
+                          progreso.cantidad(Herramienta.lupa) == 0
+                              ? Textos.pistaSinLupas
+                              : Textos.pistaLupa,
+                        ),
+                      )
                     else if (_esFinal && !terminado && (_sinBarrer != null || pintadas.isEmpty))
                       Positioned(
                         left: 12,
@@ -576,6 +632,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
                       _BarraHerramientas(
                         porcentaje: pct,
                         lupaArmada: _lupaArmada,
+                        lupaSugerida: sugerirLupa,
                         bombaArmada: _bombaArmada,
                         // En el tutorial son gratis: no se muestra cuántas quedan.
                         lupas: _tutorial ? null : progreso.cantidad(Herramienta.lupa),
@@ -645,7 +702,7 @@ class _BotonesMusica extends StatelessWidget {
 }
 
 class _Aviso extends StatelessWidget {
-  const _Aviso(this.texto);
+  const _Aviso(this.texto, {super.key});
   final String texto;
 
   @override
@@ -669,6 +726,7 @@ class _BarraHerramientas extends StatelessWidget {
   const _BarraHerramientas({
     required this.porcentaje,
     required this.lupaArmada,
+    required this.lupaSugerida,
     required this.bombaArmada,
     required this.lupas,
     required this.bombas,
@@ -680,6 +738,9 @@ class _BarraHerramientas extends StatelessWidget {
 
   final int porcentaje;
   final bool lupaArmada, bombaArmada;
+
+  /// Se trabó: la lupa late para invitar a tocarla.
+  final bool lupaSugerida;
 
   /// Cuántas quedan de cada una (se compran en la tienda; null = no mostrar).
   final int? lupas, bombas;
@@ -699,6 +760,7 @@ class _BarraHerramientas extends StatelessWidget {
           herramienta: Herramienta.lupa,
           cantidad: lupas,
           encendida: lupaArmada,
+          sugerida: lupaSugerida,
           habilitada: lupaHabilitada,
           alTocar: () => alTocar(Herramienta.lupa),
         ),

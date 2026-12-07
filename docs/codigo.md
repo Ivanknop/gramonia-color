@@ -7,6 +7,11 @@ Lo que no entra en un comentario corto.
 - **Toque tolerante** (`regionParaToque`): si el dedo no cae justo en una región pendiente del
   número elegido, pero hay una a menos de `tolerancia` (unidades del viewBox), se toma la más
   cercana. Así las regiones chicas se pueden pintar aunque el dedo caiga un poco al costado.
+- **Sugerir la lupa** (`lib/engine/pista.dart`): cuenta como trabado con `esperaParaPista`
+  (20 s) sin pintar una región, mirando o moviendo el dibujo, o con `erroresParaPista` (3)
+  toques equivocados seguidos, y si quedan regiones pendientes. El reloj de `Pintar` avanza de a
+  un segundo solo cuando `pistaPermitida`. Pintar bien, usar la lupa o la bomba reinicia todo;
+  tocar la lupa descarta la sugerencia hasta que se pinte algo.
 - **Zoom máximo** (`escalaMaxima`): el necesario para que el número más chico se lea con al menos
   `tamanoLegible` puntos y la región más chica tenga un radio tocable de al menos `radioTocable`
   puntos. Siempre entre 4x y 16x.

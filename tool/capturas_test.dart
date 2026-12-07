@@ -10,6 +10,7 @@ import 'package:colores_de_gramonia/datos/catalogo.dart';
 import 'package:colores_de_gramonia/engine/dificultad.dart';
 import 'package:colores_de_gramonia/engine/genero.dart';
 import 'package:colores_de_gramonia/engine/motor.dart';
+import 'package:colores_de_gramonia/ui/pantallas/pintar.dart';
 import 'package:colores_de_gramonia/engine/mututu.dart';
 import 'package:colores_de_gramonia/estado/progreso.dart';
 import 'package:colores_de_gramonia/main.dart';
@@ -318,6 +319,29 @@ void main() {
       await t.pump(Duration(seconds: espera));
       await foto(t, '29-agradecimiento-$i');
     }
+  });
+
+  testWidgets('pintar trabado: la lupa sugerida', (t) async {
+    t.view.physicalSize = const Size(1080, 2340);
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    final p = await progreso();
+    p.terminarTutorialTienda();
+    await t.pumpWidget(
+      RepaintBoundary(
+        child: Dependencias(
+          catalogo: cat,
+          progreso: p,
+          child: MaterialApp(
+            theme: Tema.datos,
+            home: const Pintar(cuadroId: 'nido-de-rocanon'),
+          ),
+        ),
+      ),
+    );
+    await asentar(t);
+    await t.pump(esperaParaPista);
+    await foto(t, '13b-pintar-lupa-sugerida');
   });
 
   testWidgets('pintar la Isla Negra', (t) async {

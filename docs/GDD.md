@@ -80,6 +80,9 @@ también se puede saltar.
    enciende (brilla) y al tocarla de nuevo se apaga. Encendida, tocar un color
    que todavía tenga partes sin pintar gasta una y lleva la vista a una de esas
    partes, que se señala. Con un color completo no hace nada (no se gasta).
+   Si se traba (20 s sin pintar o 3 toques equivocados seguidos), la lupa late con un anillo
+   dorado y arriba dice "¿No encontrás una parte? Probá la lupa." (sin gastarla; ni en el
+   tutorial ni mientras la garra barre el mapa).
 7. **Bomba de color** (solo el ícono): se enciende y se apaga igual; encendida,
    el próximo toque en el dibujo pinta todas las regiones cercanas, cada una
    con su color, en una onda desde donde cae.
