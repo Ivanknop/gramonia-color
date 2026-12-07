@@ -1,0 +1,97 @@
+@font-face {
+  font-family: "Luckiest Guy";
+  src: url("fuentes/LuckiestGuy-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  --crema: #fff8ec;
+  --morado: #3d2c5e;
+  --lila: #8a5cb5;
+  --lila-claro: #c8a2c8;
+  --lila-suave: #e9ddf7;
+  --celeste: #6cc4ee;
+  --gris: #6b6b6b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--crema);
+  color: var(--morado);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+h1 {
+  font-family: "Luckiest Guy", system-ui, sans-serif;
+  font-weight: normal;
+  color: var(--lila);
+  font-size: 2.1rem;
+  line-height: 1.1;
+  margin: 8px 0 4px;
+  letter-spacing: 0.5px;
+}
+
+.juego {
+  font-family: "Luckiest Guy", system-ui, sans-serif;
+  color: var(--lila-claro);
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.intro {
+  font-size: 1.1rem;
+  background: var(--lila-suave);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+h2 {
+  color: var(--lila);
+  font-size: 1.15rem;
+  margin: 28px 0 6px;
+}
+
+p { margin: 6px 0; }
+
+a { color: var(--lila); font-weight: 700; }
+
+.idioma {
+  text-align: right;
+  margin: 0;
+}
+
+.idioma a {
+  display: inline-block;
+  border: 2px solid var(--celeste);
+  border-radius: 999px;
+  padding: 4px 14px;
+  text-decoration: none;
+  color: var(--morado);
+  font-size: 0.95rem;
+}
+
+.fecha {
+  margin-top: 32px;
+  color: var(--gris);
+  font-style: italic;
+  font-size: 0.95rem;
+}
+
+.boton {
+  display: inline-block;
+  background: var(--lila);
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 22px;
+  text-decoration: none;
+}
