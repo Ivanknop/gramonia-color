@@ -13,6 +13,7 @@ import 'package:colores_de_gramonia/engine/genero.dart';
 import 'package:colores_de_gramonia/engine/intro.dart';
 import 'package:colores_de_gramonia/engine/motor.dart';
 import 'package:colores_de_gramonia/engine/mututu.dart';
+import 'package:colores_de_gramonia/engine/niveles.dart';
 import 'package:colores_de_gramonia/engine/timelapse.dart';
 import 'package:colores_de_gramonia/estado/progreso.dart';
 import 'package:colores_de_gramonia/main.dart';
@@ -1450,5 +1451,66 @@ void main() {
       await tester.pump(esperaManito * 5);
       expect(manito, findsNothing);
     });
+  });
+
+  group('al terminar todas las obras de un nivel, Gobi cuenta su capítulo', () {
+    /// Termina [id] en la pantalla de pintar, tocando la última región, y deja pasar el festejo
+    /// y el timelapse.
+    Future<void> terminarEnPintar(WidgetTester tester, Progreso progreso, String id) async {
+      await tester.pumpWidget(const SizedBox()); // si no, se reusa el Pintar de la obra anterior
+      await abrirPintar(tester, progreso, id);
+      final cuadro = catalogo.obtener(id)!;
+      // Del color 1, que ya viene elegido (con muchos colores, la paleta no entra en pantalla).
+      await terminarTocando(tester, progreso, id, cuadro, numero: cuadro.paleta.first.numero);
+      expect(progreso.de(id)!.terminado, isTrue);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('saltear')));
+      await tester.pumpAndSettle();
+    }
+
+    for (final n in {for (final b in biomas) b.nivel}.toList()..sort()) {
+      testWidgets('nivel $n', (tester) async {
+        final progreso = await progresoNuevo();
+        for (final b in biomas.where((b) => b.nivel < n)) {
+          for (final id in b.cuadroIds) {
+            progreso.pintarRegiones(id, [for (final r in catalogo.obtener(id)!.regiones) r.id]);
+            progreso.marcarCompletado(id);
+          }
+        }
+        final obras = [for (final b in lugaresDelNivel(biomas, n)) ...b.cuadroIds];
+        final capitulo = capitulosDeNivel[n]!;
+
+        // Todas menos las dos últimas, ya terminadas.
+        for (final id in obras.take(obras.length - 2)) {
+          progreso.pintarRegiones(id, [for (final r in catalogo.obtener(id)!.regiones) r.id]);
+          progreso.marcarCompletado(id);
+        }
+
+        // La anteúltima no completa el nivel: no hay capítulo.
+        await terminarEnPintar(tester, progreso, obras[obras.length - 2]);
+        expect(find.byType(PantallaHistoria), findsNothing);
+        expect(find.text(progreso.texto(capitulo.first.texto)), findsNothing);
+        expect(progreso.capitulosVistos, isNot(contains(idCapituloDeNivel(n))));
+
+        // La última sí: después de los lugares recuperados, el capítulo entero.
+        await terminarEnPintar(tester, progreso, obras.last);
+        while (find.byKey(const Key('zona-seguir')).evaluate().isNotEmpty) {
+          await tester.tap(find.byKey(const Key('zona-seguir')));
+          await tester.pumpAndSettle();
+        }
+        for (final (i, escena) in capitulo.indexed) {
+          expect(find.text(progreso.texto(escena.texto)), findsOneWidget, reason: 'escena $i');
+          if (escena.titulo case final titulo?) {
+            expect(find.text(progreso.texto(titulo)), findsOneWidget);
+          }
+          final ultima = i == capitulo.length - 1;
+          await tester.tap(find.text(ultima ? Textos.seguir : Textos.siguiente));
+          await tester.pumpAndSettle();
+        }
+        expect(find.byType(PantallaHistoria), findsNothing);
+        expect(progreso.capitulosVistos, contains(idCapituloDeNivel(n)));
+      });
+    }
   });
 }

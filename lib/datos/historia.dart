@@ -89,21 +89,22 @@ const capitulosDeNivel = <int, List<Escena>>{
   ],
   3: [
     Escena(
-      '¡El Reino Animal tiene sus colores! León repartió todas las cartas y Cleo '
-      'durmió como un tronco. Ahora nos esperan dos lugares: la Tierra de las '
-      'Caperucitas y el Prado de las Hadas.',
+      '¡El Reino Animal tiene sus colores! Ayudamos a León, a Kiribiki, al Oso y a '
+      'todos los Animales. Ahora nos esperan dos lugares: la Tierra de las '
+      'Caperucitas y el Prado de las Hadas. ¡Confío en vos!',
       titulo: '¡Nivel 4!',
     ),
   ],
   4: [
     Escena(
-      '¡Caperuzas de todos los colores y un Prado lleno de flores! Ahora subimos a '
-      'la Montaña Dragón y al Reino Helado. Abrigate, {nombre}.',
+      'Las Hadas dicen que el viento del norte trae nubes grises. Puede ser Mututu '
+      'buscando más colores. Quedate {atento|atenta|con los ojos bien abiertos}.',
       titulo: '¡Nivel 5!',
     ),
     Escena(
-      'Las Hadas dicen que el viento del norte trae nubes grises. Puede ser Mututu '
-      'buscando más colores. Quedate {atento|atenta|con los ojos bien abiertos}.',
+      '¡Caperuzas de todos los colores y un Prado lleno de flores! Ahora nos toca '
+      'subir a la Montaña Dragón y al Reino Helado, con mucho cuidado. Abrigate, '
+      '{nombre}.',
     ),
   ],
   5: [
@@ -124,19 +125,20 @@ const capitulosDeNivel = <int, List<Escena>>{
       titulo: '¡Nivel 7!',
     ),
     Escena(
-      'Y más lejos, un manchón negro. Llevemos una pluma del Rocanón por las dudas: '
-      'dicen que calma a Mututu.',
+      'Y más lejos, un manchón negro. Ahí vive Mututu. Tenemos que llegar y '
+      'preguntarle por qué se llevó los colores. Pero vamos con cuidado…',
     ),
   ],
   7: [
     Escena(
-      '¡Las siete Islas Arcoíris brillan otra vez! Los duendecitos de todos los '
-      'colores nos saludan desde la playa.',
+      'Hace años que nadie navega por estas costas. Nadie se acuerda de los colores '
+      'de la última Caperucita pirata que se animó. ¡Y gracias a vos, las siete '
+      'Islas Arcoíris brillan otra vez!',
       titulo: '¡Nivel 8!',
     ),
     Escena(
       'Ya no queda otra: el próximo lugar es la Isla Negra, donde vive Mututu. '
-      'Vamos despacito, con la pluma del Rocanón y el corazón tranquilo.',
+      'Vamos despacito, con el corazón tranquilo.',
     ),
   ],
   // Termina en suspenso: abre el nivel final secreto.
