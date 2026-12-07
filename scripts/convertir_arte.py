@@ -150,8 +150,39 @@ def convertir_mapa(catalogo: dict) -> None:
 DIR_ICONOS = RAIZ / "assets" / "iconos"
 
 # Íconos de la app: arte/<origen>.png → assets/iconos/<destino>.png.
-ICONOS = {"lupa": "lupa", "bomba": "bomba", "carro": "tienda"}
+ICONOS = {"lupa": "lupa", "bomba": "bomba", "carro": "tienda", "manito": "manito"}
 LADO_ICONO = 144  # px: unos 48 dp en una pantalla de densidad 3x.
+
+# Íconos de contorno que se tiñen (con el interior en blanco, para que se lean sobre cualquier
+# color). LILA es Tema.lila (lib/ui/comun.dart).
+LILA = (0x8A, 0x5C, 0xB5)
+TENIDOS = {"manito": LILA}
+
+
+def tenir_contorno(img, color):
+    """
+    Pinta de [color] las líneas de un ícono de contorno (respetando su transparencia) y rellena
+    de blanco lo que queda encerrado por ellas. Lo transparente que toca el borde sigue igual.
+    """
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+
+    rgba = np.array(img.convert("RGBA"))
+    alfa = rgba[..., 3]
+    lineas = np.zeros_like(rgba)
+    lineas[..., :3] = color
+    lineas[..., 3] = alfa
+    huecos, _ = ndimage.label(alfa <= 128)
+    de_afuera = set(np.unique(np.concatenate([huecos[0], huecos[-1], huecos[:, 0], huecos[:, -1]])))
+    adentro = (alfa <= 128) & ~np.isin(huecos, list(de_afuera))
+    # Un poco más grande, para que no quede un filo transparente bajo el borde suavizado.
+    adentro = ndimage.binary_dilation(adentro, iterations=2)
+    fondo = np.zeros_like(rgba)
+    fondo[adentro] = (255, 255, 255, 255)
+    resultado = Image.fromarray(fondo, "RGBA")
+    resultado.alpha_composite(Image.fromarray(lineas, "RGBA"))
+    return resultado
 
 
 def convertir_iconos() -> None:
@@ -165,6 +196,8 @@ def convertir_iconos() -> None:
             print(f"Ícono: falta {fuente_icono.name} en arte/ (queda el de assets/iconos)")
             continue
         img = Image.open(fuente_icono).convert("RGBA")
+        if origen in TENIDOS:
+            img = tenir_contorno(img, TENIDOS[origen])
         img.thumbnail((LADO_ICONO, LADO_ICONO), Image.Resampling.LANCZOS)
         img.save(DIR_ICONOS / f"{destino}.png", optimize=True)
         print(f"Ícono → {DIR_ICONOS / destino}.png ({img.width}x{img.height})")

@@ -80,6 +80,7 @@ abstract final class Textos {
   static const realizadores = <(String, String)>[
     ('Guion y desarrollo', 'Iván y Regina Knopoff'),
     ('Imágenes y Música', 'Gemini'),
+    ('Ícono de la manito', 'Magnific'),
     ('Colaboración Código', 'Claude'),
   ];
   static const creditosCuentosAntes = 'Los cuentos se leen en';

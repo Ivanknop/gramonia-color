@@ -1,4 +1,4 @@
-/// Manito del tutorial: se desliza hasta donde hay que tocar, toca (se achica y sale un círculo)
+/// Manito del tutorial (dibujo de Magnific, en lila): se desliza hasta donde hay que tocar, toca (se achica y sale un círculo)
 /// y repite cada [ritmoManito]. No recibe toques: va con IgnorePointer.
 library;
 
@@ -17,8 +17,10 @@ class Manito extends StatefulWidget {
 
   static const tamano = 64.0;
 
-  /// Dónde cae la punta del dedo dentro de Icons.touch_app, como fracción del ícono.
-  static const punta = Offset(0.40, 0.22);
+  static const dibujo = 'assets/iconos/manito.png';
+
+  /// Dónde cae la punta del dedo dentro del dibujo, como fracción de su lado.
+  static const punta = Offset(0.41, 0.19);
 
   @override
   State<Manito> createState() => _ManitoState();
@@ -86,14 +88,12 @@ class _ManitoState extends State<Manito> with SingleTickerProviderStateMixin {
               child: Transform.scale(
                 scale: 1 - 0.15 * apretar,
                 alignment: Alignment(Manito.punta.dx * 2 - 1, Manito.punta.dy * 2 - 1),
-                child: const Icon(
-                  Icons.touch_app,
-                  size: lado,
-                  color: Colors.white,
-                  shadows: [
-                    Shadow(color: Color(0xAA000000), blurRadius: 6, offset: Offset(1, 2)),
-                    Shadow(color: Color(0x663D2C5E), blurRadius: 14),
-                  ],
+                child: Image.asset(
+                  Manito.dibujo,
+                  key: const Key('dibujo-manito'),
+                  width: lado,
+                  height: lado,
+                  cacheWidth: 144,
                 ),
               ),
             ),

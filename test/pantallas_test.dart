@@ -758,6 +758,7 @@ void main() {
     expect(find.text('Iván y Regina Knopoff'), findsOneWidget);
     expect(find.text('Imágenes y Música'), findsOneWidget);
     expect(find.text('Gemini'), findsOneWidget);
+    expect(find.text('Magnific'), findsOneWidget);
     expect(find.byKey(const Key('fondo-creditos')), findsOneWidget);
     final abiertos = <Object?>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(

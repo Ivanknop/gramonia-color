@@ -14,8 +14,24 @@ from convertir_arte import (  # noqa: E402
     colores_del_nivel,
     fuente,
     id_variante,
+    tenir_contorno,
 )
 from imagen_a_cuadro import etiquetar_regiones, fusionar_chicas, juntar_colores  # noqa: E402
+
+
+class TestIconos(unittest.TestCase):
+    def test_tenir_contorno_pinta_las_lineas_y_rellena_lo_encerrado(self):
+        from PIL import Image
+
+        # Un aro negro de 20x20 con el centro y el borde transparentes.
+        rgba = np.zeros((20, 20, 4), dtype=np.uint8)
+        rgba[4:16, 4:16, 3] = 255
+        rgba[7:13, 7:13, 3] = 0
+        lila = (0x8A, 0x5C, 0xB5)
+        res = np.array(tenir_contorno(Image.fromarray(rgba, "RGBA"), lila))
+        self.assertEqual(tuple(res[5, 5]), (*lila, 255))  # la línea, lila
+        self.assertEqual(tuple(res[10, 10]), (255, 255, 255, 255))  # adentro, blanco
+        self.assertEqual(res[0, 0, 3], 0)  # afuera, transparente
 
 
 class TestNiveles(unittest.TestCase):

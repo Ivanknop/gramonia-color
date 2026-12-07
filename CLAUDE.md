@@ -83,7 +83,8 @@ assets/fuentes/          Luckiest Guy (del canon): títulos y logo
 assets/personajes/       lobo.webp (del canon: la tienda) y gobi.webp (de arte/gobi.jpeg, sin el
                          fondo: aparece en las escenas que cuenta él; las de la voz
                          narradora van con `Escena.narrada`)
-assets/iconos/           lupa, bomba y tienda (de arte/lupa.png, bomba.png, carro.png)
+assets/iconos/           lupa, bomba, tienda y manito (de arte/lupa.png, bomba.png, carro.png,
+                         manito.png: esta, teñida de lila por el conversor)
 arte/                    Originales (imágenes, música, íconos): NO se versiona (.gitignore),
                          queda solo en la máquina local; el juego usa assets/
 scripts/                 imagen_a_cuadro.py, convertir_arte.py,
@@ -111,7 +112,7 @@ python3 scripts/convertir_arte.py [id...]   # arte/ → assets (cuadros, variant
 python3 scripts/convertir_arte.py variantes # solo las variantes de dificultad (~1,5 min)
 python3 scripts/convertir_arte.py tutorial  # solo el cuadro del tutorial
 python3 scripts/convertir_arte.py final     # solo el mapa del nivel final
-python3 scripts/convertir_arte.py iconos    # solo los íconos (lupa, bomba, tienda)
+python3 scripts/convertir_arte.py iconos    # solo los íconos (lupa, bomba, tienda, manito)
 python3 scripts/convertir_arte.py personajes # solo los personajes (Gobi: recorta el fondo)
 python3 scripts/generar_icono.py            # arte/icono.jpeg → ícono de la app (android/res)
 python3 scripts/generar_festejo.py          # sintetiza assets/sonidos/festejo.m4a

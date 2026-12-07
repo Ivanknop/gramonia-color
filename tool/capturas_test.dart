@@ -370,7 +370,7 @@ void main() {
     final destino = t.widget<Manito>(find.byKey(const Key('manito'))).destino()!;
     for (var i = 0; i < 40; i++) {
       await t.pump(const Duration(milliseconds: 50));
-      final mano = t.getRect(find.byIcon(Icons.touch_app));
+      final mano = t.getRect(find.byKey(const Key('dibujo-manito')));
       final punta =
           mano.topLeft + Offset(Manito.punta.dx * mano.width, Manito.punta.dy * mano.height);
       if ((punta - destino).distance < 1) break;
