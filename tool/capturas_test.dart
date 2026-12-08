@@ -1,5 +1,7 @@
 /// Capturas de las pantallas, para mirarlas sin teléfono. Se corre a mano y deja los PNG en
-/// temp/capturas/: `flutter test tool/capturas_test.dart`
+/// `temp/capturas/<ancho>x<alto>/`: `flutter test tool/capturas_test.dart`
+/// El tamaño de pantalla (en píxeles físicos) se elige con
+/// `--dart-define=TAMANO=1080x1920`; sin eso, 1080x2400 (20:9).
 library;
 
 import 'dart:io';
@@ -23,7 +25,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const carpeta = 'temp/capturas';
+const tamano = String.fromEnvironment('TAMANO', defaultValue: '1080x2400');
+const carpeta = 'temp/capturas/$tamano';
+final pantalla = Size(double.parse(tamano.split('x').first), double.parse(tamano.split('x').last));
 final fuentesMaterial =
     '${Platform.environment['FLUTTER_ROOT'] ?? '/opt/flutter'}'
     '/bin/cache/artifacts/material_fonts';
@@ -140,7 +144,7 @@ void main() {
   Future<void> abrirApp(WidgetTester t, Progreso p) async {
     // Un catálogo por test: guarda las cargas de imágenes, que son de cada test.
     cat = catalogo();
-    t.view.physicalSize = const Size(1080, 2340);
+    t.view.physicalSize = pantalla;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     await t.pumpWidget(App(catalogo: cat, progreso: p));
@@ -280,7 +284,7 @@ void main() {
 
   testWidgets('volvió el color: un nivel con dos lugares', (t) async {
     cat = catalogo();
-    t.view.physicalSize = const Size(1080, 2340);
+    t.view.physicalSize = pantalla;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     final nivelConVarios = biomas
@@ -304,7 +308,7 @@ void main() {
 
   testWidgets('agradecimiento y créditos del final', (t) async {
     cat = catalogo();
-    t.view.physicalSize = const Size(1080, 2340);
+    t.view.physicalSize = pantalla;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     await t.pumpWidget(
@@ -323,7 +327,7 @@ void main() {
   });
 
   testWidgets('pintar trabado: la lupa sugerida', (t) async {
-    t.view.physicalSize = const Size(1080, 2340);
+    t.view.physicalSize = pantalla;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     final p = await progreso();
@@ -346,7 +350,7 @@ void main() {
   });
 
   testWidgets('tutorial: la manito señala el color', (t) async {
-    t.view.physicalSize = const Size(1080, 2340);
+    t.view.physicalSize = pantalla;
     t.view.devicePixelRatio = 3;
     addTearDown(t.view.reset);
     final p = await progreso(nuevo: true);

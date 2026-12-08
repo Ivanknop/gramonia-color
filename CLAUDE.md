@@ -118,7 +118,8 @@ python3 scripts/generar_icono.py            # arte/icono.jpeg → ícono de la a
 python3 scripts/generar_festejo.py          # sintetiza assets/sonidos/festejo.m4a
 python3 scripts/imagen_a_cuadro.py foto.jpg --id mi-cuadro --titulo "Mi cuadro"
 python3 -m unittest discover -s scripts -p "test_*.py"   # tests del conversor
-flutter test tool/capturas_test.dart # capturas de las pantallas → temp/capturas/ (ignorada)
+flutter test tool/capturas_test.dart # capturas → temp/capturas/1080x2400/ (ignorada);
+                                     # otro tamaño: --dart-define=TAMANO=1080x1920
 flutter test tool/gif_test.dart && python3 scripts/armar_gif.py
                                      # GIF de la intro y del tutorial → temp/gif/ (< 15 MB)
 bash scripts/publicar_pagina.sh      # pagina/ → rama gh-pages (commit, sin push)
