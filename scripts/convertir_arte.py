@@ -205,9 +205,12 @@ def convertir_iconos() -> None:
 
 DIR_PERSONAJES = RAIZ / "assets" / "personajes"
 
-# arte/<id>.jpeg con fondo claro o cuadriculado (el "transparente" pintado) → <id>.webp recortado.
+# arte/<id>.png con transparencia, o arte/<id>.jpeg con fondo claro o cuadriculado (el
+# "transparente" pintado) → <id>.webp sin fondo y ajustado a la figura.
 PERSONAJES = ["gobi"]
 ALTO_PERSONAJE = 800
+# Lo casi transparente de un PNG (polvo que deja el borrado del fondo) no cuenta como figura.
+ALFA_MINIMO = 10
 
 
 def recortar_fondo(img):
@@ -238,15 +241,39 @@ def recortar_fondo(img):
     return recortada.crop(recortada.getchannel("A").getbbox())
 
 
+def tiene_transparencia(img) -> bool:
+    return img.mode in ("RGBA", "LA", "PA") and img.getchannel("A").getextrema()[0] < 255
+
+
+def ajustar_a_la_figura(img):
+    """Borra el polvo casi transparente y recorta al borde de la figura, sin tocarla."""
+    import numpy as np
+    from PIL import Image
+
+    rgba = np.array(img.convert("RGBA"))
+    rgba[rgba[..., 3] < ALFA_MINIMO, 3] = 0
+    limpia = Image.fromarray(rgba, "RGBA")
+    return limpia.crop(limpia.getchannel("A").getbbox())
+
+
+def original_del_personaje(id_):
+    for extension in ("png", "jpeg", "jpg"):
+        origen = RAIZ / "arte" / f"{id_}.{extension}"
+        if origen.exists():
+            return origen
+    return None
+
+
 def convertir_personajes() -> None:
     from PIL import Image
 
     for id_ in PERSONAJES:
-        origen = RAIZ / "arte" / f"{id_}.jpeg"
-        if not origen.exists():
-            print(f"Personaje: falta {origen.name} en arte/ (queda el de assets/personajes)")
+        origen = original_del_personaje(id_)
+        if origen is None:
+            print(f"Personaje: falta arte/{id_}.png o .jpeg (queda el de assets/personajes)")
             continue
-        img = recortar_fondo(Image.open(origen))
+        img = Image.open(origen)
+        img = ajustar_a_la_figura(img) if tiene_transparencia(img) else recortar_fondo(img)
         img.thumbnail((ALTO_PERSONAJE, ALTO_PERSONAJE), Image.Resampling.LANCZOS)
         destino = DIR_PERSONAJES / f"{id_}.webp"
         img.save(destino, "WEBP", quality=85, method=6)
