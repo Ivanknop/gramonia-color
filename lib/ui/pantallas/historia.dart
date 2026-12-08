@@ -267,8 +267,13 @@ class IndiceHistoria extends StatelessWidget {
     Widget nivel(int n) {
       final escenas = capitulosDeNivel[n];
       if (escenas == null) return const SizedBox.shrink();
+      // Cuenta cómo se pasa al nivel que viene: lleva su nombre y su lugar.
       return _Capitulo(
-        titulo: progreso.texto(escenas.first.titulo ?? Textos.nivel(n + 1)),
+        titulo: Textos.capitulo(
+          progreso.texto(escenas.first.titulo ?? Textos.nivel(n + 1)),
+          lugarDelNivel(n + 1),
+        ),
+        nivel: n,
         abierto: progreso.capitulosVistos.contains(idCapituloDeNivel(n)),
         alTocar: () => leer(escenas),
       );
@@ -307,18 +312,29 @@ class IndiceHistoria extends StatelessWidget {
 }
 
 class _Capitulo extends StatelessWidget {
-  const _Capitulo({required this.titulo, required this.abierto, required this.alTocar});
+  const _Capitulo({
+    required this.titulo,
+    required this.abierto,
+    required this.alTocar,
+    this.nivel = 0,
+  });
   final String titulo;
   final bool abierto;
+
+  /// El que hay que completar para que se cuente.
+  final int nivel;
   final VoidCallback alTocar;
 
   @override
   Widget build(BuildContext context) => Card(
     color: Colors.white,
     child: ListTile(
-      leading: Icon(abierto ? Icons.menu_book : Icons.lock_outline, color: Tema.morado),
-      title: Text(abierto ? titulo : '???'),
-      subtitle: abierto ? null : const Text(Textos.capituloCerrado),
+      leading: Icon(
+        abierto ? Icons.menu_book : Icons.lock_outline,
+        color: abierto ? Tema.morado : Tema.gris,
+      ),
+      title: Text(titulo, style: abierto ? null : const TextStyle(color: Tema.gris)),
+      subtitle: abierto ? null : Text(Textos.capituloCerrado(nivel)),
       enabled: abierto,
       onTap: abierto ? alTocar : null,
     ),

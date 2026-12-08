@@ -187,6 +187,13 @@ const _descripcionesDeNivel = <int, String>{
   7: 'Siete islas en el horizonte, cada una con sus duendecitos y su propio color.',
 };
 
+/// Cómo se llama el lugar del nivel [n]: su nombre propio o el de sus lugares (null si no hay).
+String? lugarDelNivel(int n) {
+  if (nombresDeNivel[n] case final nombre?) return nombre;
+  final lugares = [for (final b in lugaresDelNivel(biomas, n)) b.nombre];
+  return lugares.isEmpty ? null : lugares.join(' y ');
+}
+
 /// [cuadroId]: la obra que la ilustra.
 typedef ZonaRecuperada = ({String nombre, String texto, String cuadroId});
 

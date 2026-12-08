@@ -312,7 +312,9 @@ abstract final class Textos {
 
   // Historia
   static const introduccion = 'Introducción';
-  static const capituloCerrado = 'Se cuenta al completar el nivel';
+  static String capituloCerrado(int nivel) =>
+      nivel == 0 ? 'Se cuenta al terminar el tutorial' : 'Se cuenta al completar el nivel $nivel';
+  static String capitulo(String titulo, String? lugar) => [titulo, ?lugar].join(' · ');
 
   // Mapa
   static const lugarBloqueado = 'Bloqueado: primero recuperá el lugar anterior';

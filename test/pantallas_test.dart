@@ -230,6 +230,29 @@ void main() {
     expect(tester.getTopLeft(find.text(larga.texto)).dy - tester.getTopLeft(caja).dy, 14);
   });
 
+  testWidgets('índice de la historia: los capítulos cerrados muestran su nivel y no se abren', (
+    tester,
+  ) async {
+    usarTelefono(tester);
+    final progreso = await progresoNuevo();
+    await tester.pumpWidget(
+      Dependencias(
+        catalogo: catalogo,
+        progreso: progreso,
+        child: const MaterialApp(home: IndiceHistoria()),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('???'), findsNothing);
+    final titulo = progreso.texto(capitulosDeNivel[2]!.first.titulo!);
+    final cerrado = find.textContaining(titulo);
+    await tester.scrollUntilVisible(cerrado, 100);
+    expect(find.text(Textos.capituloCerrado(2)), findsOneWidget);
+    await tester.tap(cerrado);
+    await tester.pumpAndSettle();
+    expect(find.byType(PantallaHistoria), findsNothing);
+  });
+
   testWidgets('final: aparece en la galería recién con toda la historia terminada', (tester) async {
     final boton = find.byKey(const Key('final'));
     for (final (progreso, aparece) in [

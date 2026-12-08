@@ -15,6 +15,7 @@ import 'package:colores_de_gramonia/engine/motor.dart';
 import 'package:colores_de_gramonia/ui/manito.dart';
 import 'package:colores_de_gramonia/ui/pantallas/pintar.dart';
 import 'package:colores_de_gramonia/engine/mututu.dart';
+import 'package:colores_de_gramonia/datos/historia.dart';
 import 'package:colores_de_gramonia/estado/progreso.dart';
 import 'package:colores_de_gramonia/main.dart';
 import 'package:colores_de_gramonia/ui/comun.dart';
@@ -203,6 +204,11 @@ void main() {
     await foto(t, '09-mapa');
     await tocar(t, find.text('Tienda').last);
     await foto(t, '10-tienda');
+    p.marcarCapituloVisto(idCapituloDeNivel(0));
+    p.marcarCapituloVisto(idCapituloDeNivel(1));
+    await tocar(t, find.byKey(const Key('menu')));
+    await tocar(t, find.text('La historia'));
+    await foto(t, '10b-indice-historia');
   });
 
   testWidgets('pintar, festejo, repetición, panel final y capítulos', (t) async {
