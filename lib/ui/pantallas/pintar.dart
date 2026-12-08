@@ -800,14 +800,17 @@ class _Aviso extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: Material(
-      color: Tema.fondoAviso,
-      borderRadius: BorderRadius.circular(12),
+      color: Tema.fondoAvisoSobreDibujo,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: Colors.white54),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: Text(
           texto,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(color: Colors.white, shadows: Tema.sombraTextoAviso),
         ),
       ),
     ),

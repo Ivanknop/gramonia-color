@@ -21,6 +21,10 @@ abstract final class Tema {
   static const sinImagen = Color(0xFFDDDDDD);
   static const fondoAviso = Color(0xEE3D2C5E);
 
+  /// Avisos que flotan sobre el dibujo: translúcidos, para que se vean los números de abajo.
+  static const fondoAvisoSobreDibujo = Color(0x803D2C5E);
+  static const sombraTextoAviso = [Shadow(color: Color(0xCC2A1E42), blurRadius: 4)];
+
   /// Lilas del título "Gramonia… Color" (degradado de arriba hacia abajo) y
   /// su contorno oscuro, para que se lea sobre el mapa en gris.
   static const lilaClaro = Color(0xFFC8A2C8);
