@@ -34,6 +34,21 @@ class TestIconos(unittest.TestCase):
         self.assertEqual(tuple(res[10, 10]), (255, 255, 255, 255))  # adentro, blanco
         self.assertEqual(res[0, 0, 3], 0)  # afuera, transparente
 
+    def test_tenir_contorno_con_relleno_y_brillo(self):
+        from PIL import Image
+
+        # Un aro de 30x30 con un trazo suelto adentro (el brillo).
+        rgba = np.zeros((30, 30, 4), dtype=np.uint8)
+        rgba[4:26, 4:26, 3] = 255
+        rgba[7:23, 7:23, 3] = 0
+        rgba[14:16, 10:13, 3] = 255
+        linea, relleno, brillo = (1, 2, 3), (40, 50, 60), (250, 251, 252)
+        res = np.array(tenir_contorno(Image.fromarray(rgba, "RGBA"), linea, relleno, brillo))
+        self.assertEqual(tuple(res[5, 5]), (*linea, 255))
+        self.assertEqual(tuple(res[20, 20]), (*relleno, 255))
+        self.assertEqual(tuple(res[14, 11]), (*brillo, 255))
+        self.assertEqual(res[0, 0, 3], 0)
+
 
 class TestPersonajes(unittest.TestCase):
     def test_un_png_transparente_se_recorta_a_la_figura_sin_tocarla(self):

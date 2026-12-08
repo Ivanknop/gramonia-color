@@ -153,16 +153,20 @@ DIR_ICONOS = RAIZ / "assets" / "iconos"
 ICONOS = {"lupa": "lupa", "bomba": "bomba", "carro": "tienda", "manito": "manito"}
 LADO_ICONO = 144  # px: unos 48 dp en una pantalla de densidad 3x.
 
-# Íconos de contorno que se tiñen (con el interior en blanco, para que se lean sobre cualquier
-# color). LILA es Tema.lila (lib/ui/comun.dart).
+# Íconos de contorno que se tiñen: (líneas, relleno de lo encerrado, brillos), así se leen sobre
+# cualquier color. Los brillos son las líneas sueltas dentro del relleno. Son colores del tema
+# (lib/ui/comun.dart): LILA es Tema.lila y CONTORNO, Tema.contornoTitulo.
 LILA = (0x8A, 0x5C, 0xB5)
-TENIDOS = {"manito": LILA}
+CONTORNO = (0x2E, 0x1F, 0x47)
+BLANCO = (255, 255, 255)
+TENIDOS = {"manito": (LILA, BLANCO, None), "bomba": (CONTORNO, LILA, BLANCO)}
 
 
-def tenir_contorno(img, color):
+def tenir_contorno(img, color, relleno=BLANCO, brillo=None):
     """
-    Pinta de [color] las líneas de un ícono de contorno (respetando su transparencia) y rellena
-    de blanco lo que queda encerrado por ellas. Lo transparente que toca el borde sigue igual.
+    Pinta de [color] las líneas de un ícono de contorno (respetando su transparencia), rellena de
+    [relleno] lo que queda encerrado por ellas y pinta de [brillo] las líneas sueltas que quedan
+    dentro del relleno (los reflejos). Lo transparente que toca el borde sigue igual.
     """
     import numpy as np
     from PIL import Image
@@ -170,16 +174,23 @@ def tenir_contorno(img, color):
 
     rgba = np.array(img.convert("RGBA"))
     alfa = rgba[..., 3]
-    lineas = np.zeros_like(rgba)
-    lineas[..., :3] = color
-    lineas[..., 3] = alfa
     huecos, _ = ndimage.label(alfa <= 128)
     de_afuera = set(np.unique(np.concatenate([huecos[0], huecos[-1], huecos[:, 0], huecos[:, -1]])))
     adentro = (alfa <= 128) & ~np.isin(huecos, list(de_afuera))
+    lineas = np.zeros_like(rgba)
+    lineas[..., :3] = color
+    lineas[..., 3] = alfa
+    if brillo is not None:
+        trazos, n = ndimage.label(alfa > 0)
+        for i in range(1, n + 1):
+            trazo = trazos == i
+            alrededor = ndimage.binary_dilation(trazo, iterations=2) & ~trazo
+            if adentro[alrededor].all():
+                lineas[trazo, :3] = brillo
     # Un poco más grande, para que no quede un filo transparente bajo el borde suavizado.
     adentro = ndimage.binary_dilation(adentro, iterations=2)
     fondo = np.zeros_like(rgba)
-    fondo[adentro] = (255, 255, 255, 255)
+    fondo[adentro] = (*relleno, 255)
     resultado = Image.fromarray(fondo, "RGBA")
     resultado.alpha_composite(Image.fromarray(lineas, "RGBA"))
     return resultado
@@ -197,7 +208,7 @@ def convertir_iconos() -> None:
             continue
         img = Image.open(fuente_icono).convert("RGBA")
         if origen in TENIDOS:
-            img = tenir_contorno(img, TENIDOS[origen])
+            img = tenir_contorno(img, *TENIDOS[origen])
         img.thumbnail((LADO_ICONO, LADO_ICONO), Image.Resampling.LANCZOS)
         img.save(DIR_ICONOS / f"{destino}.png", optimize=True)
         print(f"Ícono → {DIR_ICONOS / destino}.png ({img.width}x{img.height})")

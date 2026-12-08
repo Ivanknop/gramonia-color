@@ -7,6 +7,12 @@ Lo que no entra en un comentario corto.
 - **Toque tolerante** (`regionParaToque`): si el dedo no cae justo en una región pendiente del
   número elegido, pero hay una a menos de `tolerancia` (unidades del viewBox), se toma la más
   cercana. Así las regiones chicas se pueden pintar aunque el dedo caiga un poco al costado.
+- **Encuadrar** (`encuadreEntero`): el dibujo se arma entero en el área con `margenDibujo`
+  alrededor, y eso es el zoom 1 (la vista inicial y la de "Encuadrar"). Si hay un cartel arriba,
+  el encuadre lo achica y lo baja a lo libre; el `InteractiveViewer` recibe esa escala como
+  `minScale` y las holguras como `boundaryMargin`, porque si no, con zoom menor a 1, el primer
+  gesto lo vuelve a pegar al borde. Cuando el cartel aparece o se va con el dibujo encuadrado,
+  la vista lo sigue (`_seguirAlCartel` en `lib/ui/lienzo.dart`).
 - **Sugerir la lupa** (`lib/engine/pista.dart`): cuenta como trabado con `esperaParaPista`
   (20 s) sin pintar una región, mirando o moviendo el dibujo, o con `erroresParaPista` (3)
   toques equivocados seguidos, y si quedan regiones pendientes. El reloj de `Pintar` avanza de a

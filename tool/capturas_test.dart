@@ -332,6 +332,41 @@ void main() {
     }
   });
 
+  // Como un Motorola g56: densidad 2.625, barra de estado y barra de 3 botones.
+  for (final (nombre, id) in [
+    ('12c-encuadrar-vertical', 'todos-los-caminos'),
+    ('12d-encuadrar-horizontal', 'el-lobo-del-bosque'),
+    ('12e-encuadrar-con-cartel', idTutorial),
+  ]) {
+    testWidgets('encuadrar: $id entero', (t) async {
+      t.view.physicalSize = pantalla;
+      t.view.devicePixelRatio = 2.625;
+      t.view.padding = const FakeViewPadding(top: 96, bottom: 126);
+      t.view.viewPadding = const FakeViewPadding(top: 96, bottom: 126);
+      addTearDown(t.view.reset);
+      final p = await progreso(nuevo: id == idTutorial);
+      p.marcarIntroVista();
+      p.elegirGenero(Genero.chica);
+      p.terminarTutorialTienda();
+      await t.pumpWidget(
+        RepaintBoundary(
+          child: Dependencias(
+            catalogo: catalogo(),
+            progreso: p,
+            child: MaterialApp(
+              theme: Tema.datos,
+              home: Pintar(cuadroId: id),
+            ),
+          ),
+        ),
+      );
+      await asentar(t);
+      await tocar(t, find.byKey(const Key('encuadrar')));
+      await t.pump(const Duration(seconds: 1));
+      await foto(t, nombre);
+    });
+  }
+
   testWidgets('pintar trabado: la lupa sugerida', (t) async {
     t.view.physicalSize = pantalla;
     t.view.devicePixelRatio = 3;

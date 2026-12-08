@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -86,6 +87,9 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
   /// Tutorial: tiempo sin avanzar en el paso y si la manito está a la vista.
   Duration _sinAvanzar = Duration.zero;
   bool _manito = false;
+
+  /// Alto del cartel de arriba (se mide al dibujarlo; arranca con el de una línea).
+  double _altoAviso = 44;
 
   // Para ubicar en pantalla adónde va la manito.
   final _claveLupa = GlobalKey();
@@ -585,6 +589,18 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
         final pct = porcentajeCompletado(cuadro, pintadas);
         final sugerirLupa = _pista.sugerida && _pistaPermitida();
         final verManito = _manito && _tutorialEnJuego();
+        final (aviso, claveAviso) = _bombaArmada || _lupaArmada
+            ? (_bombaArmada ? Textos.bombaArmada : Textos.lupaArmada, null)
+            : sugerirLupa
+            ? (
+                progreso.cantidad(Herramienta.lupa) == 0 ? Textos.pistaSinLupas : Textos.pistaLupa,
+                const Key('aviso-pista'),
+              )
+            : _esFinal && !terminado && (_sinBarrer != null || pintadas.isEmpty)
+            ? (_sinBarrer != null ? Textos.finalBarrido : Textos.finalConsigna, null)
+            : _tutorial && !terminado && !_festejando
+            ? (_textoDelPaso(pasoActual(_pasos)), null)
+            : (null, null);
         return Scaffold(
           appBar: AppBar(
             toolbarHeight: 48,
@@ -636,6 +652,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
                                     vista: vista,
                                   ),
                             onToque: _alTocar,
+                            tapadoArriba: aviso == null ? 0 : _altoAviso + 2 * _bordeAviso,
                           ),
                         if (_repitiendo)
                           Positioned.fill(
@@ -648,40 +665,15 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
                           ),
                         if (_festejando)
                           Positioned.fill(child: Festejo(alTerminar: _alTerminarFestejo)),
-                        if (_bombaArmada || _lupaArmada)
+                        if (aviso != null)
                           Positioned(
                             left: 12,
                             right: 12,
-                            top: 8,
-                            child: _Aviso(_bombaArmada ? Textos.bombaArmada : Textos.lupaArmada),
-                          )
-                        else if (sugerirLupa)
-                          Positioned(
-                            left: 12,
-                            right: 12,
-                            top: 8,
-                            child: _Aviso(
-                              key: const Key('aviso-pista'),
-                              progreso.cantidad(Herramienta.lupa) == 0
-                                  ? Textos.pistaSinLupas
-                                  : Textos.pistaLupa,
+                            top: _bordeAviso,
+                            child: _Medida(
+                              alCambiar: (tamano) => setState(() => _altoAviso = tamano.height),
+                              child: _Aviso(aviso, key: claveAviso),
                             ),
-                          )
-                        else if (_esFinal && !terminado && (_sinBarrer != null || pintadas.isEmpty))
-                          Positioned(
-                            left: 12,
-                            right: 12,
-                            top: 8,
-                            child: _Aviso(
-                              _sinBarrer != null ? Textos.finalBarrido : Textos.finalConsigna,
-                            ),
-                          )
-                        else if (_tutorial && !terminado && !_festejando)
-                          Positioned(
-                            left: 12,
-                            right: 12,
-                            top: 8,
-                            child: _Aviso(_textoDelPaso(pasoActual(_pasos))),
                           ),
                       ],
                     ),
@@ -791,6 +783,38 @@ class _BotonesMusica extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Separación del cartel con el borde de arriba y con el dibujo encuadrado debajo.
+const _bordeAviso = 8.0;
+
+/// Avisa el tamaño de [child] cada vez que cambia (después de dibujarlo).
+class _Medida extends SingleChildRenderObjectWidget {
+  const _Medida({required this.alCambiar, super.child});
+  final ValueChanged<Size> alCambiar;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMedida(alCambiar);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMedida renderObject) =>
+      renderObject.alCambiar = alCambiar;
+}
+
+class _RenderMedida extends RenderProxyBox {
+  _RenderMedida(this.alCambiar);
+  ValueChanged<Size> alCambiar;
+  Size? _anterior;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (size == _anterior) return;
+    final medida = _anterior = size;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (attached) alCambiar(medida);
+    });
+  }
 }
 
 class _Aviso extends StatelessWidget {
