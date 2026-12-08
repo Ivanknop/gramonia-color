@@ -174,6 +174,62 @@ void main() {
     }
   });
 
+  testWidgets('historia: las cajas de texto de todas las escenas miden lo mismo', (tester) async {
+    usarTelefono(tester);
+    final porLargo = [...introduccion]..sort((a, b) => a.texto.length - b.texto.length);
+    final escenas = [porLargo.first, porLargo.last];
+    await tester.pumpWidget(
+      Dependencias(
+        catalogo: catalogo,
+        progreso: await progresoNuevo(),
+        child: MaterialApp(home: PantallaHistoria(escenas: escenas)),
+      ),
+    );
+    await tester.pump();
+    final caja = find.byKey(const Key('caja-escena'));
+    final corta = tester.getRect(caja);
+    await tester.tap(find.text(Textos.siguiente));
+    await tester.pumpAndSettle();
+    final larga = tester.getRect(caja);
+    expect(larga.size, corta.size);
+    expect(larga.top, corta.top);
+    // Con tope: no pasa del 40 % del alto; lo que no entra se desplaza.
+    expect(larga.height, lessThanOrEqualTo(tester.getSize(find.byType(PageView)).height * 0.4));
+  });
+
+  testWidgets('historia: si entra, la escena más larga se lee entera sin desplazar', (
+    tester,
+  ) async {
+    usarTelefono(tester);
+    const larga = Escena.narrada(
+      'Una frase bastante más larga, que ocupa varias líneas en la caja.',
+    );
+    await tester.pumpWidget(
+      Dependencias(
+        catalogo: catalogo,
+        progreso: await progresoNuevo(),
+        child: const MaterialApp(
+          home: PantallaHistoria(
+            escenas: [
+              Escena.narrada('Hola', titulo: 'Título'),
+              larga,
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final caja = find.byKey(const Key('caja-escena'));
+    expect(tester.getTopLeft(find.text('Título')).dy - tester.getTopLeft(caja).dy, 14);
+    await tester.tap(find.text(Textos.siguiente));
+    await tester.pumpAndSettle();
+    final desplazable = tester.state<ScrollableState>(
+      find.descendant(of: caja, matching: find.byType(Scrollable)),
+    );
+    expect(desplazable.position.maxScrollExtent, 0);
+    expect(tester.getTopLeft(find.text(larga.texto)).dy - tester.getTopLeft(caja).dy, 14);
+  });
+
   testWidgets('final: aparece en la galería recién con toda la historia terminada', (tester) async {
     final boton = find.byKey(const Key('final'));
     for (final (progreso, aparece) in [

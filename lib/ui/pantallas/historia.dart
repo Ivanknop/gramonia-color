@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../datos/biomas.dart';
@@ -75,25 +77,36 @@ class _PantallaHistoriaState extends State<PantallaHistoria> {
               child: TextButton(onPressed: _terminar, child: const Text(Textos.saltar)),
             ),
             Expanded(
-              child: PageView(
-                controller: _paginas,
-                onPageChanged: (i) => setState(() => _actual = i),
-                children: [
-                  for (final e in widget.escenas)
-                    AnimatedBuilder(
-                      animation: _paginas,
-                      builder: (context, _) => _VistaEscena(
-                        escena: e,
-                        saturacion: PantallaHistoria.saturacion(
-                          widget.colores,
-                          _paginas.hasClients && _paginas.position.haveDimensions
-                              ? _paginas.page ?? 0
-                              : _actual.toDouble(),
-                          widget.escenas.length,
+              child: LayoutBuilder(
+                builder: (context, lugar) {
+                  // Todas las cajas miden como la de la escena más larga (con tope: si no
+                  // entra, se desplaza), así la imagen y las primeras líneas no saltan.
+                  final altoCaja = math.min(
+                    _VistaEscena.medirCaja(context, widget.escenas, anchoPagina: lugar.maxWidth),
+                    lugar.maxHeight * _VistaEscena.topeCaja,
+                  );
+                  return PageView(
+                    controller: _paginas,
+                    onPageChanged: (i) => setState(() => _actual = i),
+                    children: [
+                      for (final e in widget.escenas)
+                        AnimatedBuilder(
+                          animation: _paginas,
+                          builder: (context, _) => _VistaEscena(
+                            escena: e,
+                            altoCaja: altoCaja,
+                            saturacion: PantallaHistoria.saturacion(
+                              widget.colores,
+                              _paginas.hasClients && _paginas.position.haveDimensions
+                                  ? _paginas.page ?? 0
+                                  : _actual.toDouble(),
+                              widget.escenas.length,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                ],
+                    ],
+                  );
+                },
               ),
             ),
             Padding(
@@ -131,11 +144,57 @@ class _PantallaHistoriaState extends State<PantallaHistoria> {
 }
 
 class _VistaEscena extends StatelessWidget {
-  const _VistaEscena({required this.escena, required this.saturacion});
+  const _VistaEscena({required this.escena, required this.altoCaja, required this.saturacion});
   final Escena escena;
+  final double altoCaja;
 
   /// 1 = todos los colores; 0 = blanco y negro.
   final double saturacion;
+
+  static const margen = 16.0, relleno = 14.0, separacionTitulo = 6.0;
+
+  /// Parte del alto disponible que puede ocupar la caja de texto.
+  static const topeCaja = 0.4;
+
+  static const estiloTitulo = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w800,
+    color: Tema.morado,
+  );
+  static const estiloTexto = TextStyle(fontSize: 15, height: 1.35, color: Color(0xFF333333));
+
+  /// Alto de la caja de texto que necesita la escena más larga de [escenas].
+  static double medirCaja(
+    BuildContext context,
+    List<Escena> escenas, {
+    required double anchoPagina,
+  }) {
+    final progreso = Dependencias.of(context).progreso;
+    final base = DefaultTextStyle.of(context).style;
+    final escala = MediaQuery.textScalerOf(context);
+    final ancho = anchoPagina - 2 * margen - 2 * relleno;
+    double medir(String texto, TextStyle estilo) {
+      final pintor = TextPainter(
+        text: TextSpan(text: texto, style: base.merge(estilo)),
+        textDirection: TextDirection.ltr,
+        textScaler: escala,
+      )..layout(maxWidth: ancho);
+      final alto = pintor.height;
+      pintor.dispose();
+      return alto;
+    }
+
+    var mayor = 0.0;
+    for (final e in escenas) {
+      var alto = medir(progreso.texto(e.texto), estiloTexto);
+      if (e.titulo case final titulo?) {
+        alto += medir(progreso.texto(titulo), estiloTitulo) + separacionTitulo;
+      }
+      mayor = math.max(mayor, alto);
+    }
+    // Un poco de aire por redondeos de la medición.
+    return mayor + 2 * relleno + 2;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +209,7 @@ class _VistaEscena extends StatelessWidget {
       children: [
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: margen),
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -171,45 +230,25 @@ class _VistaEscena extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Tema.crema,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (escena.titulo case final titulo?) ...[
-                        Text(
-                          progreso.texto(titulo),
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            color: Tema.morado,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                      ],
-                      Text(
-                        progreso.texto(escena.texto),
-                        style: const TextStyle(
-                          fontSize: 15,
-                          height: 1.35,
-                          color: Color(0xFF333333),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+          padding: const EdgeInsets.fromLTRB(margen, 16, margen, 0),
+          child: Container(
+            key: const Key('caja-escena'),
+            height: altoCaja,
+            width: double.infinity,
+            decoration: BoxDecoration(color: Tema.crema, borderRadius: BorderRadius.circular(14)),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(relleno),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (escena.titulo case final titulo?) ...[
+                    Text(progreso.texto(titulo), style: estiloTitulo),
+                    const SizedBox(height: separacionTitulo),
+                  ],
+                  Text(progreso.texto(escena.texto), style: estiloTexto),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ],
