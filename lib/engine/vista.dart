@@ -22,6 +22,62 @@ double escalaMaxima(
   return math.max(4.0, math.max(porNumero, porRadio)).clamp(4.0, 16.0);
 }
 
+/// Espacio (en puntos) que queda alrededor del dibujo entero, para que se vea su borde.
+const margenDibujo = 8.0;
+
+/// Puntos por unidad del viewBox para que un dibujo de [ancho]x[alto] entre entero en un área
+/// de [anchoArea]x[altoArea], con [margen] alrededor (contain, no cover).
+double factorEntero(
+  double anchoArea,
+  double altoArea,
+  double ancho,
+  double alto, {
+  double margen = margenDibujo,
+}) => math.max(0, math.min((anchoArea - 2 * margen) / ancho, (altoArea - 2 * margen) / alto));
+
+/// Zoom y corrimiento del visor ([escala], [x], [y]) para ver el dibujo entero, y cuánto tiene
+/// que dejar moverse el visor más allá del área en cada lado para no despegarse de ahí.
+typedef Encuadre = ({
+  double escala,
+  double x,
+  double y,
+  double holguraIzquierda,
+  double holguraArriba,
+  double holguraDerecha,
+  double holguraAbajo,
+});
+
+/// Encuadre de un dibujo de [ancho]x[alto] puntos, centrado en un área de
+/// [anchoArea]x[altoArea] (a escala 1 entra con [margen] alrededor; ver [factorEntero]): queda
+/// entero y centrado en lo que deja libre lo que tapa arriba ([tapadoArriba], un cartel).
+Encuadre encuadreEntero(
+  double anchoArea,
+  double altoArea,
+  double ancho,
+  double alto, {
+  double tapadoArriba = 0,
+  double margen = margenDibujo,
+}) {
+  final libre = math.max(0.0, altoArea - tapadoArriba);
+  final escala = math
+      .min((anchoArea - 2 * margen) / ancho, (libre - 2 * margen) / alto)
+      .clamp(1e-3, 1.0);
+  final x = anchoArea / 2 * (1 - escala);
+  final y = tapadoArriba + libre / 2 - altoArea / 2 * escala;
+  // Lo que se ve, en coordenadas del área sin zoom.
+  final izquierda = -x / escala, arriba = -y / escala;
+  final derecha = (anchoArea - x) / escala, abajo = (altoArea - y) / escala;
+  return (
+    escala: escala,
+    x: x,
+    y: y,
+    holguraIzquierda: math.max(0, -izquierda),
+    holguraArriba: math.max(0, -arriba),
+    holguraDerecha: math.max(0, derecha - anchoArea),
+    holguraAbajo: math.max(0, abajo - altoArea),
+  );
+}
+
 /// Radio que tiene que alcanzar un círculo que crece desde [origen] para
 /// cubrir toda la caja de una región (distancia a la esquina más lejana).
 double radioParaCubrir(Caja caja, Punto origen) => [

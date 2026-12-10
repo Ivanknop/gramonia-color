@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,15 +14,18 @@ import '../../datos/biomas.dart';
 import '../../datos/historia.dart';
 import '../../datos/textos.dart';
 import '../../engine/dificultad.dart';
+import '../../engine/guardar.dart';
 import '../../engine/motor.dart';
 import '../../engine/mututu.dart';
 import '../../engine/niveles.dart';
 import '../../estado/musica.dart';
 import '../comun.dart';
 import '../festejo.dart';
+import '../galeria.dart';
 import '../garra.dart';
 import '../timelapse.dart';
 import '../lienzo.dart';
+import '../manito.dart';
 import '../paleta.dart';
 import 'agradecimiento.dart';
 import 'historia.dart';
@@ -70,6 +74,28 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
   String? _destacada;
   int _indiceLupa = 0;
   Timer? _apagarDestacada;
+
+  /// Si se traba, se le sugiere la lupa (`lib/engine/pista.dart`). El reloj solo corre cuando
+  /// [_pistaPermitida].
+  Pista _pista = const Pista();
+  bool _enPrimerPlano = true;
+
+  /// Reloj de la pista de la lupa y de la manito del tutorial.
+  Timer? _reloj;
+  static const _tic = Duration(milliseconds: 250);
+
+  /// Tutorial: tiempo sin avanzar en el paso y si la manito está a la vista.
+  Duration _sinAvanzar = Duration.zero;
+  bool _manito = false;
+
+  /// Alto del cartel de arriba (se mide al dibujarlo; arranca con el de una línea).
+  double _altoAviso = 44;
+
+  // Para ubicar en pantalla adónde va la manito.
+  final _claveLupa = GlobalKey();
+  final _claveBomba = GlobalKey();
+  final _claveEncuadrar = GlobalKey();
+  final _clavesColores = <int, GlobalKey>{};
 
   int _plumasGanadas = 0;
   int? _nivelNuevo;
@@ -134,6 +160,14 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
       });
     }
     if (_esFinal) _prepararGarra();
+    _reloj = Timer.periodic(_tic, (_) {
+      if (_tutorialEnJuego()) {
+        _sinAvanzar += _tic;
+        if (!_manito && manitoVisible(_sinAvanzar)) setState(() => _manito = true);
+      }
+      if (!_pistaPermitida()) return;
+      _cambiarPista(_pista.pasar(_tic, quedanPendientes: _quedanPendientes()));
+    });
     catalogo.imagen(_clave).then((img) {
       if (mounted) {
         setState(() {
@@ -149,6 +183,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_musica?.detener());
     _apagarDestacada?.cancel();
+    _reloj?.cancel();
     super.dispose();
   }
 
@@ -156,11 +191,88 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState estado) {
     switch (estado) {
       case AppLifecycleState.paused || AppLifecycleState.hidden:
+        _enPrimerPlano = false;
         unawaited(_musica?.pausarPorSegundoPlano());
       case AppLifecycleState.resumed:
+        _enPrimerPlano = true;
         unawaited(_musica?.reanudarDesdeSegundoPlano());
       default:
         break;
+    }
+  }
+
+  bool _pistaPermitida() => pistaPermitida(
+    tutorial: _tutorial,
+    barriendo: _sinBarrer != null,
+    terminado: Dependencias.of(context).progreso.de(_clave)?.terminado ?? false,
+    festejando: _festejando,
+    timelapse: _repitiendo,
+    herramientaEncendida: _lupaArmada || _bombaArmada,
+    enPrimerPlano: _enPrimerPlano,
+  );
+
+  bool _tutorialEnJuego() =>
+      _tutorial &&
+      _cuadro != null &&
+      !_cargandoImagen &&
+      !_festejando &&
+      !_repitiendo &&
+      _enPrimerPlano &&
+      !(Dependencias.of(context).progreso.de(_clave)?.terminado ?? false);
+
+  /// Un toque válido en el tutorial: la espera de la manito vuelve a empezar.
+  void _avanzarTutorial() {
+    _sinAvanzar = Duration.zero;
+    if (_manito) setState(() => _manito = false);
+  }
+
+  /// Adónde va la manito, en coordenadas globales (se calcula en cada cuadro).
+  Offset? _destinoManito(Cuadro cuadro) {
+    Offset? centro(GlobalKey? clave) {
+      final caja = clave?.currentContext?.findRenderObject() as RenderBox?;
+      if (caja == null || !caja.hasSize) return null;
+      return caja.localToGlobal(caja.size.center(Offset.zero));
+    }
+
+    final pintadas = _pintadas(cuadro);
+    final lienzo = _lienzo.currentState;
+    // Si lo que hay que tocar quedó fuera de la vista por el zoom, señala "Encuadrar".
+    Offset? enLienzo(Punto? p) =>
+        p == null || lienzo == null ? centro(_claveEncuadrar) : lienzo.aPantalla(p);
+    return switch (destinoManito(
+      pasoActual(_pasos),
+      lupaEncendida: _lupaArmada,
+      bombaEncendida: _bombaArmada,
+    )) {
+      DestinoManito.color => centro(_clavesColores[colorParaManito(cuadro, pintadas)]),
+      DestinoManito.lupa => centro(_claveLupa),
+      DestinoManito.bomba => centro(_claveBomba),
+      DestinoManito.region => enLienzo(
+        lienzo == null ? null : regionParaManito(cuadro, pintadas, _elegido, lienzo.seVe)?.etiqueta,
+      ),
+      DestinoManito.zonaBomba => enLienzo(
+        lienzo == null
+            ? null
+            : zonaBombaParaManito(
+                cuadro,
+                pintadas,
+                fraccionRadioBomba * math.max(cuadro.ancho, cuadro.alto),
+                lienzo.seVe,
+              ),
+      ),
+    };
+  }
+
+  bool _quedanPendientes() {
+    final cuadro = _cuadro;
+    return cuadro != null && !estaCompleto(cuadro, _pintadas(cuadro));
+  }
+
+  void _cambiarPista(Pista nueva) {
+    if (nueva.sugerida == _pista.sugerida) {
+      _pista = nueva;
+    } else {
+      setState(() => _pista = nueva);
     }
   }
 
@@ -200,6 +312,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
     }
     final pintadas = _pintadas(cuadro);
     if (_bombaArmada) {
+      _avanzarTutorial();
       _tirarBomba(cuadro, pintadas, p);
       return;
     }
@@ -211,6 +324,9 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
         _registrar(cuadro, pintadas, [r.regionId]);
       case Incorrecto():
         HapticFeedback.lightImpact();
+        if (_pistaPermitida()) {
+          _cambiarPista(_pista.fallar(quedanPendientes: _quedanPendientes()));
+        }
       case YaPintada() || Fuera():
         break;
     }
@@ -235,6 +351,8 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
   void _registrar(Cuadro cuadro, Set<String> antes, List<String> nuevas) {
     final progreso = Dependencias.of(context).progreso;
     final completadosAntes = progreso.completados;
+    _cambiarPista(_pista.avanzar());
+    _avanzarTutorial();
     progreso.pintarRegiones(_clave, nuevas);
     final despues = {...antes, ...nuevas};
 
@@ -381,6 +499,8 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
     final esLupa = h == Herramienta.lupa;
     if (!_permitido(esLupa ? AccionPintar.lupa : AccionPintar.bomba)) return;
     final encendida = esLupa ? _lupaArmada : _bombaArmada;
+    if (esLupa) _cambiarPista(_pista.descartar());
+    _avanzarTutorial();
     if (!encendida && !_tutorial && Dependencias.of(context).progreso.cantidad(h) == 0) {
       avisar(context, esLupa ? Textos.sinLupas : Textos.sinBombas);
       return;
@@ -394,6 +514,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
   /// Tocar un color de la paleta (con la lupa encendida, además, la usa).
   void _alElegirColor(Cuadro cuadro, int numero) {
     if (!_permitido(AccionPintar.elegirColor)) return;
+    _avanzarTutorial();
     if (_lupaArmada) {
       // La lupa solo sirve con colores que todavía tienen partes sin pintar.
       if (faltantesDeColor(cuadro, _pintadas(cuadro), numero) == 0) {
@@ -425,6 +546,7 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
       return;
     }
     setState(() => _lupaArmada = false);
+    _cambiarPista(_pista.avanzar());
     _marcarPaso(PasoTutorial.lupa);
     final region = lista[_indiceLupa % lista.length];
     _indiceLupa++;
@@ -465,6 +587,20 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
             if (faltantesDeColor(cuadro, pintadas, c.numero) == 0) c.numero,
         };
         final pct = porcentajeCompletado(cuadro, pintadas);
+        final sugerirLupa = _pista.sugerida && _pistaPermitida();
+        final verManito = _manito && _tutorialEnJuego();
+        final (aviso, claveAviso) = _bombaArmada || _lupaArmada
+            ? (_bombaArmada ? Textos.bombaArmada : Textos.lupaArmada, null)
+            : sugerirLupa
+            ? (
+                progreso.cantidad(Herramienta.lupa) == 0 ? Textos.pistaSinLupas : Textos.pistaLupa,
+                const Key('aviso-pista'),
+              )
+            : _esFinal && !terminado && (_sinBarrer != null || pintadas.isEmpty)
+            ? (_sinBarrer != null ? Textos.finalBarrido : Textos.finalConsigna, null)
+            : _tutorial && !terminado && !_festejando
+            ? (_textoDelPaso(pasoActual(_pasos)), null)
+            : (null, null);
         return Scaffold(
           appBar: AppBar(
             toolbarHeight: 48,
@@ -487,112 +623,119 @@ class _PintarState extends State<Pintar> with WidgetsBindingObserver {
               const SizedBox(width: 12),
             ],
           ),
-          body: Column(
+          body: Stack(
+            fit: StackFit.expand,
             children: [
-              Expanded(
-                child: Stack(
-                  children: [
-                    if (_cargandoImagen)
-                      const Center(child: CircularProgressIndicator())
-                    else
-                      Lienzo(
-                        key: _lienzo,
-                        cuadro: cuadro,
-                        imagen: _imagen,
-                        pintadas: pintadas,
-                        numeroElegido: terminado || _bombaArmada ? null : _elegido,
-                        regionDestacada: _destacada,
-                        pendientesEnGris: _esFinal,
-                        encima: _garra == null || terminado
-                            ? null
-                            : (factor, vista) => CapaGarra(
-                                garra: _garra!,
-                                pintadas: pintadas,
-                                alApagar: _alApagar,
-                                factor: factor,
-                                vista: vista,
-                              ),
-                        onToque: _alTocar,
+              Column(
+                children: [
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        if (_cargandoImagen)
+                          const Center(child: CircularProgressIndicator())
+                        else
+                          Lienzo(
+                            key: _lienzo,
+                            cuadro: cuadro,
+                            imagen: _imagen,
+                            pintadas: pintadas,
+                            numeroElegido: terminado || _bombaArmada ? null : _elegido,
+                            regionDestacada: _destacada,
+                            pendientesEnGris: _esFinal,
+                            encima: _garra == null || terminado
+                                ? null
+                                : (factor, vista) => CapaGarra(
+                                    garra: _garra!,
+                                    pintadas: pintadas,
+                                    alApagar: _alApagar,
+                                    factor: factor,
+                                    vista: vista,
+                                  ),
+                            onToque: _alTocar,
+                            tapadoArriba: aviso == null ? 0 : _altoAviso + 2 * _bordeAviso,
+                          ),
+                        if (_repitiendo)
+                          Positioned.fill(
+                            child: VistaTimelapse(
+                              cuadro: cuadro,
+                              orden: progreso.de(_clave)?.pintadas ?? const [],
+                              imagen: _imagen,
+                              alTerminar: _alTerminarTimelapse,
+                            ),
+                          ),
+                        if (_festejando)
+                          Positioned.fill(child: Festejo(alTerminar: _alTerminarFestejo)),
+                        if (aviso != null)
+                          Positioned(
+                            left: 12,
+                            right: 12,
+                            top: _bordeAviso,
+                            child: _Medida(
+                              alCambiar: (tamano) => setState(() => _altoAviso = tamano.height),
+                              child: _Aviso(aviso, key: claveAviso),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (terminado)
+                    _PanelFinal(
+                      mensaje: _tutorial || _libre
+                          ? ''
+                          : _esFinal
+                          ? Textos.finalListo
+                          : _mensajeDeObra(),
+                      clave: _clave,
+                      libre: _libre,
+                      tutorial: _tutorial,
+                      destapo: _destapo,
+                      nivelNuevo: _nivelNuevo,
+                      plumasGanadas: _plumasGanadas,
+                    )
+                  else
+                    SafeArea(
+                      top: false,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _BarraHerramientas(
+                            porcentaje: pct,
+                            lupaArmada: _lupaArmada,
+                            lupaSugerida: sugerirLupa,
+                            bombaArmada: _bombaArmada,
+                            // En el tutorial son gratis: no se muestra cuántas quedan.
+                            lupas: _tutorial ? null : progreso.cantidad(Herramienta.lupa),
+                            bombas: _tutorial ? null : progreso.cantidad(Herramienta.bomba),
+                            lupaHabilitada: _permitido(AccionPintar.lupa),
+                            bombaHabilitada: _permitido(AccionPintar.bomba),
+                            alTocar: _alternar,
+                            alEncuadrar: () => _lienzo.currentState?.encuadrar(),
+                            claveLupa: _claveLupa,
+                            claveBomba: _claveBomba,
+                            claveEncuadrar: _claveEncuadrar,
+                          ),
+                          Opacity(
+                            opacity: _permitido(AccionPintar.elegirColor) ? 1 : 0.4,
+                            child: Paleta(
+                              paleta: cuadro.paleta,
+                              elegido: _elegido,
+                              completos: completos,
+                              onElegir: (n) => _alElegirColor(cuadro, n),
+                              claves: {
+                                for (final c in cuadro.paleta)
+                                  c.numero: _clavesColores.putIfAbsent(c.numero, GlobalKey.new),
+                              },
+                            ),
+                          ),
+                        ],
                       ),
-                    if (_repitiendo)
-                      Positioned.fill(
-                        child: VistaTimelapse(
-                          cuadro: cuadro,
-                          orden: progreso.de(_clave)?.pintadas ?? const [],
-                          imagen: _imagen,
-                          alTerminar: _alTerminarTimelapse,
-                        ),
-                      ),
-                    if (_festejando)
-                      Positioned.fill(child: Festejo(alTerminar: _alTerminarFestejo)),
-                    if (_bombaArmada || _lupaArmada)
-                      Positioned(
-                        left: 12,
-                        right: 12,
-                        top: 8,
-                        child: _Aviso(_bombaArmada ? Textos.bombaArmada : Textos.lupaArmada),
-                      )
-                    else if (_esFinal && !terminado && (_sinBarrer != null || pintadas.isEmpty))
-                      Positioned(
-                        left: 12,
-                        right: 12,
-                        top: 8,
-                        child: _Aviso(
-                          _sinBarrer != null ? Textos.finalBarrido : Textos.finalConsigna,
-                        ),
-                      )
-                    else if (_tutorial && !terminado && !_festejando)
-                      Positioned(
-                        left: 12,
-                        right: 12,
-                        top: 8,
-                        child: _Aviso(_textoDelPaso(pasoActual(_pasos))),
-                      ),
-                  ],
-                ),
+                    ),
+                ],
               ),
-              if (terminado)
-                _PanelFinal(
-                  mensaje: _tutorial || _libre
-                      ? ''
-                      : _esFinal
-                      ? Textos.finalListo
-                      : _mensajeDeObra(),
-                  clave: _clave,
-                  libre: _libre,
-                  tutorial: _tutorial,
-                  destapo: _destapo,
-                  nivelNuevo: _nivelNuevo,
-                  plumasGanadas: _plumasGanadas,
-                )
-              else
-                SafeArea(
-                  top: false,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _BarraHerramientas(
-                        porcentaje: pct,
-                        lupaArmada: _lupaArmada,
-                        bombaArmada: _bombaArmada,
-                        // En el tutorial son gratis: no se muestra cuántas quedan.
-                        lupas: _tutorial ? null : progreso.cantidad(Herramienta.lupa),
-                        bombas: _tutorial ? null : progreso.cantidad(Herramienta.bomba),
-                        lupaHabilitada: _permitido(AccionPintar.lupa),
-                        bombaHabilitada: _permitido(AccionPintar.bomba),
-                        alTocar: _alternar,
-                        alEncuadrar: () => _lienzo.currentState?.encuadrar(),
-                      ),
-                      Opacity(
-                        opacity: _permitido(AccionPintar.elegirColor) ? 1 : 0.4,
-                        child: Paleta(
-                          paleta: cuadro.paleta,
-                          elegido: _elegido,
-                          completos: completos,
-                          onElegir: (n) => _alElegirColor(cuadro, n),
-                        ),
-                      ),
-                    ],
+              if (verManito)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Manito(key: const Key('manito'), destino: () => _destinoManito(cuadro)),
                   ),
                 ),
             ],
@@ -642,21 +785,56 @@ class _BotonesMusica extends StatelessWidget {
   );
 }
 
+/// Separación del cartel con el borde de arriba y con el dibujo encuadrado debajo.
+const _bordeAviso = 8.0;
+
+/// Avisa el tamaño de [child] cada vez que cambia (después de dibujarlo).
+class _Medida extends SingleChildRenderObjectWidget {
+  const _Medida({required this.alCambiar, super.child});
+  final ValueChanged<Size> alCambiar;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderMedida(alCambiar);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMedida renderObject) =>
+      renderObject.alCambiar = alCambiar;
+}
+
+class _RenderMedida extends RenderProxyBox {
+  _RenderMedida(this.alCambiar);
+  ValueChanged<Size> alCambiar;
+  Size? _anterior;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (size == _anterior) return;
+    final medida = _anterior = size;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (attached) alCambiar(medida);
+    });
+  }
+}
+
 class _Aviso extends StatelessWidget {
-  const _Aviso(this.texto);
+  const _Aviso(this.texto, {super.key});
   final String texto;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: Material(
-      color: Tema.fondoAviso,
-      borderRadius: BorderRadius.circular(12),
+      color: Tema.fondoAvisoSobreDibujo,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: Colors.white54),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: Text(
           texto,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(color: Colors.white, shadows: Tema.sombraTextoAviso),
         ),
       ),
     ),
@@ -667,6 +845,7 @@ class _BarraHerramientas extends StatelessWidget {
   const _BarraHerramientas({
     required this.porcentaje,
     required this.lupaArmada,
+    required this.lupaSugerida,
     required this.bombaArmada,
     required this.lupas,
     required this.bombas,
@@ -674,10 +853,16 @@ class _BarraHerramientas extends StatelessWidget {
     required this.bombaHabilitada,
     required this.alTocar,
     required this.alEncuadrar,
+    required this.claveLupa,
+    required this.claveBomba,
+    required this.claveEncuadrar,
   });
 
   final int porcentaje;
   final bool lupaArmada, bombaArmada;
+
+  /// Se trabó: la lupa late para invitar a tocarla.
+  final bool lupaSugerida;
 
   /// Cuántas quedan de cada una (se compran en la tienda; null = no mostrar).
   final int? lupas, bombas;
@@ -687,30 +872,43 @@ class _BarraHerramientas extends StatelessWidget {
   final ValueChanged<Herramienta> alTocar;
   final VoidCallback alEncuadrar;
 
+  /// Para ubicar cada botón en pantalla (la manito del tutorial).
+  final GlobalKey claveLupa, claveBomba, claveEncuadrar;
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
     child: Row(
       children: [
-        IconoHerramienta(
-          key: const Key('lupa'),
-          herramienta: Herramienta.lupa,
-          cantidad: lupas,
-          encendida: lupaArmada,
-          habilitada: lupaHabilitada,
-          alTocar: () => alTocar(Herramienta.lupa),
+        KeyedSubtree(
+          key: claveLupa,
+          child: IconoHerramienta(
+            key: const Key('lupa'),
+            herramienta: Herramienta.lupa,
+            cantidad: lupas,
+            encendida: lupaArmada,
+            sugerida: lupaSugerida,
+            habilitada: lupaHabilitada,
+            alTocar: () => alTocar(Herramienta.lupa),
+          ),
         ),
         const SizedBox(width: 14),
-        IconoHerramienta(
-          key: const Key('bomba'),
-          herramienta: Herramienta.bomba,
-          cantidad: bombas,
-          encendida: bombaArmada,
-          habilitada: bombaHabilitada,
-          alTocar: () => alTocar(Herramienta.bomba),
+        KeyedSubtree(
+          key: claveBomba,
+          child: IconoHerramienta(
+            key: const Key('bomba'),
+            herramienta: Herramienta.bomba,
+            cantidad: bombas,
+            encendida: bombaArmada,
+            habilitada: bombaHabilitada,
+            alTocar: () => alTocar(Herramienta.bomba),
+          ),
         ),
         const SizedBox(width: 14),
-        BotonEncuadrar(key: const Key('encuadrar'), alTocar: alEncuadrar),
+        KeyedSubtree(
+          key: claveEncuadrar,
+          child: BotonEncuadrar(key: const Key('encuadrar'), alTocar: alEncuadrar),
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -810,11 +1008,14 @@ class _PanelFinal extends StatelessWidget {
             Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
+              runSpacing: 8,
               children: [
                 OutlinedButton(
                   onPressed: () => abrir<void>(context, PantallaTimelapse(cuadroId: clave)),
                   child: const Text(Textos.verComoLoPinte),
                 ),
+                if (sePuedeGuardar(clave, terminada: true))
+                  BotonGuardarObra(clave: clave, conBorde: true),
                 if (tutorial)
                   FilledButton(
                     onPressed: () => Principal.volver(context, pestana: Principal.galeria),

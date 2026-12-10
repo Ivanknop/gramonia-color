@@ -11,11 +11,57 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from convertir_arte import (  # noqa: E402
     CATALOGO,
     RAIZ,
+    ajustar_a_la_figura,
     colores_del_nivel,
     fuente,
     id_variante,
+    tenir_contorno,
 )
 from imagen_a_cuadro import etiquetar_regiones, fusionar_chicas, juntar_colores  # noqa: E402
+
+
+class TestIconos(unittest.TestCase):
+    def test_tenir_contorno_pinta_las_lineas_y_rellena_lo_encerrado(self):
+        from PIL import Image
+
+        # Un aro negro de 20x20 con el centro y el borde transparentes.
+        rgba = np.zeros((20, 20, 4), dtype=np.uint8)
+        rgba[4:16, 4:16, 3] = 255
+        rgba[7:13, 7:13, 3] = 0
+        lila = (0x8A, 0x5C, 0xB5)
+        res = np.array(tenir_contorno(Image.fromarray(rgba, "RGBA"), lila))
+        self.assertEqual(tuple(res[5, 5]), (*lila, 255))  # la línea, lila
+        self.assertEqual(tuple(res[10, 10]), (255, 255, 255, 255))  # adentro, blanco
+        self.assertEqual(res[0, 0, 3], 0)  # afuera, transparente
+
+    def test_tenir_contorno_con_relleno_y_brillo(self):
+        from PIL import Image
+
+        # Un aro de 30x30 con un trazo suelto adentro (el brillo).
+        rgba = np.zeros((30, 30, 4), dtype=np.uint8)
+        rgba[4:26, 4:26, 3] = 255
+        rgba[7:23, 7:23, 3] = 0
+        rgba[14:16, 10:13, 3] = 255
+        linea, relleno, brillo = (1, 2, 3), (40, 50, 60), (250, 251, 252)
+        res = np.array(tenir_contorno(Image.fromarray(rgba, "RGBA"), linea, relleno, brillo))
+        self.assertEqual(tuple(res[5, 5]), (*linea, 255))
+        self.assertEqual(tuple(res[20, 20]), (*relleno, 255))
+        self.assertEqual(tuple(res[14, 11]), (*brillo, 255))
+        self.assertEqual(res[0, 0, 3], 0)
+
+
+class TestPersonajes(unittest.TestCase):
+    def test_un_png_transparente_se_recorta_a_la_figura_sin_tocarla(self):
+        from PIL import Image
+
+        rgba = np.zeros((30, 30, 4), dtype=np.uint8)
+        rgba[10:20, 5:15] = (200, 180, 150, 255)  # la figura
+        rgba[10, 5, :3] = (250, 250, 250)  # algo claro de la figura, como un ojo
+        rgba[0, 29, 3] = 3  # polvo casi transparente
+        res = np.array(ajustar_a_la_figura(Image.fromarray(rgba, "RGBA")))
+        self.assertEqual(res.shape, (10, 10, 4))
+        self.assertTrue((res[..., 3] == 255).all())
+        self.assertEqual(tuple(res[0, 0]), (250, 250, 250, 255))
 
 
 class TestNiveles(unittest.TestCase):

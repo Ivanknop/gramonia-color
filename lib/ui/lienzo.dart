@@ -1,5 +1,6 @@
-/// Lienzo con zoom y paneo. Arranca con el cuadro llenando el espacio, más grande para el dedo. Las
-/// regiones nuevas se pintan expandiendo el color desde el último toque.
+/// Lienzo con zoom y paneo. Arranca con el cuadro entero, centrado debajo del cartel si hay uno
+/// (lo mismo que "Encuadrar"). Las regiones nuevas se pintan expandiendo el color desde el último
+/// toque.
 library;
 
 import 'dart:math' as math;
@@ -37,6 +38,7 @@ class Lienzo extends StatefulWidget {
     this.regionDestacada,
     this.pendientesEnGris = false,
     this.encima,
+    this.tapadoArriba = 0,
   });
 
   final Cuadro cuadro;
@@ -52,6 +54,9 @@ class Lienzo extends StatefulWidget {
   final Widget Function(double factor, ValueListenable<Matrix4> vista)? encima;
 
   final void Function(Punto punto, double tolerancia) onToque;
+
+  /// Cuánto tapa arriba un cartel (en puntos): al encuadrar, el dibujo queda debajo.
+  final double tapadoArriba;
 
   @override
   State<Lienzo> createState() => LienzoState();
@@ -95,6 +100,7 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(Lienzo oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.tapadoArriba != widget.tapadoArriba) _seguirAlCartel(oldWidget.tapadoArriba);
     if (oldWidget.cuadro != widget.cuadro) return;
     final apagadas = oldWidget.pintadas.difference(widget.pintadas);
     if (apagadas.isNotEmpty && apagadas.length <= maximoAnimadas) _animarApagado(apagadas);
@@ -175,12 +181,17 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
 
   double get _escala => _transformacion.value.getMaxScaleOnAxis();
 
-  /// Escala que hace que el cuadro llene el área (recortando lo que sobre).
-  double _escalaCobertura(Size area) {
-    final c = widget.cuadro;
-    final ajuste = math.min(area.width / c.ancho, area.height / c.alto);
-    return math.max(area.width / c.ancho, area.height / c.alto) / ajuste;
-  }
+  Encuadre _encuadre(Size area, [double? tapadoArriba]) => encuadreEntero(
+    area.width,
+    area.height,
+    widget.cuadro.ancho * _factor,
+    widget.cuadro.alto * _factor,
+    tapadoArriba: tapadoArriba ?? widget.tapadoArriba,
+  );
+
+  static Matrix4 _matriz(Encuadre e) => Matrix4.identity()
+    ..translateByDouble(e.x, e.y, 0, 1)
+    ..scaleByDouble(e.escala, e.escala, 1, 1);
 
   Matrix4 _matrizCentrada(Size area, double escala, Offset centroContenido) {
     // Lleva el punto `centroContenido` (coordenadas del hijo) al centro del área.
@@ -189,6 +200,29 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
     return Matrix4.identity()
       ..translateByDouble(tx, ty, 0, 1)
       ..scaleByDouble(escala, escala, 1, 1);
+  }
+
+  /// Si aparece o se va el cartel con el dibujo encuadrado (o más chico de lo que ahora
+  /// se puede), la vista lo sigue para que no quede tapado ni despegado.
+  void _seguirAlCartel(double tapadoAntes) {
+    final area = _area;
+    if (area == null) return;
+    final antes = _matriz(_encuadre(area, tapadoAntes));
+    final ahora = _encuadre(area);
+    final destino = _animacion.isAnimating ? _destinoAnimado?.value : null;
+    final vista = destino ?? _transformacion.value;
+    final encuadrada = _parecidas(vista, antes);
+    if (!encuadrada && vista.getMaxScaleOnAxis() >= ahora.escala) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _animarA(_matriz(ahora));
+    });
+  }
+
+  static bool _parecidas(Matrix4 a, Matrix4 b) {
+    for (var i = 0; i < 16; i++) {
+      if ((a.storage[i] - b.storage[i]).abs() > 0.5) return false;
+    }
+    return true;
   }
 
   void _animarA(Matrix4 destino) {
@@ -202,7 +236,7 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
   void encuadrar() {
     final area = _area;
     if (area == null) return;
-    _animarA(_matrizCentrada(area, _escalaCobertura(area), area.center(Offset.zero)));
+    _animarA(_matriz(_encuadre(area)));
   }
 
   void enfocar(Region region) {
@@ -214,13 +248,35 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
     // Que la región ocupe ~35% del área, sin pasarse del zoom máximo.
     final escala = math
         .min(area.width * 0.35 / ancho, area.height * 0.35 / alto)
-        .clamp(_escalaCobertura(area), _maximo);
+        .clamp(_encuadre(area).escala, _maximo);
     // Si no hace falta acercar (partes grandes), la vista no se mueve: la
     // región ya se ve y queda señalada.
-    if (escala <= _escalaCobertura(area) * 1.02) return;
+    if (escala <= 1.02) return;
     final centro =
         _origenContenido(area) + Offset(region.etiqueta.x * _factor, region.etiqueta.y * _factor);
     _animarA(_matrizCentrada(area, escala, centro));
+  }
+
+  /// Dónde cae [p] (del viewBox) dentro del lienzo, con el zoom y el paneo de ahora.
+  Offset? _enLienzo(Punto p) {
+    final area = _area;
+    if (area == null) return null;
+    final enContenido = _origenContenido(area) + Offset(p.x * _factor, p.y * _factor);
+    return MatrixUtils.transformPoint(_transformacion.value, enContenido);
+  }
+
+  /// [p] (del viewBox) en coordenadas globales de pantalla. Null antes del primer dibujado.
+  Offset? aPantalla(Punto p) {
+    final caja = context.findRenderObject() as RenderBox?;
+    final local = _enLienzo(p);
+    if (caja == null || !caja.hasSize || local == null) return null;
+    return caja.localToGlobal(local);
+  }
+
+  /// Si [p] (del viewBox) se ve en el lienzo, a más de [margen] puntos del borde.
+  bool seVe(Punto p, {double margen = 24}) {
+    final area = _area, local = _enLienzo(p);
+    return area != null && local != null && (Offset.zero & area).deflate(margen).contains(local);
   }
 
   Offset _origenContenido(Size area) => Offset(
@@ -236,23 +292,27 @@ class LienzoState extends State<Lienzo> with TickerProviderStateMixin {
       child: LayoutBuilder(
         builder: (context, limites) {
           final area = Size(limites.maxWidth, limites.maxHeight);
-          _factor = math.min(area.width / cuadro.ancho, area.height / cuadro.alto);
-          final maximo = _maximo =
-              escalaMaxima(cuadro.regiones.map((r) => r.radioEtiqueta), _factor) *
-              _escalaCobertura(area);
+          _factor = factorEntero(area.width, area.height, cuadro.ancho, cuadro.alto);
+          final maximo = _maximo = escalaMaxima(
+            cuadro.regiones.map((r) => r.radioEtiqueta),
+            _factor,
+          );
+          final encuadre = _encuadre(area);
           if (_area != area) {
-            // Primera vez (o cambió el tamaño): vista inicial en cobertura.
+            // Primera vez (o cambió el tamaño): el dibujo entero.
             _area = area;
-            _transformacion.value = _matrizCentrada(
-              area,
-              _escalaCobertura(area),
-              area.center(Offset.zero),
-            );
+            _transformacion.value = _matriz(encuadre);
           }
           return InteractiveViewer(
             transformationController: _transformacion,
-            minScale: 1,
+            minScale: encuadre.escala,
             maxScale: maximo,
+            boundaryMargin: EdgeInsets.fromLTRB(
+              encuadre.holguraIzquierda,
+              encuadre.holguraArriba,
+              encuadre.holguraDerecha,
+              encuadre.holguraAbajo,
+            ),
             child: SizedBox(
               width: area.width,
               height: area.height,

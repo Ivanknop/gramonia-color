@@ -49,7 +49,9 @@ lib/engine/              Motor puro (sin widgets), con tests: geometría de path
                          SVG, lectura del SVG, ubicación de números, reglas de
                          pintar (toque tolerante, lupa, bomba), colores,
                          progresión por niveles, tutorial, plumas, zoom máximo,
-                         nivel final (mututu.dart: la garra y su ritmo)
+                         nivel final (mututu.dart: la garra y su ritmo), guardar
+                         obras (guardar.dart: cuáles y con qué nombre), sugerir la
+                         lupa (pista.dart) y la manito del tutorial (manito.dart)
 lib/datos/catalogo.dart  Carga assets/cuadros (AssetManifest) y arma cuadros
 lib/datos/biomas.dart    Lugares en orden (9 + 7 Islas Arcoíris + Isla Negra), con
                          su nivel (1 a 8), piezas y obras
@@ -63,7 +65,9 @@ lib/estado/              Progreso persistido (v2: + plumas, intro, capítulos;
                          inicial y tutorial de la tienda; v9: siete dificultades) y
                          "Mis obras"
 lib/ui/                  Pintor del cuadro, lienzo con zoom, paleta, miniatura, garra,
-                         enlaces (abre el blog con un canal nativo de MainActivity)
+                         enlaces (abre el blog con un canal nativo de MainActivity),
+                         galeria (guarda la obra terminada como PNG, canal nativo),
+                         manito (señala dónde tocar en el tutorial)
 lib/ui/pantallas/        inicio (portada: modo historia / modo libre), perfil (nombre y género),
                          creditos, privacidad, modo_libre, principal (pestañas: galería,
                          mis obras, mapa, tienda), pintar (también el tutorial
@@ -76,10 +80,11 @@ assets/mapa/             gramonia.webp (mapa provisorio, de arte/fondo-caminatas
 assets/musica/           temas en AAC 80 kbps (de arte/musica/*.mp3)
 assets/sonidos/          efectos (festejo.m4a, sintetizado por script)
 assets/fuentes/          Luckiest Guy (del canon): títulos y logo
-assets/personajes/       lobo.webp (del canon: la tienda) y gobi.webp (de arte/gobi.jpeg, sin el
+assets/personajes/       lobo.webp (del canon: la tienda) y gobi.webp (de arte/gobi.png, sin el
                          fondo: aparece en las escenas que cuenta él; las de la voz
                          narradora van con `Escena.narrada`)
-assets/iconos/           lupa, bomba y tienda (de arte/lupa.png, bomba.png, carro.png)
+assets/iconos/           lupa, bomba, tienda y manito (de arte/lupa.png, bomba.png, carro.png,
+                         manito.png: esta, teñida de lila por el conversor)
 arte/                    Originales (imágenes, música, íconos): NO se versiona (.gitignore),
                          queda solo en la máquina local; el juego usa assets/
 scripts/                 imagen_a_cuadro.py, convertir_arte.py,
@@ -107,13 +112,14 @@ python3 scripts/convertir_arte.py [id...]   # arte/ → assets (cuadros, variant
 python3 scripts/convertir_arte.py variantes # solo las variantes de dificultad (~1,5 min)
 python3 scripts/convertir_arte.py tutorial  # solo el cuadro del tutorial
 python3 scripts/convertir_arte.py final     # solo el mapa del nivel final
-python3 scripts/convertir_arte.py iconos    # solo los íconos (lupa, bomba, tienda)
-python3 scripts/convertir_arte.py personajes # solo los personajes (Gobi: recorta el fondo)
+python3 scripts/convertir_arte.py iconos    # solo los íconos (lupa, bomba, tienda, manito)
+python3 scripts/convertir_arte.py personajes # solo los personajes (Gobi: PNG transparente o recorta el fondo)
 python3 scripts/generar_icono.py            # arte/icono.jpeg → ícono de la app (android/res)
 python3 scripts/generar_festejo.py          # sintetiza assets/sonidos/festejo.m4a
 python3 scripts/imagen_a_cuadro.py foto.jpg --id mi-cuadro --titulo "Mi cuadro"
 python3 -m unittest discover -s scripts -p "test_*.py"   # tests del conversor
-flutter test tool/capturas_test.dart # capturas de las pantallas → temp/capturas/ (ignorada)
+flutter test tool/capturas_test.dart # capturas → temp/capturas/1080x2400/ (ignorada);
+                                     # otro tamaño: --dart-define=TAMANO=1080x1920
 flutter test tool/gif_test.dart && python3 scripts/armar_gif.py
                                      # GIF de la intro y del tutorial → temp/gif/ (< 15 MB)
 bash scripts/publicar_pagina.sh      # pagina/ → rama gh-pages (commit, sin push)

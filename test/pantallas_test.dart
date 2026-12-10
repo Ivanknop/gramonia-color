@@ -2,6 +2,8 @@
 /// un teléfono vertical.
 library;
 
+import 'dart:async';
+
 import 'package:colores_de_gramonia/datos/biomas.dart';
 import 'package:colores_de_gramonia/datos/catalogo.dart';
 import 'package:colores_de_gramonia/datos/historia.dart';
@@ -11,11 +13,15 @@ import 'package:colores_de_gramonia/engine/genero.dart';
 import 'package:colores_de_gramonia/engine/intro.dart';
 import 'package:colores_de_gramonia/engine/motor.dart';
 import 'package:colores_de_gramonia/engine/mututu.dart';
+import 'package:colores_de_gramonia/engine/niveles.dart';
 import 'package:colores_de_gramonia/engine/timelapse.dart';
 import 'package:colores_de_gramonia/estado/progreso.dart';
 import 'package:colores_de_gramonia/main.dart';
 import 'package:colores_de_gramonia/ui/comun.dart';
 import 'package:colores_de_gramonia/ui/festejo.dart';
+import 'package:colores_de_gramonia/ui/manito.dart';
+import 'package:colores_de_gramonia/ui/lienzo.dart';
+import 'package:colores_de_gramonia/ui/galeria.dart';
 import 'package:colores_de_gramonia/ui/pantallas/creditos.dart';
 import 'package:colores_de_gramonia/ui/pantallas/historia.dart';
 import 'package:colores_de_gramonia/ui/pantallas/pintar.dart';
@@ -166,6 +172,85 @@ void main() {
       await tester.pump();
       expect(find.byType(Gobi), escena.hablaGobi ? findsOneWidget : findsNothing);
     }
+  });
+
+  testWidgets('historia: las cajas de texto de todas las escenas miden lo mismo', (tester) async {
+    usarTelefono(tester);
+    final porLargo = [...introduccion]..sort((a, b) => a.texto.length - b.texto.length);
+    final escenas = [porLargo.first, porLargo.last];
+    await tester.pumpWidget(
+      Dependencias(
+        catalogo: catalogo,
+        progreso: await progresoNuevo(),
+        child: MaterialApp(home: PantallaHistoria(escenas: escenas)),
+      ),
+    );
+    await tester.pump();
+    final caja = find.byKey(const Key('caja-escena'));
+    final corta = tester.getRect(caja);
+    await tester.tap(find.text(Textos.siguiente));
+    await tester.pumpAndSettle();
+    final larga = tester.getRect(caja);
+    expect(larga.size, corta.size);
+    expect(larga.top, corta.top);
+    // Con tope: no pasa del 40 % del alto; lo que no entra se desplaza.
+    expect(larga.height, lessThanOrEqualTo(tester.getSize(find.byType(PageView)).height * 0.4));
+  });
+
+  testWidgets('historia: si entra, la escena más larga se lee entera sin desplazar', (
+    tester,
+  ) async {
+    usarTelefono(tester);
+    const larga = Escena.narrada(
+      'Una frase bastante más larga, que ocupa varias líneas en la caja.',
+    );
+    await tester.pumpWidget(
+      Dependencias(
+        catalogo: catalogo,
+        progreso: await progresoNuevo(),
+        child: const MaterialApp(
+          home: PantallaHistoria(
+            escenas: [
+              Escena.narrada('Hola', titulo: 'Título'),
+              larga,
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final caja = find.byKey(const Key('caja-escena'));
+    expect(tester.getTopLeft(find.text('Título')).dy - tester.getTopLeft(caja).dy, 14);
+    await tester.tap(find.text(Textos.siguiente));
+    await tester.pumpAndSettle();
+    final desplazable = tester.state<ScrollableState>(
+      find.descendant(of: caja, matching: find.byType(Scrollable)),
+    );
+    expect(desplazable.position.maxScrollExtent, 0);
+    expect(tester.getTopLeft(find.text(larga.texto)).dy - tester.getTopLeft(caja).dy, 14);
+  });
+
+  testWidgets('índice de la historia: los capítulos cerrados muestran su nivel y no se abren', (
+    tester,
+  ) async {
+    usarTelefono(tester);
+    final progreso = await progresoNuevo();
+    await tester.pumpWidget(
+      Dependencias(
+        catalogo: catalogo,
+        progreso: progreso,
+        child: const MaterialApp(home: IndiceHistoria()),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('???'), findsNothing);
+    final titulo = progreso.texto(capitulosDeNivel[2]!.first.titulo!);
+    final cerrado = find.textContaining(titulo);
+    await tester.scrollUntilVisible(cerrado, 100);
+    expect(find.text(Textos.capituloCerrado(2)), findsOneWidget);
+    await tester.tap(cerrado);
+    await tester.pumpAndSettle();
+    expect(find.byType(PantallaHistoria), findsNothing);
   });
 
   testWidgets('final: aparece en la galería recién con toda la historia terminada', (tester) async {
@@ -753,6 +838,7 @@ void main() {
     expect(find.text('Iván y Regina Knopoff'), findsOneWidget);
     expect(find.text('Imágenes y Música'), findsOneWidget);
     expect(find.text('Gemini'), findsOneWidget);
+    expect(find.text('Magnific'), findsOneWidget);
     expect(find.byKey(const Key('fondo-creditos')), findsOneWidget);
     final abiertos = <Object?>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -1197,5 +1283,313 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  group('guardar en el celular', () {
+    const canal = MethodChannel('gramonia/galeria');
+
+    Future<Progreso> conTerminada(String id) async {
+      final progreso = await progresoNuevo();
+      final cuadro = catalogo.obtener(id)!;
+      progreso.pintarRegiones(id, [for (final r in cuadro.regiones) r.id]);
+      progreso.marcarCompletado(id);
+      return progreso;
+    }
+
+    /// Toca el botón y deja que el PNG se arme (eso necesita tiempo real).
+    Future<void> guardar(WidgetTester tester, String id, List<MethodCall> llamadas) async {
+      final boton = find.byKey(Key('guardar-$id'));
+      await tester.ensureVisible(boton);
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(boton);
+        for (var i = 0; i < 200 && llamadas.isEmpty; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    testWidgets('el botón está en una obra terminada, no en una sin terminar ni en el tutorial', (
+      tester,
+    ) async {
+      const id = 'nido-de-rocanon';
+      await abrirPintar(tester, await conTerminada(id), id);
+      expect(find.text(Textos.guardarEnCelular), findsOneWidget);
+
+      final empezada = await progresoNuevo();
+      empezada.pintarRegion(id, catalogo.obtener(id)!.regiones.first.id);
+      await abrirPintar(tester, empezada, id);
+      expect(find.text(Textos.guardarEnCelular), findsNothing);
+
+      await abrirPintar(tester, await conTerminada(idTutorial), idTutorial);
+      expect(find.text(Textos.verComoLoPinte), findsOneWidget);
+      expect(find.text(Textos.guardarEnCelular), findsNothing);
+    });
+
+    testWidgets('guarda el PNG por el canal, avisa y ofrece ponerlo de fondo', (tester) async {
+      const id = 'nido-de-rocanon';
+      final llamadas = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, (llamada) async {
+        llamadas.add(llamada);
+        return llamada.method == 'guardar'
+            ? {'uri': 'content://media/external/images/media/7', 'enGaleria': true}
+            : true;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
+      );
+      await abrirPintar(tester, await conTerminada(id), id);
+      await guardar(tester, id, llamadas);
+
+      expect(llamadas.single.method, 'guardar');
+      final args = llamadas.single.arguments as Map;
+      expect(args['nombre'], 'gramonia-$id.png');
+      expect(args['carpeta'], 'Gramonia a Color');
+      final bytes = args['bytes'] as Uint8List;
+      expect(bytes.sublist(1, 4), 'PNG'.codeUnits); // firma de un PNG
+      expect(find.text(Textos.guardadoEnGaleria), findsOneWidget);
+
+      await tester.tap(find.text(Textos.ponerDeFondo));
+      await tester.pump();
+      expect(llamadas.last.method, 'usarComo');
+      expect((llamadas.last.arguments as Map)['uri'], 'content://media/external/images/media/7');
+    });
+
+    testWidgets('si la respuesta no llega al volver al juego, el botón se habilita otra vez', (
+      tester,
+    ) async {
+      const id = 'nido-de-rocanon';
+      final llamadas = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, (llamada) {
+        llamadas.add(llamada);
+        return Completer<Object?>().future; // Android cerró el juego: no responde nunca
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
+      );
+      await abrirPintar(tester, await conTerminada(id), id);
+      bool habilitado() =>
+          tester.widget<ButtonStyleButton>(find.byKey(const Key('guardar-$id'))).enabled;
+
+      await guardar(tester, id, llamadas);
+      expect(habilitado(), isFalse);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(esperaAlVolver);
+      expect(habilitado(), isTrue);
+    });
+
+    testWidgets('en Mis obras, solo en las terminadas; si falla, un aviso amable', (tester) async {
+      usarTelefono(tester);
+      final llamadas = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, (llamada) async {
+        llamadas.add(llamada);
+        throw PlatformException(code: 'guardar');
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
+      );
+      const terminada = 'hormiguero-del-arbol';
+      final progreso = await conTerminada(terminada);
+      final nido = catalogo.obtener('nido-de-rocanon')!;
+      progreso.pintarRegion(nido.id, nido.regiones.first.id);
+
+      await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+      await tester.pumpAndSettle();
+      await entrarALaHistoria(tester);
+      await tester.tap(find.text('Mis obras').last);
+      await tester.pumpAndSettle();
+      expect(find.text(Textos.guardarEnCelular), findsOneWidget);
+      expect(find.byKey(const Key('guardar-$terminada')), findsOneWidget);
+
+      await guardar(tester, terminada, llamadas);
+      expect(llamadas.single.method, 'guardar');
+      expect(find.text(Textos.noSeGuardo), findsOneWidget);
+    });
+  });
+
+  group('si se traba, se sugiere la lupa', () {
+    const id = 'nido-de-rocanon';
+    final aviso = find.byKey(const Key('aviso-pista'));
+    bool lupaSugerida(WidgetTester tester) =>
+        tester.widget<IconoHerramienta>(find.byKey(const Key('lupa'))).sugerida;
+
+    testWidgets('a los 20 s sin pintar aparece el aviso y la lupa late; al pintar se va', (
+      tester,
+    ) async {
+      final progreso = await progresoNuevo();
+      await abrirPintar(tester, progreso, id);
+      await tester.pump(esperaParaPista - const Duration(seconds: 2));
+      expect(aviso, findsNothing);
+      expect(lupaSugerida(tester), isFalse);
+
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text(Textos.pistaLupa), findsOneWidget);
+      expect(lupaSugerida(tester), isTrue);
+      expect(find.byKey(const Key('anillo-sugerida')), findsOneWidget);
+      final lupas = progreso.cantidad(Herramienta.lupa);
+
+      final cuadro = catalogo.obtener(id)!;
+      final region = regionVisible(tester, cuadro, numero: cuadro.paleta.first.numero);
+      await tester.tapAt(enPantalla(tester, cuadro, region.etiqueta));
+      await tester.pump();
+      expect(aviso, findsNothing);
+      expect(lupaSugerida(tester), isFalse);
+      expect(progreso.cantidad(Herramienta.lupa), lupas); // sugerirla no la gasta
+    });
+
+    testWidgets('tres toques seguidos en un lugar equivocado; sin lupas, señala la Tienda', (
+      tester,
+    ) async {
+      final progreso = await progresoNuevo();
+      while (progreso.usar(Herramienta.lupa)) {}
+      await abrirPintar(tester, progreso, id);
+      final cuadro = catalogo.obtener(id)!;
+      final otra = cuadro.paleta.firstWhere((c) => c.numero != cuadro.paleta.first.numero);
+      final equivocada = regionVisible(tester, cuadro, numero: otra.numero);
+      for (var i = 0; i < erroresParaPista; i++) {
+        expect(aviso, findsNothing);
+        await tester.tapAt(enPantalla(tester, cuadro, equivocada.etiqueta));
+        await tester.pump();
+      }
+      expect(find.text(Textos.pistaSinLupas), findsOneWidget);
+
+      // Tocar la lupa la descarta, y no vuelve hasta pintar algo.
+      await tester.tap(find.byKey(const Key('lupa')));
+      await tester.pump();
+      expect(lupaSugerida(tester), isFalse);
+      await tester.pump(esperaParaPista * 2);
+      expect(aviso, findsNothing);
+    });
+
+    testWidgets('en el tutorial no aparece', (tester) async {
+      final progreso = await progresoNuevo(tutorialPasado: false);
+      await abrirPintar(tester, progreso, idTutorial);
+      await tester.pump(esperaParaPista * 2);
+      expect(aviso, findsNothing);
+      expect(lupaSugerida(tester), isFalse);
+    });
+  });
+
+  testWidgets('lienzo: un punto del dibujo va a la pantalla con el zoom y el paneo de ahora', (
+    tester,
+  ) async {
+    const id = 'nido-de-rocanon';
+    await abrirPintar(tester, await progresoNuevo(), id);
+    final cuadro = catalogo.obtener(id)!;
+    final lienzo = tester.state<LienzoState>(find.byType(Lienzo));
+    void mismoLugar(Punto p) {
+      final esperado = enPantalla(tester, cuadro, p);
+      expect((lienzo.aPantalla(p)! - esperado).distance, lessThan(0.5));
+    }
+
+    final region = regionVisible(tester, cuadro);
+    mismoLugar(region.etiqueta);
+    expect(lienzo.seVe(region.etiqueta, margen: 20), isTrue); // como regionVisible
+    expect(lienzo.seVe(Punto(-cuadro.ancho, -cuadro.alto)), isFalse);
+
+    final chica = cuadro.regiones.reduce((a, b) => a.radioEtiqueta < b.radioEtiqueta ? a : b);
+    lienzo.enfocar(chica);
+    await tester.pumpAndSettle();
+    mismoLugar(chica.etiqueta);
+    mismoLugar(cuadro.regiones.first.etiqueta);
+  });
+
+  group('manito del tutorial', () {
+    final manito = find.byKey(const Key('manito'));
+    Offset? destino(WidgetTester tester) => tester.widget<Manito>(manito).destino();
+
+    testWidgets('a los 6 s sin avanzar señala el color; al elegirlo, se va', (tester) async {
+      await abrirPintar(tester, await progresoNuevo(tutorialPasado: false), idTutorial);
+      await tester.pump(esperaManito - const Duration(seconds: 1));
+      expect(manito, findsNothing);
+      await tester.pump(const Duration(seconds: 1, milliseconds: 250));
+      expect(manito, findsOneWidget);
+      final cuadro = catalogo.obtener(idTutorial)!;
+      final color = find.byKey(Key('color-${cuadro.paleta.first.numero}'));
+      expect(destino(tester), tester.getCenter(color));
+
+      await tester.tap(color);
+      await tester.pump();
+      expect(manito, findsNothing);
+
+      // Siguiente paso: a los 6 s, una región pendiente del color elegido.
+      await tester.pump(esperaManito + const Duration(milliseconds: 250));
+      expect(manito, findsOneWidget);
+      final lienzo = tester.state<LienzoState>(find.byType(Lienzo));
+      final region = cuadro.regiones.firstWhere(
+        (r) => lienzo.aPantalla(r.etiqueta) == destino(tester),
+      );
+      expect(region.numero, cuadro.paleta.first.numero);
+    });
+
+    testWidgets('fuera del tutorial no aparece nunca', (tester) async {
+      await abrirPintar(tester, await progresoNuevo(), 'nido-de-rocanon');
+      await tester.pump(esperaManito * 5);
+      expect(manito, findsNothing);
+    });
+  });
+
+  group('al terminar todas las obras de un nivel, Gobi cuenta su capítulo', () {
+    /// Termina [id] en la pantalla de pintar, tocando la última región, y deja pasar el festejo
+    /// y el timelapse.
+    Future<void> terminarEnPintar(WidgetTester tester, Progreso progreso, String id) async {
+      await tester.pumpWidget(const SizedBox()); // si no, se reusa el Pintar de la obra anterior
+      await abrirPintar(tester, progreso, id);
+      final cuadro = catalogo.obtener(id)!;
+      // Del color 1, que ya viene elegido (con muchos colores, la paleta no entra en pantalla).
+      await terminarTocando(tester, progreso, id, cuadro, numero: cuadro.paleta.first.numero);
+      expect(progreso.de(id)!.terminado, isTrue);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('saltear')));
+      await tester.pumpAndSettle();
+    }
+
+    for (final n in {for (final b in biomas) b.nivel}.toList()..sort()) {
+      testWidgets('nivel $n', (tester) async {
+        final progreso = await progresoNuevo();
+        for (final b in biomas.where((b) => b.nivel < n)) {
+          for (final id in b.cuadroIds) {
+            progreso.pintarRegiones(id, [for (final r in catalogo.obtener(id)!.regiones) r.id]);
+            progreso.marcarCompletado(id);
+          }
+        }
+        final obras = [for (final b in lugaresDelNivel(biomas, n)) ...b.cuadroIds];
+        final capitulo = capitulosDeNivel[n]!;
+
+        // Todas menos las dos últimas, ya terminadas.
+        for (final id in obras.take(obras.length - 2)) {
+          progreso.pintarRegiones(id, [for (final r in catalogo.obtener(id)!.regiones) r.id]);
+          progreso.marcarCompletado(id);
+        }
+
+        // La anteúltima no completa el nivel: no hay capítulo.
+        await terminarEnPintar(tester, progreso, obras[obras.length - 2]);
+        expect(find.byType(PantallaHistoria), findsNothing);
+        expect(find.text(progreso.texto(capitulo.first.texto)), findsNothing);
+        expect(progreso.capitulosVistos, isNot(contains(idCapituloDeNivel(n))));
+
+        // La última sí: después de los lugares recuperados, el capítulo entero.
+        await terminarEnPintar(tester, progreso, obras.last);
+        while (find.byKey(const Key('zona-seguir')).evaluate().isNotEmpty) {
+          await tester.tap(find.byKey(const Key('zona-seguir')));
+          await tester.pumpAndSettle();
+        }
+        for (final (i, escena) in capitulo.indexed) {
+          expect(find.text(progreso.texto(escena.texto)), findsOneWidget, reason: 'escena $i');
+          if (escena.titulo case final titulo?) {
+            expect(find.text(progreso.texto(titulo)), findsOneWidget);
+          }
+          final ultima = i == capitulo.length - 1;
+          await tester.tap(find.text(ultima ? Textos.seguir : Textos.siguiente));
+          await tester.pumpAndSettle();
+        }
+        expect(find.byType(PantallaHistoria), findsNothing);
+        expect(progreso.capitulosVistos, contains(idCapituloDeNivel(n)));
+      });
+    }
   });
 }

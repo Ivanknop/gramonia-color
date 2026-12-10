@@ -48,7 +48,8 @@ noche"), con **5 colores y 20 partes**. Los pasos son **obligatorios y en
 orden**, y arriba del dibujo se muestra el que toca: elegir un color, pintar
 hasta completar uno, usar la lupa y tirar la bomba (en el tutorial no se
 gastan); después, terminar el dibujo. En cada paso solo responde lo que pide
-(lo demás se ve apagado). Al terminarlo se pasa al **nivel 1** y se ganan
+(lo demás se ve apagado). Si pasan **6 segundos** sin avanzar, una manito se desliza hasta
+donde hay que tocar y hace el gesto de tocar, cada 2 segundos, hasta que se cumpla el paso. Al terminarlo se pasa al **nivel 1** y se ganan
 **20 plumas**. Se juega una vez al empezar la historia y se puede **saltar**
 (se pasa igual al nivel 1; las 20 plumas quedan para la primera vez que se
 termine: los premios son por cumplir las tareas). Desde la galería se puede
@@ -73,13 +74,16 @@ también se puede saltar.
      región pendiente del color elegido, se pinta igual.
    - Número incorrecto: no pinta (vibración suave). Correcto: vibración leve.
 4. Al completar un color, la paleta lo marca con ✓ y se pasa al siguiente.
-5. **Zoom y paneo** con gestos. El cuadro arranca llenando toda la pantalla; el botón
-   **Encuadrar** (un cuadrado del que se ven las cuatro esquinas, al lado de la lupa y la
-   bomba) vuelve a esa vista.
+5. **Zoom y paneo** con gestos. El cuadro arranca entero y centrado, con un margen chico y
+   debajo del cartel de arriba si hay uno; el botón **Encuadrar** (un cuadrado del que se ven
+   las cuatro esquinas, al lado de la lupa y la bomba) vuelve a esa vista.
 6. **Lupa** (solo el ícono, con un globito de cuántas quedan): al tocarla se
    enciende (brilla) y al tocarla de nuevo se apaga. Encendida, tocar un color
    que todavía tenga partes sin pintar gasta una y lleva la vista a una de esas
    partes, que se señala. Con un color completo no hace nada (no se gasta).
+   Si se traba (20 s sin pintar o 3 toques equivocados seguidos), la lupa late con un anillo
+   dorado y arriba dice "¿No encontrás una parte? Probá la lupa." (sin gastarla; ni en el
+   tutorial ni mientras la garra barre el mapa).
 7. **Bomba de color** (solo el ícono): se enciende y se apaga igual; encendida,
    el próximo toque en el dibujo pinta todas las regiones cercanas, cada una
    con su color, en una onda desde donde cae.

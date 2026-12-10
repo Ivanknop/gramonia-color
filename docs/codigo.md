@@ -7,6 +7,22 @@ Lo que no entra en un comentario corto.
 - **Toque tolerante** (`regionParaToque`): si el dedo no cae justo en una región pendiente del
   número elegido, pero hay una a menos de `tolerancia` (unidades del viewBox), se toma la más
   cercana. Así las regiones chicas se pueden pintar aunque el dedo caiga un poco al costado.
+- **Encuadrar** (`encuadreEntero`): el dibujo se arma entero en el área con `margenDibujo`
+  alrededor, y eso es el zoom 1 (la vista inicial y la de "Encuadrar"). Si hay un cartel arriba,
+  el encuadre lo achica y lo baja a lo libre; el `InteractiveViewer` recibe esa escala como
+  `minScale` y las holguras como `boundaryMargin`, porque si no, con zoom menor a 1, el primer
+  gesto lo vuelve a pegar al borde. Cuando el cartel aparece o se va con el dibujo encuadrado,
+  la vista lo sigue (`_seguirAlCartel` en `lib/ui/lienzo.dart`).
+- **Sugerir la lupa** (`lib/engine/pista.dart`): cuenta como trabado con `esperaParaPista`
+  (20 s) sin pintar una región, mirando o moviendo el dibujo, o con `erroresParaPista` (3)
+  toques equivocados seguidos, y si quedan regiones pendientes. El reloj de `Pintar` avanza de a
+  un segundo solo cuando `pistaPermitida`. Pintar bien, usar la lupa o la bomba reinicia todo;
+  tocar la lupa descarta la sugerencia hasta que se pinte algo.
+- **Manito del tutorial** (`lib/engine/manito.dart`, `lib/ui/manito.dart`): aparece con
+  `esperaManito` (6 s) sin un toque válido y repite el gesto cada `ritmoManito` (2 s). El motor
+  dice a qué apunta (`DestinoManito`: un color, una región, la lupa, la bomba o la zona de la
+  bomba) y la pantalla lo pasa a coordenadas con GlobalKeys y `LienzoState.aPantalla`. Si la
+  región quedó fuera de la vista por el zoom, señala "Encuadrar".
 - **Zoom máximo** (`escalaMaxima`): el necesario para que el número más chico se lea con al menos
   `tamanoLegible` puntos y la región más chica tenga un radio tocable de al menos `radioTocable`
   puntos. Siempre entre 4x y 16x.
@@ -16,6 +32,24 @@ Lo que no entra en un comentario corto.
 Con ilustración, el cuadro es un libro para colorear: lo pendiente es blanco con contorno negro y
 cada región pintada se rellena con la ilustración a color (`ImageShader`), con sus luces y
 sombras, no con un color plano.
+
+## Guardar en el celular (`lib/ui/galeria.dart`, `MainActivity.kt`)
+
+Canal `gramonia/galeria`, sin permisos ni dependencias:
+
+- `guardar` (`bytes`, `nombre`, `carpeta`) devuelve `{uri, enGaleria}`, o null si se canceló.
+  En Android 10 o más va con MediaStore a `Pictures/Gramonia a Color/` (`IS_PENDING` mientras se
+  escribe; si el nombre ya existe, MediaStore lo numera). En Android 9 o menos (el minSdk es 24)
+  abre `ACTION_CREATE_DOCUMENT` y quien juega elige dónde guardarlo: así no hace falta
+  `WRITE_EXTERNAL_STORAGE`.
+  Si Android cierra la Activity con el selector abierto, responde null; y si al volver al juego
+  la respuesta no llega en `esperaAlVolver`, el botón se habilita igual.
+- `usarComo` (`uri`, `titulo`) abre el selector del sistema con `ACTION_ATTACH_DATA` y permiso
+  de lectura para esa uri (fondo de pantalla, contacto…): sin `SET_WALLPAPER`.
+
+La imagen la arma `pngDeObra` con el mismo `PintorCuadro`, todo pintado y sin números, al tamaño
+de la ilustración (o con lado mayor 1440 si no hay). Qué obras se guardan y con qué nombre:
+`lib/engine/guardar.dart`.
 
 ## Mapa (`lib/datos/mapa.dart`)
 
