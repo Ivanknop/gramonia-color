@@ -125,15 +125,21 @@ flutter test tool/gif_test.dart && python3 scripts/armar_gif.py
 bash scripts/publicar_pagina.sh      # pagina/ → rama gh-pages (commit, sin push)
 ```
 
-El APK de GitHub se firma con la clave de debug (`~/.android/debug.keystore`;
-el devcontainer la restaura desde `.devcontainer/android-keys/` si existe): no cambiarla,
-así se instala encima de la versión anterior.
+Versiones (desde la 1.2.2, un solo canal con la firma de Google Play):
 
-Para Google Play: `flutter build appbundle --release` → `build/app/outputs/bundle/release/app-release.aab`
-(copiarlo a `apk/app-gramonia-a-color-<versión>-release.aab`). El AAB se firma con la clave de
-subida (`android/upload-keystore.jks` + `android/key.properties`, fuera de git, con copia aparte);
-sin `key.properties` el build del AAB falla a propósito. Google firma lo que instala con su
-propia clave (Play App Signing).
+1. Subir `version` en pubspec.yaml y `Textos.version`; `flutter analyze` y `flutter test`.
+2. `flutter build appbundle --release` → `build/app/outputs/bundle/release/app-release.aab`
+   (copiarlo a `apk/app-gramonia-a-color-<versión>-release.aab`). Se firma con la clave de
+   subida (`android/upload-keystore.jks` + `android/key.properties`, fuera de git, con copia
+   aparte); sin `key.properties` el build del AAB falla a propósito.
+3. Subir el AAB a Play Console (Play App Signing: Google firma lo que instala).
+4. Play Console → Explorador de paquetes de aplicaciones → la versión → "Descargar APK
+   universal firmado": ese APK (`app-gramonia-a-color-<versión>.apk`) es el que va al release
+   de GitHub, así GitHub y Play tienen la misma firma y se actualizan entre sí.
+
+`canon/tool/build_apk.sh release` sigue sirviendo para probar en el celular (firma de debug,
+`~/.android/debug.keystore`, restaurada desde `.devcontainer/android-keys/`), pero ese APK ya
+no se publica: no se instala encima de la versión de Play.
 
 ## Política de privacidad
 
