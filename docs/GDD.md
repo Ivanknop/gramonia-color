@@ -35,7 +35,8 @@ lilas (#C8A2C8 → #9B6FBF, en `Tema`) y contorno oscuro. Debajo, dos opciones:
   hablarle) y el **tutorial**; después, las pestañas (galería, mis obras, mapa y tienda).
 - **Modo libre**: los dibujos para pintar sin historia.
 
-Los dos botones van uno al lado del otro. Abajo, el link a **Créditos** y la
+Los dos botones van uno al lado del otro. Debajo, más chico, **Mis obras** (solo si hay
+alguna obra guardada): abre las obras en curso y terminadas sin entrar a la historia. Abajo, el link a **Créditos** y la
 versión (v1.0.0); arriba a la izquierda, el perfil (nombre y género, para
 corregirlos). En los dos modos, la barra de abajo tiene una
 opción con flecha hacia atrás ("Portada") que vuelve a la portada. Tocar la
@@ -213,7 +214,7 @@ pendiente se ve como la ilustración en gris, no en blanco.
 
 ## 5. Pantallas
 
-- **Inicio** (portada): plumas, "Modo historia", "Modo libre" y, abajo,
+- **Inicio** (portada): plumas, "Modo historia", "Modo libre", "Mis obras" (si hay) y, abajo,
   Créditos. La primera vez, el modo historia muestra la introducción y el
   tutorial.
 - Pestañas del modo historia (la primera opción de la barra vuelve a la

@@ -11,11 +11,13 @@ import '../../engine/intro.dart';
 import '../../engine/motor.dart';
 import '../../engine/mututu.dart';
 import '../../engine/niveles.dart';
+import '../../estado/obras.dart';
 import '../comun.dart';
 import 'creditos.dart';
 import 'perfil.dart';
 import 'historia.dart';
 import 'mapa.dart';
+import 'mis_obras.dart';
 import 'modo_libre.dart';
 import 'pintar.dart';
 import 'principal.dart';
@@ -224,16 +226,21 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
                           ignoring: !listos,
                           child: Opacity(
                             opacity: e.botones,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                            child: Column(
                               children: [
-                                _Boton(
-                                  texto: Textos.modoHistoria,
-                                  principal: true,
-                                  alTocar: _modoHistoria,
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _Boton(
+                                      texto: Textos.modoHistoria,
+                                      principal: true,
+                                      alTocar: _modoHistoria,
+                                    ),
+                                    const SizedBox(width: _separacion),
+                                    _Boton(texto: Textos.modoLibre, alTocar: _modoLibre),
+                                  ],
                                 ),
-                                const SizedBox(width: 10),
-                                _Boton(texto: Textos.modoLibre, alTocar: _modoLibre),
+                                _BotonMisObras(alTocar: () => _abrir(const PantallaMisObras())),
                               ],
                             ),
                           ),
@@ -251,6 +258,40 @@ class _InicioState extends State<Inicio> with SingleTickerProviderStateMixin {
   }
 }
 
+const _anchoBoton = 150.0;
+const _separacion = 10.0;
+
+/// Secundario, debajo de los dos modos; sin obras guardadas no aparece.
+class _BotonMisObras extends StatelessWidget {
+  const _BotonMisObras({required this.alTocar});
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final dep = Dependencias.of(context);
+    return ListenableBuilder(
+      listenable: dep.progreso,
+      builder: (context, _) {
+        final obras = clasificarObras(dep.progreso.cuadros, dep.catalogo.ids);
+        if (obras.enProgreso.isEmpty && obras.terminadas.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: TextButton.icon(
+            key: const Key('portada-mis-obras'),
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+            ),
+            onPressed: alTocar,
+            icon: const Icon(Icons.palette_outlined, size: 18),
+            label: const Text(Textos.misObras, style: TextStyle(fontSize: 14)),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _Boton extends StatelessWidget {
   const _Boton({required this.texto, required this.alTocar, this.principal = false});
   final String texto;
@@ -262,7 +303,7 @@ class _Boton extends StatelessWidget {
     final contenido = Text(texto, style: const TextStyle(fontSize: 15));
     const relleno = EdgeInsets.symmetric(vertical: 14);
     return SizedBox(
-      width: 150,
+      width: _anchoBoton,
       child: principal
           ? FilledButton(
               style: FilledButton.styleFrom(padding: relleno),

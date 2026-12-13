@@ -186,6 +186,20 @@ void main() {
     await foto(t, '01b-portada-niveles-recuperados');
   });
 
+  testWidgets('portada con obras: Mis obras sin entrar a la historia', (t) async {
+    cat = catalogo();
+    final p = await progreso();
+    final nido = cat.obtener('nido-de-rocanon')!;
+    p.pintarRegiones(nido.id, [for (final r in nido.regiones) r.id]);
+    p.marcarCompletado(nido.id);
+    final copa = cat.obtener('rocanon-en-la-copa')!;
+    p.pintarRegiones(copa.id, [for (final r in copa.regiones.take(40)) r.id]);
+    await abrirApp(t, p);
+    await foto(t, '01c-portada-con-obras');
+    await tocar(t, find.byKey(const Key('portada-mis-obras')));
+    await foto(t, '01d-mis-obras-desde-portada');
+  });
+
   testWidgets('modo historia: galería, mis obras, mapa y tienda', (t) async {
     final p = await progreso();
     p.sumarPlumas(30);

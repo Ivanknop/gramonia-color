@@ -24,6 +24,7 @@ import 'package:colores_de_gramonia/ui/lienzo.dart';
 import 'package:colores_de_gramonia/ui/galeria.dart';
 import 'package:colores_de_gramonia/ui/pantallas/creditos.dart';
 import 'package:colores_de_gramonia/ui/pantallas/historia.dart';
+import 'package:colores_de_gramonia/ui/pantallas/mis_obras.dart';
 import 'package:colores_de_gramonia/ui/pantallas/pintar.dart';
 import 'package:colores_de_gramonia/ui/pintor_cuadro.dart';
 import 'package:flutter/services.dart';
@@ -1261,6 +1262,81 @@ void main() {
     final libre = tester.getRect(find.text('Modo libre'));
     expect(historia.center.dy, closeTo(libre.center.dy, 1)); // uno al lado del otro
     expect(find.text(Textos.version), findsOneWidget);
+  });
+
+  group('Mis obras desde la portada', () {
+    final botonMisObras = find.byKey(const Key('portada-mis-obras'));
+
+    testWidgets('aparece al terminar la animación y abre las obras guardadas', (tester) async {
+      usarTelefono(tester);
+      final progreso = await progresoNuevo();
+      final nido = catalogo.obtener('nido-de-rocanon')!;
+      progreso.pintarRegion(nido.id, nido.regiones.first.id);
+      await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+      await tester.pump();
+      // Mientras corre la intro, no responde.
+      await tester.tap(botonMisObras, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(PantallaMisObras), findsNothing);
+
+      final historia = tester.getRect(find.text('Modo historia'));
+      final boton = tester.getRect(botonMisObras);
+      expect(boton.top, greaterThan(historia.bottom));
+      expect(boton.bottom, lessThan(tester.getRect(find.text(Textos.version)).top));
+
+      await tester.tap(botonMisObras);
+      await tester.pumpAndSettle();
+      expect(find.text('En progreso (1)'), findsOneWidget);
+
+      // Tocar la obra la sigue pintando; al volver, de nuevo en Mis obras.
+      final pct = porcentaje(1, nido.regiones.length);
+      await tester.tap(find.bySemanticsLabel('${nido.meta.titulo}, $pct%'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Pintar), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(PantallaMisObras), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('volver-a-portada')));
+      await tester.pumpAndSettle();
+      expect(find.text('Modo historia'), findsOneWidget);
+    });
+
+    testWidgets('sin obras no aparece; la pantalla vacía no ofrece la galería', (tester) async {
+      usarTelefono(tester);
+      final progreso = await progresoNuevo(introVista: false);
+      await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+      await tester.pumpAndSettle();
+      expect(botonMisObras, findsNothing);
+
+      await tester.pumpWidget(
+        Dependencias(
+          catalogo: catalogo,
+          progreso: progreso,
+          child: const MaterialApp(home: PantallaMisObras()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(Textos.sinObrasPortada), findsOneWidget);
+      expect(find.text(Textos.irALaGaleria), findsNothing);
+    });
+
+    testWidgets('una obra de la historia se retoma aunque falten la intro y el perfil', (
+      tester,
+    ) async {
+      usarTelefono(tester);
+      final progreso = await progresoNuevo(introVista: false);
+      final nido = catalogo.obtener('nido-de-rocanon')!;
+      progreso.pintarRegion(nido.id, nido.regiones.first.id);
+      await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+      await tester.pumpAndSettle();
+      await tester.tap(botonMisObras);
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(nido.meta.titulo));
+      await tester.pumpAndSettle();
+      expect(find.byType(Pintar), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testWidgets('tienda: el Lobo, con la tienda de fondo', (tester) async {

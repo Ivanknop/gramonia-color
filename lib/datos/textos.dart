@@ -330,6 +330,7 @@ abstract final class Textos {
   static const obraConColor = '¡Con color!';
   static const sinObras = 'Todavía no hay obras';
   static const sinObrasDetalle = 'Elegí un cuadro en la Galería y empezá a devolverle sus colores.';
+  static const sinObrasPortada = 'Empezá en el modo historia o en el libre.';
   static const irALaGaleria = 'Ir a la Galería';
 
   // Pintar
