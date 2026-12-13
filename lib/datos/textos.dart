@@ -249,6 +249,9 @@ abstract final class Textos {
   static const libreOtro = 'Elegir otro dibujo';
   static const libreVacio =
       'Todavía no hay dibujos para el modo libre. Coloreá dibujos en la historia y aparecen acá.';
+  static const libreCuadros = 'Cuadros';
+  static const libreSinObras = 'Elegí un cuadro y pintalo como quieras.';
+  static const irALosCuadros = 'Ir a los cuadros';
   static String etiquetaLibre(String dificultad) => 'Modo libre · $dificultad';
 
   static const rehacer = 'Rehacer';
@@ -289,7 +292,7 @@ abstract final class Textos {
   static const tituloColor = 'a Color';
 
   /// Versión de la app (la misma que `version` en pubspec.yaml; lo verifica un test).
-  static const version = 'v1.3.0';
+  static const version = 'v1.3.1';
   static const modoHistoria = 'Modo historia';
   static const empezar = '¡Empezar!';
   static const portada = 'Portada';
@@ -330,6 +333,7 @@ abstract final class Textos {
   static const obraConColor = '¡Con color!';
   static const sinObras = 'Todavía no hay obras';
   static const sinObrasDetalle = 'Elegí un cuadro en la Galería y empezá a devolverle sus colores.';
+  static const sinObrasPortada = 'Empezá en el modo historia o en el libre.';
   static const irALaGaleria = 'Ir a la Galería';
 
   // Pintar

@@ -186,6 +186,46 @@ void main() {
     await foto(t, '01b-portada-niveles-recuperados');
   });
 
+  testWidgets('portada con obras: Mis obras sin entrar a la historia', (t) async {
+    cat = catalogo();
+    final p = await progreso();
+    final nido = cat.obtener('nido-de-rocanon')!;
+    p.pintarRegiones(nido.id, [for (final r in nido.regiones) r.id]);
+    p.marcarCompletado(nido.id);
+    final copa = cat.obtener('rocanon-en-la-copa')!;
+    p.pintarRegiones(copa.id, [for (final r in copa.regiones.take(40)) r.id]);
+    await abrirApp(t, p);
+    await foto(t, '01c-portada-con-obras');
+    await tocar(t, find.byKey(const Key('portada-mis-obras')));
+    await foto(t, '01d-mis-obras-desde-portada');
+  });
+
+  testWidgets('aviso de guardado en el celular', (t) async {
+    const canal = MethodChannel('gramonia/galeria');
+    final llamadas = <MethodCall>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, (llamada) async {
+      llamadas.add(llamada);
+      return {'uri': 'content://media/external/images/media/7', 'enGaleria': true};
+    });
+    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null));
+    cat = catalogo();
+    final p = await progreso();
+    final nido = cat.obtener('nido-de-rocanon')!;
+    p.pintarRegiones(nido.id, [for (final r in nido.regiones) r.id]);
+    p.marcarCompletado(nido.id);
+    await abrirApp(t, p);
+    await tocar(t, find.byKey(const Key('portada-mis-obras')));
+    await t.runAsync(() async {
+      await t.tap(find.byKey(Key('guardar-${nido.id}')));
+      for (var i = 0; i < 300 && llamadas.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    await foto(t, '08b-aviso-guardado');
+  });
+
   testWidgets('modo historia: galería, mis obras, mapa y tienda', (t) async {
     final p = await progreso();
     p.sumarPlumas(30);
@@ -443,6 +483,10 @@ void main() {
 
   testWidgets('modo libre y créditos', (t) async {
     final p = await progreso();
+    p.sumarPlumas(30);
+    // En progreso: así no se suma a la grilla del modo libre.
+    final nido = cat.obtener('nido-de-rocanon')!;
+    p.pintarRegiones(nido.id, [for (final r in nido.regiones.take(30)) r.id]);
     await abrirApp(t, p);
     await tocar(t, find.text('Modo libre'));
     await foto(t, '20-modo-libre');
@@ -452,7 +496,11 @@ void main() {
     await foto(t, '22-pintar-modo-libre');
     await t.pageBack();
     await t.pumpAndSettle();
-    await tocar(t, find.byKey(const Key('volver-a-portada')));
+    await tocar(t, find.text('Mis obras').last);
+    await foto(t, '22b-modo-libre-mis-obras');
+    await tocar(t, find.text('Tienda').last);
+    await foto(t, '22c-modo-libre-tienda');
+    await tocar(t, find.text('Portada').last);
     await t.pump(const Duration(seconds: 3));
     await tocar(t, find.text('Créditos'));
     await foto(t, '23-creditos');

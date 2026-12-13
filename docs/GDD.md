@@ -35,7 +35,8 @@ lilas (#C8A2C8 → #9B6FBF, en `Tema`) y contorno oscuro. Debajo, dos opciones:
   hablarle) y el **tutorial**; después, las pestañas (galería, mis obras, mapa y tienda).
 - **Modo libre**: los dibujos para pintar sin historia.
 
-Los dos botones van uno al lado del otro. Abajo, el link a **Créditos** y la
+Los dos botones van uno al lado del otro. Debajo, más chico, **Mis obras** (solo si hay
+alguna obra guardada): abre las obras en curso y terminadas sin entrar a la historia. Abajo, el link a **Créditos** y la
 versión (v1.0.0); arriba a la izquierda, el perfil (nombre y género, para
 corregirlos). En los dos modos, la barra de abajo tiene una
 opción con flecha hacia atrás ("Portada") que vuelve a la portada. Tocar la
@@ -143,7 +144,9 @@ en 10; el conversor genera cada obra con los colores de su nivel (campo
 cuántas obras faltan para el siguiente, y agrupa los lugares por nivel.
 
 **Modo libre** (botón en la portada): pintar sin la historia de Mututu ni el
-revelado de lugares. Entran los cuadros que solo son del modo libre
+revelado de lugares. Tiene pestañas como la historia: Cuadros, Mis obras (todas, también las de
+la historia) y Tienda (las mismas plumas, lupas y bombas; el tutorial de la tienda es solo de la
+historia: acá no aparece ni se da por hecho). Entran los cuadros que solo son del modo libre
 (`arte/libre<n>`) y los de la historia que ya se colorearon en la historia
 (menos el tutorial).
 
@@ -213,7 +216,7 @@ pendiente se ve como la ilustración en gris, no en blanco.
 
 ## 5. Pantallas
 
-- **Inicio** (portada): plumas, "Modo historia", "Modo libre" y, abajo,
+- **Inicio** (portada): plumas, "Modo historia", "Modo libre", "Mis obras" (si hay) y, abajo,
   Créditos. La primera vez, el modo historia muestra la introducción y el
   tutorial.
 - Pestañas del modo historia (la primera opción de la barra vuelve a la

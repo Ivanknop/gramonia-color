@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../datos/textos.dart';
 import '../comun.dart';
+import '../pestanas.dart';
 import 'creditos.dart';
 import 'galeria.dart';
 import 'historia.dart';
@@ -37,8 +38,6 @@ class Principal extends StatefulWidget {
 class _PrincipalState extends State<Principal> {
   late int _pestana = widget.pestanaInicial;
 
-  static const _titulos = [Textos.galeria, Textos.misObras, Textos.mapa, Textos.tienda];
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Dependencias.of(context).progreso,
@@ -55,58 +54,52 @@ class _PrincipalState extends State<Principal> {
     },
   );
 
-  Widget _armar(BuildContext context, bool tutorialTienda) {
-    return Scaffold(
-      appBar: AppBar(
-        // Se vuelve a la portada con la flecha de la barra de abajo.
-        automaticallyImplyLeading: false,
-        title: Text(_titulos[_pestana]),
-        actions: [
-          const ContadorPlumas(),
-          PopupMenuButton<VoidCallback>(
-            key: const Key('menu'),
-            onSelected: (accion) => accion(),
-            itemBuilder: (context) => [
-              for (final (texto, pantalla) in const [
-                (Textos.perfil, PantallaPerfil(editar: true)),
-                (Textos.laHistoria, IndiceHistoria()),
-                (Textos.creditos, Creditos()),
-              ])
-                PopupMenuItem(value: () => abrir<void>(context, pantalla), child: Text(texto)),
-            ],
+  Widget _armar(BuildContext context, bool tutorialTienda) => PantallaConPestanas(
+    actual: _pestana,
+    alElegir: (i) => setState(() => _pestana = i),
+    permitir: (i) {
+      if (!tutorialTienda) return true;
+      if (i != Principal.tienda) avisar(context, Textos.tutorialTiendaPrimero);
+      return false;
+    },
+    acciones: [
+      PopupMenuButton<VoidCallback>(
+        key: const Key('menu'),
+        onSelected: (accion) => accion(),
+        itemBuilder: (context) => [
+          for (final (texto, pantalla) in const [
+            (Textos.perfil, PantallaPerfil(editar: true)),
+            (Textos.laHistoria, IndiceHistoria()),
+            (Textos.creditos, Creditos()),
+          ])
+            PopupMenuItem(value: () => abrir<void>(context, pantalla), child: Text(texto)),
+        ],
+      ),
+    ],
+    pestanas: [
+      const Pestana(
+        titulo: Textos.galeria,
+        icono: Icon(Icons.photo_library_outlined),
+        contenido: Galeria(),
+      ),
+      Pestana(
+        titulo: Textos.misObras,
+        icono: Pestana.iconoDeMisObras,
+        contenido: MisObras(
+          irA: (
+            detalle: Textos.sinObrasDetalle,
+            boton: Textos.irALaGaleria,
+            alTocar: () => setState(() => _pestana = Principal.galeria),
           ),
-        ],
+        ),
       ),
-      body: IndexedStack(
-        index: _pestana,
-        children: [
-          const Galeria(),
-          MisObras(onIrAGaleria: () => setState(() => _pestana = Principal.galeria)),
-          const Mapa(),
-          const Tienda(),
-        ],
+      const Pestana(
+        titulo: Textos.mapa,
+        corto: Textos.mapaCorto,
+        icono: Icon(Icons.map_outlined),
+        contenido: Mapa(),
       ),
-      bottomNavigationBar: NavigationBar(
-        // La 0 es "Portada": no es una pestaña, vuelve a la portada.
-        selectedIndex: _pestana + 1,
-        onDestinationSelected: (i) {
-          if (tutorialTienda) {
-            if (i != Principal.tienda + 1) avisar(context, Textos.tutorialTiendaPrimero);
-            return;
-          }
-          i == 0 ? volverAPortada(context) : setState(() => _pestana = i - 1);
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.arrow_back), label: Textos.portada),
-          NavigationDestination(icon: Icon(Icons.photo_library_outlined), label: Textos.galeria),
-          NavigationDestination(icon: Icon(Icons.palette_outlined), label: Textos.misObras),
-          NavigationDestination(icon: Icon(Icons.map_outlined), label: Textos.mapaCorto),
-          NavigationDestination(
-            icon: ImageIcon(AssetImage(iconoTienda), key: Key('icono-tienda')),
-            label: Textos.tienda,
-          ),
-        ],
-      ),
-    );
-  }
+      const Pestana(titulo: Textos.tienda, icono: Pestana.iconoDeTienda, contenido: Tienda()),
+    ],
+  );
 }

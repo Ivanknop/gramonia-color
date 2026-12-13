@@ -12,10 +12,30 @@ import '../selector_dificultad.dart';
 import '../timelapse.dart';
 import 'pintar.dart';
 
-class MisObras extends StatelessWidget {
-  const MisObras({super.key, required this.onIrAGaleria});
+/// Desde la portada, quien juega todavía no está en la historia: el vacío no ofrece la galería.
+class PantallaMisObras extends StatelessWidget {
+  const PantallaMisObras({super.key});
 
-  final VoidCallback onIrAGaleria;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      automaticallyImplyLeading: false,
+      title: const Text(Textos.misObras),
+      actions: const [ContadorPlumas()],
+    ),
+    bottomNavigationBar: const BarraPortada(),
+    body: const MisObras(),
+  );
+}
+
+/// Adónde lleva el estado vacío: un texto que invita y el botón que lleva ahí.
+typedef IrA = ({String detalle, String boton, VoidCallback alTocar});
+
+class MisObras extends StatelessWidget {
+  const MisObras({super.key, this.irA});
+
+  /// Sin esto, el vacío solo invita a empezar en alguno de los modos.
+  final IrA? irA;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +45,7 @@ class MisObras extends StatelessWidget {
       builder: (context, _) {
         final obras = clasificarObras(dep.progreso.cuadros, dep.catalogo.ids);
         if (obras.enProgreso.isEmpty && obras.terminadas.isEmpty) {
-          return _Vacio(onIrAGaleria: onIrAGaleria);
+          return _Vacio(irA: irA);
         }
         return ListView(
           padding: const EdgeInsets.all(16),
@@ -219,8 +239,8 @@ class _Acciones extends StatelessWidget {
 }
 
 class _Vacio extends StatelessWidget {
-  const _Vacio({required this.onIrAGaleria});
-  final VoidCallback onIrAGaleria;
+  const _Vacio({required this.irA});
+  final IrA? irA;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -234,13 +254,15 @@ class _Vacio extends StatelessWidget {
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Tema.morado),
           ),
           const SizedBox(height: 12),
-          const Text(
-            Textos.sinObrasDetalle,
+          Text(
+            irA?.detalle ?? Textos.sinObrasPortada,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15, color: Color(0xFF666666)),
+            style: const TextStyle(fontSize: 15, color: Color(0xFF666666)),
           ),
-          const SizedBox(height: 20),
-          FilledButton(onPressed: onIrAGaleria, child: const Text(Textos.irALaGaleria)),
+          if (irA case final ir?) ...[
+            const SizedBox(height: 20),
+            FilledButton(onPressed: ir.alTocar, child: Text(ir.boton)),
+          ],
         ],
       ),
     ),

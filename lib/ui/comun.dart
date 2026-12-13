@@ -86,7 +86,8 @@ abstract final class Tema {
         shape: const CircleBorder(),
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(actionTextColor: aqua),
+    // La cruz, como los otros botones de ícono: morada sobre el círculo verde agua.
+    snackBarTheme: const SnackBarThemeData(actionTextColor: aqua, closeIconColor: morado),
     navigationBarTheme: const NavigationBarThemeData(
       indicatorColor: lilaSuave,
       indicatorShape: StadiumBorder(),

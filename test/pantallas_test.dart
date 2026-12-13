@@ -24,6 +24,7 @@ import 'package:colores_de_gramonia/ui/lienzo.dart';
 import 'package:colores_de_gramonia/ui/galeria.dart';
 import 'package:colores_de_gramonia/ui/pantallas/creditos.dart';
 import 'package:colores_de_gramonia/ui/pantallas/historia.dart';
+import 'package:colores_de_gramonia/ui/pantallas/mis_obras.dart';
 import 'package:colores_de_gramonia/ui/pantallas/pintar.dart';
 import 'package:colores_de_gramonia/ui/pintor_cuadro.dart';
 import 'package:flutter/services.dart';
@@ -83,14 +84,19 @@ Future<void> terminarTocando(
   await tester.pump();
 }
 
-void usarTelefono(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1080, 2340);
+void usarTelefono(WidgetTester tester, {Size tamano = const Size(1080, 2340)}) {
+  tester.view.physicalSize = tamano;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 }
 
-Future<void> abrirPintar(WidgetTester tester, Progreso progreso, String id) async {
-  usarTelefono(tester);
+Future<void> abrirPintar(
+  WidgetTester tester,
+  Progreso progreso,
+  String id, {
+  Size tamano = const Size(1080, 2340),
+}) async {
+  usarTelefono(tester, tamano: tamano);
   await tester.pumpWidget(
     Dependencias(
       catalogo: catalogo,
@@ -1174,6 +1180,117 @@ void main() {
     expect(find.text('Mapa de Gramonia'), findsWidgets);
   });
 
+  group('modo libre con pestañas', () {
+    Future<void> entrarAlLibre(WidgetTester tester, Progreso progreso) async {
+      usarTelefono(tester);
+      await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Modo libre'));
+      await tester.pumpAndSettle();
+    }
+
+    Finder enLaBarra(String texto) =>
+        find.descendant(of: find.byType(NavigationBar), matching: find.text(texto));
+
+    testWidgets('portada, cuadros, mis obras y tienda; mis obras muestra las guardadas', (
+      tester,
+    ) async {
+      final progreso = await progresoNuevo();
+      final nido = catalogo.obtener('nido-de-rocanon')!;
+      progreso.pintarRegion(nido.id, nido.regiones.first.id);
+      await entrarAlLibre(tester, progreso);
+      for (final opcion in [Textos.portada, Textos.libreCuadros, Textos.misObras, Textos.tienda]) {
+        expect(enLaBarra(opcion), findsOneWidget);
+      }
+      expect(find.byKey(const Key('icono-tienda')), findsOneWidget);
+
+      await tester.tap(enLaBarra(Textos.misObras));
+      await tester.pumpAndSettle();
+      expect(find.text('En progreso (1)'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, Textos.misObras), findsOneWidget);
+
+      await tester.tap(enLaBarra(Textos.portada));
+      await tester.pumpAndSettle();
+      expect(find.text('Modo historia'), findsOneWidget);
+    });
+
+    testWidgets('sin obras, el vacío lleva a los cuadros', (tester) async {
+      await entrarAlLibre(tester, await progresoNuevo());
+      await tester.tap(enLaBarra(Textos.misObras));
+      await tester.pumpAndSettle();
+      expect(find.text(Textos.irALaGaleria), findsNothing);
+      await tester.tap(find.text(Textos.irALosCuadros));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, Textos.modoLibre), findsOneWidget);
+    });
+
+    testWidgets('en la tienda se compra una lupa con las mismas plumas', (tester) async {
+      final progreso = await progresoNuevo();
+      progreso.sumarPlumas(20);
+      await entrarAlLibre(tester, progreso);
+      final plumas = progreso.plumas;
+      final lupas = progreso.cantidad(Herramienta.lupa);
+      await tester.tap(enLaBarra(Textos.tienda));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('comprar-lupa')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirmar-compra')));
+      await tester.pumpAndSettle();
+      expect(progreso.cantidad(Herramienta.lupa), lupas + 1);
+      expect(progreso.plumas, plumas - Herramienta.lupa.precio);
+      expect(tester.widget<Text>(find.byKey(const Key('tenes-lupa'))).data, 'Tenés ${lupas + 1}');
+    });
+
+    testWidgets('pintando en el modo libre se gastan las mismas lupas', (tester) async {
+      final progreso = await progresoNuevo();
+      final clave = idVariante('el-petirrojo', 'facil');
+      await catalogo.cargarVariante('el-petirrojo', 'facil');
+      final lupas = progreso.cantidad(Herramienta.lupa);
+      await abrirPintar(tester, progreso, clave);
+      await tester.tap(find.byKey(const Key('lupa')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('color-1')));
+      await tester.pumpAndSettle();
+      expect(progreso.cantidad(Herramienta.lupa), lupas - 1);
+      await tester.pump(const Duration(seconds: 4)); // se apaga el destacado
+    });
+
+    testWidgets('el tutorial de la tienda no aparece ni traba, y sigue pendiente en la historia', (
+      tester,
+    ) async {
+      final progreso = await progresoNuevo(tutorialTienda: false);
+      for (final id in biomas.first.cuadroIds) {
+        final c = catalogo.obtener(id)!;
+        progreso.pintarRegiones(id, [for (final r in c.regiones) r.id]);
+        progreso.marcarCompletado(id);
+      }
+      progreso.sumarPlumas(20);
+      await entrarAlLibre(tester, progreso);
+      final plumas = progreso.plumas;
+      await tester.tap(enLaBarra(Textos.tienda));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tutorial-tienda')), findsNothing);
+      expect(find.text('«${Textos.tiendaFrase}»'), findsOneWidget);
+      // Ni el regalo del Lobo: ese es de la historia.
+      expect(progreso.plumas, plumas);
+      // Comprar una lupa acá no da por hecho el tutorial de la historia.
+      await tester.tap(find.byKey(const Key('comprar-lupa')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirmar-compra')));
+      await tester.pumpAndSettle();
+      expect(progreso.tutorialTiendaHecho, isFalse);
+      await tester.tap(enLaBarra(Textos.misObras));
+      await tester.pumpAndSettle();
+      expect(find.text('Terminadas (${biomas.first.cuadroIds.length})'), findsOneWidget);
+
+      await tester.tap(enLaBarra(Textos.portada));
+      await tester.pumpAndSettle();
+      await entrarALaHistoria(tester);
+      expect(find.byKey(const Key('tutorial-tienda')), findsOneWidget);
+      expect(progreso.plumas, plumas - Herramienta.lupa.precio + plumasTutorialTienda);
+    });
+  });
+
   testWidgets('el tutorial de la tienda se puede saltear (sin la lupa)', (tester) async {
     usarTelefono(tester);
     final progreso = await progresoNuevo(tutorialTienda: false);
@@ -1263,6 +1380,81 @@ void main() {
     expect(find.text(Textos.version), findsOneWidget);
   });
 
+  group('Mis obras desde la portada', () {
+    final botonMisObras = find.byKey(const Key('portada-mis-obras'));
+
+    testWidgets('aparece al terminar la animación y abre las obras guardadas', (tester) async {
+      usarTelefono(tester);
+      final progreso = await progresoNuevo();
+      final nido = catalogo.obtener('nido-de-rocanon')!;
+      progreso.pintarRegion(nido.id, nido.regiones.first.id);
+      await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+      await tester.pump();
+      // Mientras corre la intro, no responde.
+      await tester.tap(botonMisObras, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(PantallaMisObras), findsNothing);
+
+      final historia = tester.getRect(find.text('Modo historia'));
+      final boton = tester.getRect(botonMisObras);
+      expect(boton.top, greaterThan(historia.bottom));
+      expect(boton.bottom, lessThan(tester.getRect(find.text(Textos.version)).top));
+
+      await tester.tap(botonMisObras);
+      await tester.pumpAndSettle();
+      expect(find.text('En progreso (1)'), findsOneWidget);
+
+      // Tocar la obra la sigue pintando; al volver, de nuevo en Mis obras.
+      final pct = porcentaje(1, nido.regiones.length);
+      await tester.tap(find.bySemanticsLabel('${nido.meta.titulo}, $pct%'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Pintar), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(PantallaMisObras), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('volver-a-portada')));
+      await tester.pumpAndSettle();
+      expect(find.text('Modo historia'), findsOneWidget);
+    });
+
+    testWidgets('sin obras no aparece; la pantalla vacía no ofrece la galería', (tester) async {
+      usarTelefono(tester);
+      final progreso = await progresoNuevo(introVista: false);
+      await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+      await tester.pumpAndSettle();
+      expect(botonMisObras, findsNothing);
+
+      await tester.pumpWidget(
+        Dependencias(
+          catalogo: catalogo,
+          progreso: progreso,
+          child: const MaterialApp(home: PantallaMisObras()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(Textos.sinObrasPortada), findsOneWidget);
+      expect(find.text(Textos.irALaGaleria), findsNothing);
+    });
+
+    testWidgets('una obra de la historia se retoma aunque falten la intro y el perfil', (
+      tester,
+    ) async {
+      usarTelefono(tester);
+      final progreso = await progresoNuevo(introVista: false);
+      final nido = catalogo.obtener('nido-de-rocanon')!;
+      progreso.pintarRegion(nido.id, nido.regiones.first.id);
+      await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+      await tester.pumpAndSettle();
+      await tester.tap(botonMisObras);
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining(nido.meta.titulo));
+      await tester.pumpAndSettle();
+      expect(find.byType(Pintar), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('tienda: el Lobo, con la tienda de fondo', (tester) async {
     usarTelefono(tester);
     final progreso = await progresoNuevo();
@@ -1287,6 +1479,11 @@ void main() {
 
   group('guardar en el celular', () {
     const canal = MethodChannel('gramonia/galeria');
+
+    // La fuente de los tests (Ahem) es mucho más ancha que Roboto: en 360 de ancho, "Ponerlo de
+    // fondo" y la cruz del aviso no entran, aunque en el teléfono sí (ver la captura
+    // 08b-aviso-guardado). 1260 / 3 = 420 de ancho.
+    const ancho = Size(1260, 2340);
 
     Future<Progreso> conTerminada(String id) async {
       final progreso = await progresoNuevo();
@@ -1315,7 +1512,7 @@ void main() {
       tester,
     ) async {
       const id = 'nido-de-rocanon';
-      await abrirPintar(tester, await conTerminada(id), id);
+      await abrirPintar(tester, await conTerminada(id), id, tamano: ancho);
       expect(find.text(Textos.guardarEnCelular), findsOneWidget);
 
       final empezada = await progresoNuevo();
@@ -1340,7 +1537,7 @@ void main() {
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
       );
-      await abrirPintar(tester, await conTerminada(id), id);
+      await abrirPintar(tester, await conTerminada(id), id, tamano: ancho);
       await guardar(tester, id, llamadas);
 
       expect(llamadas.single.method, 'guardar');
@@ -1357,6 +1554,37 @@ void main() {
       expect((llamadas.last.arguments as Map)['uri'], 'content://media/external/images/media/7');
     });
 
+    testWidgets('el aviso tiene una cruz y se va solo a los 5 s, aunque tenga acción', (
+      tester,
+    ) async {
+      const id = 'nido-de-rocanon';
+      final llamadas = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, (llamada) async {
+        llamadas.add(llamada);
+        return {'uri': 'content://media/external/images/media/7', 'enGaleria': true};
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
+      );
+      final aviso = find.byKey(const Key('aviso-guardado'));
+      final cruz = find.descendant(of: aviso, matching: find.byIcon(Icons.close));
+      await abrirPintar(tester, await conTerminada(id), id, tamano: ancho);
+
+      await guardar(tester, id, llamadas);
+      expect(find.text(Textos.ponerDeFondo), findsOneWidget);
+      expect(cruz, findsOneWidget);
+      await tester.pump(duracionAvisoGuardado);
+      await tester.pumpAndSettle();
+      expect(aviso, findsNothing);
+
+      llamadas.clear();
+      await guardar(tester, id, llamadas);
+      expect(aviso, findsOneWidget);
+      await tester.tap(cruz);
+      await tester.pumpAndSettle();
+      expect(aviso, findsNothing);
+    });
+
     testWidgets('si la respuesta no llega al volver al juego, el botón se habilita otra vez', (
       tester,
     ) async {
@@ -1369,7 +1597,7 @@ void main() {
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
       );
-      await abrirPintar(tester, await conTerminada(id), id);
+      await abrirPintar(tester, await conTerminada(id), id, tamano: ancho);
       bool habilitado() =>
           tester.widget<ButtonStyleButton>(find.byKey(const Key('guardar-$id'))).enabled;
 

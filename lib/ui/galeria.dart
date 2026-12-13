@@ -82,6 +82,9 @@ class BotonGuardarObra extends StatefulWidget {
 /// respuesta antes de habilitar otra vez el botón: si Android cerró el juego, no llega nunca.
 const esperaAlVolver = Duration(seconds: 3);
 
+/// Cuánto queda a la vista el aviso de guardado (con o sin "Ponerlo de fondo").
+const duracionAvisoGuardado = Duration(seconds: 5);
+
 class _BotonGuardarObraState extends State<BotonGuardarObra> with WidgetsBindingObserver {
   bool _guardando = false;
 
@@ -127,15 +130,13 @@ class _BotonGuardarObraState extends State<BotonGuardarObra> with WidgetsBinding
       final png = await pngDeObra(cuadro, await dep.catalogo.imagen(clave));
       final guardado = await guardarPng(png, nombreDeArchivo(clave));
       if (guardado == null) return;
-      aviso = SnackBar(
-        key: const Key('aviso-guardado'),
-        content: Text(guardado.enGaleria ? Textos.guardadoEnGaleria : Textos.guardadoElegido),
-        duration: const Duration(seconds: 6),
-        action: SnackBarAction(label: Textos.ponerDeFondo, onPressed: () => usarComo(guardado.uri)),
+      aviso = _aviso(
+        guardado.enGaleria ? Textos.guardadoEnGaleria : Textos.guardadoElegido,
+        accion: SnackBarAction(label: Textos.ponerDeFondo, onPressed: () => usarComo(guardado.uri)),
       );
     } on Object catch (e) {
       debugPrint('No se pudo guardar ${widget.clave}: $e');
-      aviso = const SnackBar(key: Key('aviso-guardado'), content: Text(Textos.noSeGuardo));
+      aviso = _aviso(Textos.noSeGuardo);
     } finally {
       if (mounted && intento == _intento) {
         _espera?.cancel();
@@ -146,6 +147,18 @@ class _BotonGuardarObraState extends State<BotonGuardarObra> with WidgetsBinding
       ..hideCurrentSnackBar()
       ..showSnackBar(aviso);
   }
+
+  /// Con acción, un SnackBar no se cierra solo salvo con `persist: false`. La acción y la cruz
+  /// no entran al lado del texto en un teléfono: van en su propia línea (umbral 0).
+  static SnackBar _aviso(String texto, {SnackBarAction? accion}) => SnackBar(
+    key: const Key('aviso-guardado'),
+    content: Text(texto),
+    duration: duracionAvisoGuardado,
+    persist: false,
+    showCloseIcon: true,
+    action: accion,
+    actionOverflowThreshold: 0,
+  );
 
   @override
   Widget build(BuildContext context) {
