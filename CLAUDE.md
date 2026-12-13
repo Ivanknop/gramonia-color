@@ -67,9 +67,11 @@ lib/estado/              Progreso persistido (v2: + plumas, intro, capítulos;
 lib/ui/                  Pintor del cuadro, lienzo con zoom, paleta, miniatura, garra,
                          enlaces (abre el blog con un canal nativo de MainActivity),
                          galeria (guarda la obra terminada como PNG, canal nativo),
-                         manito (señala dónde tocar en el tutorial)
+                         manito (señala dónde tocar en el tutorial), pestanas (barra de
+                         pestañas de la historia y del modo libre)
 lib/ui/pantallas/        inicio (portada: modo historia / modo libre), perfil (nombre y género),
-                         creditos, privacidad, modo_libre, principal (pestañas: galería,
+                         creditos, privacidad, modo_libre (pestañas: cuadros, mis obras,
+                         tienda), principal (pestañas: galería,
                          mis obras, mapa, tienda), pintar (también el tutorial
                          y el final), historia, zona_recuperada (al completar un
                          nivel), agradecimiento (final; sigue con los créditos)

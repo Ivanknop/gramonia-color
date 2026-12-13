@@ -144,7 +144,9 @@ en 10; el conversor genera cada obra con los colores de su nivel (campo
 cuántas obras faltan para el siguiente, y agrupa los lugares por nivel.
 
 **Modo libre** (botón en la portada): pintar sin la historia de Mututu ni el
-revelado de lugares. Entran los cuadros que solo son del modo libre
+revelado de lugares. Tiene pestañas como la historia: Cuadros, Mis obras (todas, también las de
+la historia) y Tienda (las mismas plumas, lupas y bombas; el tutorial de la tienda es solo de la
+historia: acá no aparece ni se da por hecho). Entran los cuadros que solo son del modo libre
 (`arte/libre<n>`) y los de la historia que ya se colorearon en la historia
 (menos el tutorial).
 

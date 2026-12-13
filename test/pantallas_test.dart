@@ -1175,6 +1175,117 @@ void main() {
     expect(find.text('Mapa de Gramonia'), findsWidgets);
   });
 
+  group('modo libre con pestañas', () {
+    Future<void> entrarAlLibre(WidgetTester tester, Progreso progreso) async {
+      usarTelefono(tester);
+      await tester.pumpWidget(App(catalogo: catalogo, progreso: progreso));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Modo libre'));
+      await tester.pumpAndSettle();
+    }
+
+    Finder enLaBarra(String texto) =>
+        find.descendant(of: find.byType(NavigationBar), matching: find.text(texto));
+
+    testWidgets('portada, cuadros, mis obras y tienda; mis obras muestra las guardadas', (
+      tester,
+    ) async {
+      final progreso = await progresoNuevo();
+      final nido = catalogo.obtener('nido-de-rocanon')!;
+      progreso.pintarRegion(nido.id, nido.regiones.first.id);
+      await entrarAlLibre(tester, progreso);
+      for (final opcion in [Textos.portada, Textos.libreCuadros, Textos.misObras, Textos.tienda]) {
+        expect(enLaBarra(opcion), findsOneWidget);
+      }
+      expect(find.byKey(const Key('icono-tienda')), findsOneWidget);
+
+      await tester.tap(enLaBarra(Textos.misObras));
+      await tester.pumpAndSettle();
+      expect(find.text('En progreso (1)'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, Textos.misObras), findsOneWidget);
+
+      await tester.tap(enLaBarra(Textos.portada));
+      await tester.pumpAndSettle();
+      expect(find.text('Modo historia'), findsOneWidget);
+    });
+
+    testWidgets('sin obras, el vacío lleva a los cuadros', (tester) async {
+      await entrarAlLibre(tester, await progresoNuevo());
+      await tester.tap(enLaBarra(Textos.misObras));
+      await tester.pumpAndSettle();
+      expect(find.text(Textos.irALaGaleria), findsNothing);
+      await tester.tap(find.text(Textos.irALosCuadros));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, Textos.modoLibre), findsOneWidget);
+    });
+
+    testWidgets('en la tienda se compra una lupa con las mismas plumas', (tester) async {
+      final progreso = await progresoNuevo();
+      progreso.sumarPlumas(20);
+      await entrarAlLibre(tester, progreso);
+      final plumas = progreso.plumas;
+      final lupas = progreso.cantidad(Herramienta.lupa);
+      await tester.tap(enLaBarra(Textos.tienda));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('comprar-lupa')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirmar-compra')));
+      await tester.pumpAndSettle();
+      expect(progreso.cantidad(Herramienta.lupa), lupas + 1);
+      expect(progreso.plumas, plumas - Herramienta.lupa.precio);
+      expect(tester.widget<Text>(find.byKey(const Key('tenes-lupa'))).data, 'Tenés ${lupas + 1}');
+    });
+
+    testWidgets('pintando en el modo libre se gastan las mismas lupas', (tester) async {
+      final progreso = await progresoNuevo();
+      final clave = idVariante('el-petirrojo', 'facil');
+      await catalogo.cargarVariante('el-petirrojo', 'facil');
+      final lupas = progreso.cantidad(Herramienta.lupa);
+      await abrirPintar(tester, progreso, clave);
+      await tester.tap(find.byKey(const Key('lupa')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('color-1')));
+      await tester.pumpAndSettle();
+      expect(progreso.cantidad(Herramienta.lupa), lupas - 1);
+      await tester.pump(const Duration(seconds: 4)); // se apaga el destacado
+    });
+
+    testWidgets('el tutorial de la tienda no aparece ni traba, y sigue pendiente en la historia', (
+      tester,
+    ) async {
+      final progreso = await progresoNuevo(tutorialTienda: false);
+      for (final id in biomas.first.cuadroIds) {
+        final c = catalogo.obtener(id)!;
+        progreso.pintarRegiones(id, [for (final r in c.regiones) r.id]);
+        progreso.marcarCompletado(id);
+      }
+      progreso.sumarPlumas(20);
+      await entrarAlLibre(tester, progreso);
+      final plumas = progreso.plumas;
+      await tester.tap(enLaBarra(Textos.tienda));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tutorial-tienda')), findsNothing);
+      expect(find.text('«${Textos.tiendaFrase}»'), findsOneWidget);
+      // Ni el regalo del Lobo: ese es de la historia.
+      expect(progreso.plumas, plumas);
+      // Comprar una lupa acá no da por hecho el tutorial de la historia.
+      await tester.tap(find.byKey(const Key('comprar-lupa')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirmar-compra')));
+      await tester.pumpAndSettle();
+      expect(progreso.tutorialTiendaHecho, isFalse);
+      await tester.tap(enLaBarra(Textos.misObras));
+      await tester.pumpAndSettle();
+      expect(find.text('Terminadas (${biomas.first.cuadroIds.length})'), findsOneWidget);
+
+      await tester.tap(enLaBarra(Textos.portada));
+      await tester.pumpAndSettle();
+      await entrarALaHistoria(tester);
+      expect(find.byKey(const Key('tutorial-tienda')), findsOneWidget);
+      expect(progreso.plumas, plumas - Herramienta.lupa.precio + plumasTutorialTienda);
+    });
+  });
+
   testWidgets('el tutorial de la tienda se puede saltear (sin la lupa)', (tester) async {
     usarTelefono(tester);
     final progreso = await progresoNuevo(tutorialTienda: false);

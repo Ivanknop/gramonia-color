@@ -28,10 +28,14 @@ class PantallaMisObras extends StatelessWidget {
   );
 }
 
-class MisObras extends StatelessWidget {
-  const MisObras({super.key, this.onIrAGaleria});
+/// Adónde lleva el estado vacío: un texto que invita y el botón que lleva ahí.
+typedef IrA = ({String detalle, String boton, VoidCallback alTocar});
 
-  final VoidCallback? onIrAGaleria;
+class MisObras extends StatelessWidget {
+  const MisObras({super.key, this.irA});
+
+  /// Sin esto, el vacío solo invita a empezar en alguno de los modos.
+  final IrA? irA;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +45,7 @@ class MisObras extends StatelessWidget {
       builder: (context, _) {
         final obras = clasificarObras(dep.progreso.cuadros, dep.catalogo.ids);
         if (obras.enProgreso.isEmpty && obras.terminadas.isEmpty) {
-          return _Vacio(onIrAGaleria: onIrAGaleria);
+          return _Vacio(irA: irA);
         }
         return ListView(
           padding: const EdgeInsets.all(16),
@@ -235,8 +239,8 @@ class _Acciones extends StatelessWidget {
 }
 
 class _Vacio extends StatelessWidget {
-  const _Vacio({required this.onIrAGaleria});
-  final VoidCallback? onIrAGaleria;
+  const _Vacio({required this.irA});
+  final IrA? irA;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -251,13 +255,13 @@ class _Vacio extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            onIrAGaleria == null ? Textos.sinObrasPortada : Textos.sinObrasDetalle,
+            irA?.detalle ?? Textos.sinObrasPortada,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 15, color: Color(0xFF666666)),
           ),
-          if (onIrAGaleria case final irAGaleria?) ...[
+          if (irA case final ir?) ...[
             const SizedBox(height: 20),
-            FilledButton(onPressed: irAGaleria, child: const Text(Textos.irALaGaleria)),
+            FilledButton(onPressed: ir.alTocar, child: Text(ir.boton)),
           ],
         ],
       ),

@@ -249,6 +249,9 @@ abstract final class Textos {
   static const libreOtro = 'Elegir otro dibujo';
   static const libreVacio =
       'Todavía no hay dibujos para el modo libre. Coloreá dibujos en la historia y aparecen acá.';
+  static const libreCuadros = 'Cuadros';
+  static const libreSinObras = 'Elegí un cuadro y pintalo como quieras.';
+  static const irALosCuadros = 'Ir a los cuadros';
   static String etiquetaLibre(String dificultad) => 'Modo libre · $dificultad';
 
   static const rehacer = 'Rehacer';

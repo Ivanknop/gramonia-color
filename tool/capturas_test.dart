@@ -457,6 +457,10 @@ void main() {
 
   testWidgets('modo libre y créditos', (t) async {
     final p = await progreso();
+    p.sumarPlumas(30);
+    // En progreso: así no se suma a la grilla del modo libre.
+    final nido = cat.obtener('nido-de-rocanon')!;
+    p.pintarRegiones(nido.id, [for (final r in nido.regiones.take(30)) r.id]);
     await abrirApp(t, p);
     await tocar(t, find.text('Modo libre'));
     await foto(t, '20-modo-libre');
@@ -466,7 +470,11 @@ void main() {
     await foto(t, '22-pintar-modo-libre');
     await t.pageBack();
     await t.pumpAndSettle();
-    await tocar(t, find.byKey(const Key('volver-a-portada')));
+    await tocar(t, find.text('Mis obras').last);
+    await foto(t, '22b-modo-libre-mis-obras');
+    await tocar(t, find.text('Tienda').last);
+    await foto(t, '22c-modo-libre-tienda');
+    await tocar(t, find.text('Portada').last);
     await t.pump(const Duration(seconds: 3));
     await tocar(t, find.text('Créditos'));
     await foto(t, '23-creditos');

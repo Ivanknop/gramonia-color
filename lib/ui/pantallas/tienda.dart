@@ -24,7 +24,10 @@ const fondoTienda = 'assets/cuadros/la-tienda.webp';
 const imagenLobo = 'assets/personajes/lobo.webp';
 
 class Tienda extends StatelessWidget {
-  const Tienda({super.key});
+  const Tienda({super.key, this.conTutorial = true});
+
+  /// El tutorial de la tienda es de la historia: en el modo libre no aparece ni se da por hecho.
+  final bool conTutorial;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +35,7 @@ class Tienda extends StatelessWidget {
     return ListenableBuilder(
       listenable: progreso,
       builder: (context, _) {
-        final tutorial = tutorialTiendaPendiente(context);
+        final tutorial = conTutorial && tutorialTiendaPendiente(context);
         return Stack(
           fit: StackFit.expand,
           children: [
