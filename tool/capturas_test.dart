@@ -200,6 +200,32 @@ void main() {
     await foto(t, '01d-mis-obras-desde-portada');
   });
 
+  testWidgets('aviso de guardado en el celular', (t) async {
+    const canal = MethodChannel('gramonia/galeria');
+    final llamadas = <MethodCall>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, (llamada) async {
+      llamadas.add(llamada);
+      return {'uri': 'content://media/external/images/media/7', 'enGaleria': true};
+    });
+    addTearDown(() => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null));
+    cat = catalogo();
+    final p = await progreso();
+    final nido = cat.obtener('nido-de-rocanon')!;
+    p.pintarRegiones(nido.id, [for (final r in nido.regiones) r.id]);
+    p.marcarCompletado(nido.id);
+    await abrirApp(t, p);
+    await tocar(t, find.byKey(const Key('portada-mis-obras')));
+    await t.runAsync(() async {
+      await t.tap(find.byKey(Key('guardar-${nido.id}')));
+      for (var i = 0; i < 300 && llamadas.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    await foto(t, '08b-aviso-guardado');
+  });
+
   testWidgets('modo historia: galería, mis obras, mapa y tienda', (t) async {
     final p = await progreso();
     p.sumarPlumas(30);

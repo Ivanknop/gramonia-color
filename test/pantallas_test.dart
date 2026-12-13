@@ -84,14 +84,19 @@ Future<void> terminarTocando(
   await tester.pump();
 }
 
-void usarTelefono(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1080, 2340);
+void usarTelefono(WidgetTester tester, {Size tamano = const Size(1080, 2340)}) {
+  tester.view.physicalSize = tamano;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 }
 
-Future<void> abrirPintar(WidgetTester tester, Progreso progreso, String id) async {
-  usarTelefono(tester);
+Future<void> abrirPintar(
+  WidgetTester tester,
+  Progreso progreso,
+  String id, {
+  Size tamano = const Size(1080, 2340),
+}) async {
+  usarTelefono(tester, tamano: tamano);
   await tester.pumpWidget(
     Dependencias(
       catalogo: catalogo,
@@ -1475,6 +1480,11 @@ void main() {
   group('guardar en el celular', () {
     const canal = MethodChannel('gramonia/galeria');
 
+    // La fuente de los tests (Ahem) es mucho más ancha que Roboto: en 360 de ancho, "Ponerlo de
+    // fondo" y la cruz del aviso no entran, aunque en el teléfono sí (ver la captura
+    // 08b-aviso-guardado). 1260 / 3 = 420 de ancho.
+    const ancho = Size(1260, 2340);
+
     Future<Progreso> conTerminada(String id) async {
       final progreso = await progresoNuevo();
       final cuadro = catalogo.obtener(id)!;
@@ -1502,7 +1512,7 @@ void main() {
       tester,
     ) async {
       const id = 'nido-de-rocanon';
-      await abrirPintar(tester, await conTerminada(id), id);
+      await abrirPintar(tester, await conTerminada(id), id, tamano: ancho);
       expect(find.text(Textos.guardarEnCelular), findsOneWidget);
 
       final empezada = await progresoNuevo();
@@ -1527,7 +1537,7 @@ void main() {
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
       );
-      await abrirPintar(tester, await conTerminada(id), id);
+      await abrirPintar(tester, await conTerminada(id), id, tamano: ancho);
       await guardar(tester, id, llamadas);
 
       expect(llamadas.single.method, 'guardar');
@@ -1544,6 +1554,37 @@ void main() {
       expect((llamadas.last.arguments as Map)['uri'], 'content://media/external/images/media/7');
     });
 
+    testWidgets('el aviso tiene una cruz y se va solo a los 5 s, aunque tenga acción', (
+      tester,
+    ) async {
+      const id = 'nido-de-rocanon';
+      final llamadas = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, (llamada) async {
+        llamadas.add(llamada);
+        return {'uri': 'content://media/external/images/media/7', 'enGaleria': true};
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
+      );
+      final aviso = find.byKey(const Key('aviso-guardado'));
+      final cruz = find.descendant(of: aviso, matching: find.byIcon(Icons.close));
+      await abrirPintar(tester, await conTerminada(id), id, tamano: ancho);
+
+      await guardar(tester, id, llamadas);
+      expect(find.text(Textos.ponerDeFondo), findsOneWidget);
+      expect(cruz, findsOneWidget);
+      await tester.pump(duracionAvisoGuardado);
+      await tester.pumpAndSettle();
+      expect(aviso, findsNothing);
+
+      llamadas.clear();
+      await guardar(tester, id, llamadas);
+      expect(aviso, findsOneWidget);
+      await tester.tap(cruz);
+      await tester.pumpAndSettle();
+      expect(aviso, findsNothing);
+    });
+
     testWidgets('si la respuesta no llega al volver al juego, el botón se habilita otra vez', (
       tester,
     ) async {
@@ -1556,7 +1597,7 @@ void main() {
       addTearDown(
         () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null),
       );
-      await abrirPintar(tester, await conTerminada(id), id);
+      await abrirPintar(tester, await conTerminada(id), id, tamano: ancho);
       bool habilitado() =>
           tester.widget<ButtonStyleButton>(find.byKey(const Key('guardar-$id'))).enabled;
 
