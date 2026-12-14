@@ -18,7 +18,7 @@ class Escena {
 
 const imagenGobi = 'canon/assets/personajes/gobi.webp';
 
-const imagenProvisoria = 'assets/mapa/gramonia.webp';
+const imagenProvisoria = 'assets/fondos/gramonia.webp';
 
 const introduccion = <Escena>[
   Escena.narrada(

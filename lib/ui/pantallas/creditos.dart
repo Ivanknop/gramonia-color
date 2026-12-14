@@ -56,7 +56,7 @@ class _CreditosState extends State<Creditos> {
     return CreditsScreen(
       gameName: Textos.creditosTitulo,
       version: Textos.version.replaceFirst('v', ''),
-      background: 'assets/mapa/gramonia.webp',
+      background: 'assets/fondos/gramonia.webp',
       logo: const FittedBox(
         fit: BoxFit.scaleDown,
         child: TituloLila(Textos.creditosTitulo, tamano: 36),

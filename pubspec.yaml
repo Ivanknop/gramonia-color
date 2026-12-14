@@ -69,7 +69,7 @@ flutter:
     # Variantes de dificultad del modo libre (scripts/convertir_arte.py) y su tabla.
     - assets/variantes/
     - assets/dificultades.json
-    - assets/mapa/
+    - assets/fondos/
     # Personajes del canon, uno por uno: solo los que usa el juego van al APK.
     - canon/assets/personajes/gobi.webp
     - canon/assets/personajes/lobo.webp

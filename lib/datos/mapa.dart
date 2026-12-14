@@ -1,4 +1,4 @@
-/// Mapa provisorio (assets/mapa/gramonia.webp): la zona de cada bioma, aproximada y dibujada a
+/// Mapa provisorio (assets/fondos/gramonia.webp): la zona de cada bioma, aproximada y dibujada a
 /// mano. Con un mapa definitivo se reemplazan, y fondo-caminatas vuelve a ser obra.
 library;
 

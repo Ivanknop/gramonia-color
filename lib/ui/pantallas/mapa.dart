@@ -11,7 +11,7 @@ import '../../engine/motor.dart';
 import '../../engine/mututu.dart';
 import '../comun.dart';
 
-const assetMapa = 'assets/mapa/gramonia.webp';
+const assetMapa = 'assets/fondos/gramonia.webp';
 
 class Mapa extends StatelessWidget {
   const Mapa({super.key});

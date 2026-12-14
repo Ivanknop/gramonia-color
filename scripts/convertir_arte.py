@@ -27,7 +27,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 CATALOGO = RAIZ / "scripts" / "catalogo-arte.json"
 
 
-DIR_MAPA = RAIZ / "assets" / "mapa"
+DIR_MAPA = RAIZ / "assets" / "fondos"
 
 # Igual que lib/engine/niveles.dart: colores(n) = c + c // 2, con c = colores(n-1) y 10 en el 1.
 # El nivel de cada obra va en catalogo-arte.json.
@@ -138,7 +138,7 @@ def convertir_mapa(catalogo: dict) -> None:
 
     fuente_mapa = RAIZ / "arte" / catalogo["mapa"]["imagen"]
     if not fuente_mapa.exists():
-        print(f"Mapa: falta {fuente_mapa.name} en arte/ (queda el de assets/mapa)")
+        print(f"Mapa: falta {fuente_mapa.name} en arte/ (queda el de assets/fondos)")
         return
     DIR_MAPA.mkdir(parents=True, exist_ok=True)
     img = Image.open(fuente_mapa).convert("RGB")

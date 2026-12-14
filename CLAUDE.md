@@ -89,7 +89,7 @@ lib/ui/pantallas/        inicio (portada: modo historia / modo libre), perfil (n
 assets/cuadros/          <id>.json + <id>.svg + <id>.webp de cada cuadro
 assets/variantes/        <id>--<dificultad>.json/.svg (modo libre; usan la webp)
 assets/dificultades.json Tabla de dificultades (colores, regiones y plumas), a mano
-assets/mapa/             gramonia.webp (mapa provisorio, de arte/fondo-caminatas)
+assets/fondos/           gramonia.webp (mapa provisorio, de arte/fondo-caminatas)
 assets/musica/           temas en AAC 80 kbps (de arte/musica/*.mp3)
 assets/sonidos/          efectos (festejo.m4a, sintetizado por script)
 assets/iconos/           lupa, bomba, tienda y manito (de arte/lupa.png, bomba.png, carro.png,

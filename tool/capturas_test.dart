@@ -135,7 +135,7 @@ void main() {
     await cargarFuente('LuckiestGuy', ['canon/assets/fuentes/LuckiestGuy/LuckiestGuy-Regular.ttf']);
     for (final f in [
       ...Directory('assets/cuadros').listSync().where((f) => f.path.endsWith('.webp')),
-      File('assets/mapa/gramonia.webp'),
+      File('assets/fondos/gramonia.webp'),
     ]) {
       imagenes[f.path] = await decodificar(f.path);
     }
