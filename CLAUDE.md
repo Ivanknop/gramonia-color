@@ -40,6 +40,12 @@ como dice el canon; acá se resuelven con `Progreso.texto` (`paraQuienJuega` de 
   `Textos.creditosExtras`; el link se abre con el canal nativo (`enlaces.dart`).
 - Estética propia (decidido por Iván, 2026-12-13): `Tema.datos` y `TituloLila`,
   no `gameTheme` del canon.
+- Personajes (Gobi y el Lobo de la tienda) y Luckiest Guy salen del canon
+  (`canon/assets/personajes/`, `canon/assets/fuentes/`), sin copias en `assets/`.
+  Cada dibujo se declara uno por uno en el pubspec (solo los que se usan van al APK;
+  lo revisa `test/dibujos_canon_test.dart`). Gobi aparece en las escenas que cuenta
+  él; las de la voz narradora van con `Escena.narrada`. `pagina/` tiene sus propias
+  copias (la página se publica sola, sin el canon).
 - Música de fondo (`lib/estado/musica.dart`): tema al azar en cada dibujo,
   botones "Cambiar música" y "Silenciar" (se recuerda); pausa en segundo plano.
 - Tests: `flutter_test`. Conversor de imágenes: Python 3 + Pillow/numpy/scipy.
@@ -86,10 +92,6 @@ assets/dificultades.json Tabla de dificultades (colores, regiones y plumas), a m
 assets/mapa/             gramonia.webp (mapa provisorio, de arte/fondo-caminatas)
 assets/musica/           temas en AAC 80 kbps (de arte/musica/*.mp3)
 assets/sonidos/          efectos (festejo.m4a, sintetizado por script)
-assets/fuentes/          Luckiest Guy (del canon): títulos y logo
-assets/personajes/       lobo.webp (del canon: la tienda) y gobi.webp (de arte/gobi.png, sin el
-                         fondo: aparece en las escenas que cuenta él; las de la voz
-                         narradora van con `Escena.narrada`)
 assets/iconos/           lupa, bomba, tienda y manito (de arte/lupa.png, bomba.png, carro.png,
                          manito.png: esta, teñida de lila por el conversor)
 arte/                    Originales (imágenes, música, íconos): NO se versiona (.gitignore),
@@ -120,7 +122,6 @@ python3 scripts/convertir_arte.py variantes # solo las variantes de dificultad (
 python3 scripts/convertir_arte.py tutorial  # solo el cuadro del tutorial
 python3 scripts/convertir_arte.py final     # solo el mapa del nivel final
 python3 scripts/convertir_arte.py iconos    # solo los íconos (lupa, bomba, tienda, manito)
-python3 scripts/convertir_arte.py personajes # solo los personajes (Gobi: PNG transparente o recorta el fondo)
 python3 scripts/generar_icono.py            # arte/icono.jpeg → ícono de la app (android/res)
 python3 scripts/generar_festejo.py          # sintetiza assets/sonidos/festejo.m4a
 python3 scripts/imagen_a_cuadro.py foto.jpg --id mi-cuadro --titulo "Mi cuadro"

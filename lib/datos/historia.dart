@@ -16,7 +16,7 @@ class Escena {
   final bool hablaGobi;
 }
 
-const imagenGobi = 'assets/personajes/gobi.webp';
+const imagenGobi = 'canon/assets/personajes/gobi.webp';
 
 const imagenProvisoria = 'assets/mapa/gramonia.webp';
 

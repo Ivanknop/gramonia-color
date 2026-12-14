@@ -11,7 +11,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from convertir_arte import (  # noqa: E402
     CATALOGO,
     RAIZ,
-    ajustar_a_la_figura,
     colores_del_nivel,
     fuente,
     id_variante,
@@ -48,20 +47,6 @@ class TestIconos(unittest.TestCase):
         self.assertEqual(tuple(res[20, 20]), (*relleno, 255))
         self.assertEqual(tuple(res[14, 11]), (*brillo, 255))
         self.assertEqual(res[0, 0, 3], 0)
-
-
-class TestPersonajes(unittest.TestCase):
-    def test_un_png_transparente_se_recorta_a_la_figura_sin_tocarla(self):
-        from PIL import Image
-
-        rgba = np.zeros((30, 30, 4), dtype=np.uint8)
-        rgba[10:20, 5:15] = (200, 180, 150, 255)  # la figura
-        rgba[10, 5, :3] = (250, 250, 250)  # algo claro de la figura, como un ojo
-        rgba[0, 29, 3] = 3  # polvo casi transparente
-        res = np.array(ajustar_a_la_figura(Image.fromarray(rgba, "RGBA")))
-        self.assertEqual(res.shape, (10, 10, 4))
-        self.assertTrue((res[..., 3] == 255).all())
-        self.assertEqual(tuple(res[0, 0]), (250, 250, 250, 255))
 
 
 class TestNiveles(unittest.TestCase):

@@ -70,8 +70,9 @@ flutter:
     - assets/variantes/
     - assets/dificultades.json
     - assets/mapa/
-    # Personajes del canon (canon/assets/personajes), copiados para no depender del submódulo.
-    - assets/personajes/
+    # Personajes del canon, uno por uno: solo los que usa el juego van al APK.
+    - canon/assets/personajes/gobi.webp
+    - canon/assets/personajes/lobo.webp
     # Licencia de Luckiest Guy (Créditos → Ver las licencias).
     - canon/assets/fuentes/LuckiestGuy/LICENSE.txt
     # Música de fondo (AAC 80 kbps, comprimida desde arte/musica).
@@ -96,7 +97,7 @@ flutter:
   fonts:
     - family: LuckiestGuy
       fonts:
-        - asset: assets/fuentes/LuckiestGuy-Regular.ttf
+        - asset: canon/assets/fuentes/LuckiestGuy/LuckiestGuy-Regular.ttf
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

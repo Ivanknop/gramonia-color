@@ -97,7 +97,7 @@ void main() {
     ];
     await cargarFuente('Roboto', roboto);
     await cargarFuente('MaterialIcons', ['$fuentesMaterial/MaterialIcons-Regular.otf']);
-    await cargarFuente('LuckiestGuy', ['assets/fuentes/LuckiestGuy-Regular.ttf']);
+    await cargarFuente('LuckiestGuy', ['canon/assets/fuentes/LuckiestGuy/LuckiestGuy-Regular.ttf']);
     for (final f in [
       ...Directory('assets/cuadros').listSync().where((f) => f.path.endsWith('.webp')),
       File('assets/mapa/gramonia.webp'),

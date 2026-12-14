@@ -20,8 +20,8 @@ bool tutorialTiendaPendiente(BuildContext context) {
 
 const fondoTienda = 'assets/cuadros/la-tienda.webp';
 
-/// El Lobo de la tienda (del canon: `canon/assets/personajes/lobo.webp`).
-const imagenLobo = 'assets/personajes/lobo.webp';
+/// El Lobo de la tienda (del canon).
+const imagenLobo = 'canon/assets/personajes/lobo.webp';
 
 class Tienda extends StatelessWidget {
   const Tienda({super.key, this.conTutorial = true});
