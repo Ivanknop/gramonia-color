@@ -1,4 +1,4 @@
-import 'package:colores_de_gramonia/engine/genero.dart';
+import 'package:gramonia_core/logica.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

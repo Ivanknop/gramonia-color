@@ -5,10 +5,10 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:gramonia_core/gramonia_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../engine/dificultad.dart';
-import '../engine/genero.dart';
 import '../engine/plumas.dart';
 import '../engine/tutorial.dart';
 
@@ -364,8 +364,7 @@ class Progreso extends ChangeNotifier {
 
   /// [texto] con las variantes `{chico|chica|neutro}` resueltas (sin elección,
   /// la neutra) y `{nombre}` cambiado por el nombre de quien juega.
-  String texto(String texto) =>
-      conGenero(texto, _genero ?? Genero.neutro).replaceAll('{nombre}', _nombre ?? '');
+  String texto(String texto) => paraQuienJuega(texto, _nombre ?? '', _genero);
 
   bool get musicaSilenciada => _musicaSilenciada;
 

@@ -9,7 +9,6 @@ import 'package:colores_de_gramonia/datos/catalogo.dart';
 import 'package:colores_de_gramonia/datos/historia.dart';
 import 'package:colores_de_gramonia/datos/textos.dart';
 import 'package:colores_de_gramonia/engine/dificultad.dart';
-import 'package:colores_de_gramonia/engine/genero.dart';
 import 'package:colores_de_gramonia/engine/intro.dart';
 import 'package:colores_de_gramonia/engine/motor.dart';
 import 'package:colores_de_gramonia/engine/mututu.dart';
@@ -29,6 +28,7 @@ import 'package:colores_de_gramonia/ui/pantallas/pintar.dart';
 import 'package:colores_de_gramonia/ui/pintor_cuadro.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gramonia_core/gramonia_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'ayuda.dart';
@@ -335,10 +335,10 @@ void main() {
     expect(altura(), lessThan(antes)); // va subiendo
     // Al terminar de subir, sigue solo con los créditos.
     await tester.pumpAndSettle();
-    expect(find.text(Textos.creditosIntro), findsOneWidget);
+    expect(find.text(creditosSubtitulo), findsOneWidget);
     await tester.pump(Creditos.espera);
     await tester.pumpAndSettle();
-    expect(find.text(Textos.creditosIntro), findsNothing);
+    expect(find.text(creditosSubtitulo), findsNothing);
     expect(find.text(Textos.modoHistoria), findsOneWidget);
     final filtro = tester.widget<ColorFiltered>(find.byType(ColorFiltered).first);
     expect(filtro.colorFilter, ColorFilter.matrix(matrizSaturacion(1)));
@@ -839,13 +839,13 @@ void main() {
     );
     await tester.tap(find.text('Créditos'));
     await tester.pumpAndSettle();
+    // Los créditos comunes (gramonia_core), con las líneas de este juego.
+    expect(find.byType(CreditsScreen), findsOneWidget);
     expect(find.text('Gramonia a Color'), findsWidgets);
-    expect(find.text('Guion y desarrollo'), findsOneWidget);
-    expect(find.text('Iván y Regina Knopoff'), findsOneWidget);
-    expect(find.text('Imágenes y Música'), findsOneWidget);
-    expect(find.text('Gemini'), findsOneWidget);
-    expect(find.text('Magnific'), findsOneWidget);
-    expect(find.byKey(const Key('fondo-creditos')), findsOneWidget);
+    expect(find.text(creditosHistoria), findsOneWidget);
+    expect(find.text(creditosIA), findsOneWidget);
+    expect(find.text('Ícono de la manito: Magnific'), findsOneWidget);
+    expect(find.text(creditosLicencias), findsOneWidget);
     final abiertos = <Object?>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('gramonia/enlaces'),
@@ -854,7 +854,7 @@ void main() {
         return true;
       },
     );
-    await tester.tap(find.byKey(const Key('enlace-cuentos')));
+    await tester.tap(find.text(creditosBlogBoton));
     await tester.pumpAndSettle();
     expect(abiertos, [
       {'url': 'https://cuentosdegramonia.substack.com/'},
@@ -866,7 +866,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Créditos'));
     await tester.pumpAndSettle();
-    expect(find.text('Claude'), findsOneWidget);
+    expect(find.text('Colaboración Código: Claude'), findsOneWidget);
   });
 
   testWidgets('privacidad desde la portada: la política entera y el enlace a la web', (

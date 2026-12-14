@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:colores_de_gramonia/engine/genero.dart';
 import 'package:colores_de_gramonia/engine/plumas.dart';
 import 'package:colores_de_gramonia/engine/tutorial.dart';
 import 'package:colores_de_gramonia/estado/obras.dart';
 import 'package:colores_de_gramonia/estado/progreso.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gramonia_core/gramonia_core.dart';
 
 import 'ayuda.dart';
 

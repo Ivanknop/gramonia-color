@@ -74,17 +74,9 @@ abstract final class Textos {
 
   static const creditos = 'Créditos';
   static const creditosTitulo = 'Gramonia a Color';
-  static const creditosIntro =
-      'Estas son las personas (y las ayudas mágicas) que hicieron Gramonia a Color.';
-
-  static const realizadores = <(String, String)>[
-    ('Guion y desarrollo', 'Iván y Regina Knopoff'),
-    ('Imágenes y Música', 'Gemini'),
-    ('Ícono de la manito', 'Magnific'),
-    ('Colaboración Código', 'Claude'),
-  ];
-  static const creditosCuentosAntes = 'Los cuentos se leen en';
-  static const creditosCuentosEnlace = 'cuentosdegramonia.substack.com';
+  // El resto de los créditos es igual en todos los juegos y viene de
+  // gramonia_core. Acá, las líneas propias de este juego (decidido por Iván).
+  static const creditosExtras = ['Ícono de la manito: Magnific', 'Colaboración Código: Claude'];
   static const creditosSinNavegador = 'No pudimos abrir el navegador.';
   // Política de privacidad: la misma que en pagina/privacidad/ (lo verifica test/privacidad_test.dart).
   static const privacidad = 'Privacidad';
@@ -189,7 +181,6 @@ abstract final class Textos {
   ];
 
   static const gobi = 'Gobi';
-  static const creditosGobi = '¡Gracias por devolverle los colores a Gramonia!';
 
   // Al terminar una obra de la historia (uno al azar)
   // {lugar}: el lugar con artículo ("el Árbol Mágico"); {Lugar}: igual, con

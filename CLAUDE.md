@@ -16,7 +16,7 @@ Diseño: [docs/GDD.md](docs/GDD.md). Formato de cuadros:
 
 Todo en **español**: comentarios, docs, nombres de dominio (cuadro, región,
 paleta, bioma, pieza…), textos de la UI y commits. Voseo y variantes de género
-como dice el canon; acá se resuelven con `Progreso.texto` (`lib/engine/genero.dart`).
+como dice el canon; acá se resuelven con `Progreso.texto` (`paraQuienJuega` de `gramonia_core`).
 
 ## Plataforma y stack
 
@@ -34,7 +34,12 @@ como dice el canon; acá se resuelven con `Progreso.texto` (`lib/engine/genero.d
   motor (`regionEnPunto`), no con hit-testing de widgets.
 - Progreso: `shared_preferences` (JSON). Música: `audioplayers` (reproductor
   nativo). Son las únicas dependencias externas: antes de sumar otra,
-  justificar el peso (objetivo: APK liviano).
+  justificar el peso (objetivo: APK liviano). Además, `gramonia_core` del
+  canon (`canon/packages/gramonia_core`, sin dependencias externas): género y
+  créditos. Los créditos son los comunes, con las líneas propias de
+  `Textos.creditosExtras`; el link se abre con el canal nativo (`enlaces.dart`).
+- Estética propia (decidido por Iván, 2026-12-13): `Tema.datos` y `TituloLila`,
+  no `gameTheme` del canon.
 - Música de fondo (`lib/estado/musica.dart`): tema al azar en cada dibujo,
   botones "Cambiar música" y "Silenciar" (se recuerda); pausa en segundo plano.
 - Tests: `flutter_test`. Conversor de imágenes: Python 3 + Pillow/numpy/scipy.

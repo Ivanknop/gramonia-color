@@ -1,7 +1,7 @@
+import 'package:gramonia_core/gramonia_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../datos/textos.dart';
-import '../../engine/genero.dart';
 import '../comun.dart';
 
 class PantallaPerfil extends StatefulWidget {

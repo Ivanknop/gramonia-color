@@ -10,7 +10,7 @@ import 'dart:ui' as ui;
 import 'package:colores_de_gramonia/datos/biomas.dart';
 import 'package:colores_de_gramonia/datos/catalogo.dart';
 import 'package:colores_de_gramonia/engine/dificultad.dart';
-import 'package:colores_de_gramonia/engine/genero.dart';
+import 'package:gramonia_core/logica.dart';
 import 'package:colores_de_gramonia/engine/motor.dart';
 import 'package:colores_de_gramonia/ui/manito.dart';
 import 'package:colores_de_gramonia/ui/pantallas/pintar.dart';

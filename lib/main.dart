@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:gramonia_core/gramonia_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'datos/catalogo.dart';
@@ -9,6 +10,7 @@ import 'ui/pantallas/inicio.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses(luckiestGuyLicense: 'canon/assets/fuentes/LuckiestGuy/LICENSE.txt');
   final catalogo = await Catalogo.cargar(rootBundle);
   final progreso = await Progreso.cargar(AlmacenPreferencias());
   final manifiesto = await AssetManifest.loadFromAssetBundle(rootBundle);

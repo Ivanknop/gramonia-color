@@ -32,6 +32,9 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  # Lo común a todos los juegos (género y créditos). Sin dependencias externas.
+  gramonia_core:
+    path: canon/packages/gramonia_core
   shared_preferences: ^2.5.6
 
   # The following adds the Cupertino Icons font to your application.
@@ -69,6 +72,8 @@ flutter:
     - assets/mapa/
     # Personajes del canon (canon/assets/personajes), copiados para no depender del submódulo.
     - assets/personajes/
+    # Licencia de Luckiest Guy (Créditos → Ver las licencias).
+    - canon/assets/fuentes/LuckiestGuy/LICENSE.txt
     # Música de fondo (AAC 80 kbps, comprimida desde arte/musica).
     - assets/musica/
     # Íconos de lupa, bomba y tienda (de arte/, con scripts/convertir_arte.py iconos).
